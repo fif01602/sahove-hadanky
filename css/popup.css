@@ -1,0 +1,24 @@
+#achievementPopup {
+  position: fixed;
+  bottom: -120px;
+  right: 16px;
+  background: rgba(20, 15, 5, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 16px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 9999;
+  transition: bottom 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 300px;
+  box-shadow: 0 8px 32px rgba(245, 158, 11, 0.3);
+}
+
+#achievementPopup.show { bottom: 20px; }
+#achievementPopup .popup-icon { font-size: 32px; }
+#achievementPopup .popup-text { text-align: left; }
+#achievementPopup .popup-title { font-size: 11px; color: rgba(245, 200, 100, 0.7); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+#achievementPopup .popup-name { font-size: 15px; font-weight: bold; color: #fcd34d; }
+#achievementPopup .popup-desc { font-size: 12px; color: rgba(245, 200, 100, 0.6); margin-top: 2px; }

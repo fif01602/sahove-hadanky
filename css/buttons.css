@@ -1,0 +1,131 @@
+button {
+  padding: 10px 16px;
+  font-size: clamp(13px, 3vw, 16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+button:hover {
+  background: rgba(167, 139, 250, 0.35);
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 0 16px rgba(167, 139, 250, 0.4);
+  transform: translateY(-1px);
+}
+
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+#themeToggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  padding: 7px 13px;
+  font-size: 14px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 100;
+}
+
+#themeToggle:hover { background: rgba(255,255,255,0.2); }
+
+#dailyBtn {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.3));
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fcd34d;
+  font-weight: bold;
+}
+
+#dailyBtn:hover {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.5), rgba(245, 158, 11, 0.5));
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.4);
+}
+
+#dailyInfo { display: none; margin: 10px auto; max-width: 500px; }
+#dailyLabel { font-size: clamp(14px, 3.5vw, 18px); font-weight: bold; color: #fcd34d; margin-bottom: 4px; }
+#dailyProgress { font-size: 14px; color: rgba(255,255,255,0.7); }
+
+#rushBtn {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.3));
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-weight: bold;
+}
+
+#rushBtn:hover {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.5), rgba(220, 38, 38, 0.5));
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+}
+
+/* FILTER OBTIAŽNOSTI */
+#difficultyRow {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.diff-btn {
+  padding: 8px 16px;
+  font-size: clamp(12px, 3vw, 15px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.diff-btn:hover {
+  background: rgba(167, 139, 250, 0.25);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.diff-btn.active {
+  background: rgba(167, 139, 250, 0.35);
+  border-color: rgba(167, 139, 250, 0.8);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.4);
+  font-weight: bold;
+}
+
+/* FILTER TÉM */
+#themeRow {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.theme-filter-btn {
+  padding: 6px 12px;
+  font-size: clamp(11px, 2.5vw, 13px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.theme-filter-btn:hover {
+  background: rgba(167, 139, 250, 0.2);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+
+.theme-filter-btn.active {
+  background: rgba(167, 139, 250, 0.3);
+  border-color: rgba(167, 139, 250, 0.7);
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+  font-weight: bold;
+}

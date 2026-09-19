@@ -1,0 +1,387 @@
+import { game, board, initBoard } from './game-instance.js'
+import { state, saveAll } from './state.js'
+import { DIFFICULTIES } from './puzzle-filters.js'
+import { soundCorrect, soundWrong, soundSolved } from './audio.js'
+import { launchConfetti } from './confetti.js'
+import { checkAchievements, renderAchievements } from './achievements.js'
+import { updateQuestProgress, updateQuestStreak } from './quests.js'
+import { updatePlayerRating, drawRatingGraph } from './rating.js'
+import { addToHistory } from './history.js'
+import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, showStats } from './stats-ui.js'
+import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
+import { loadDailyPuzzle } from './daily-challenge.js'
+
+let timerInterval = null
+
+export function resetStats() {
+  if (!confirm('Resetovať skóre, streak a bonusy? Rating a vyriešené puzzle zostanú.')) return
+  state.score = 0
+  state.streak = 0
+  state.bestStreak = 0
+  state.bonusPoints = 0
+  state.totalTime = 0
+  state.puzzleHistory = []
+  saveAll()
+  updateScore()
+  updateStreak()
+  updateBestStreak()
+  updateBonusPoints()
+  updateTotalSolved()
+  document.getElementById('status').innerHTML = '🔄 Štatistiky resetované!'
+}
+
+export function applyFilter() {
+  const diff = DIFFICULTIES[state.currentDifficulty]
+  state.remainingPuzzles = state.allPuzzles.filter(p => {
+    const r = parseInt(p.rating)
+    const matchDiff = r >= diff.min && r <= diff.max
+    const matchTheme = state.currentThemeFilter === 'all' || (p.theme && p.theme.includes(state.currentThemeFilter))
+    return matchDiff && matchTheme && !state.solvedPuzzleIds.includes(p.fen)
+  })
+  state.remainingPuzzles.sort(() => Math.random() - 0.5)
+  updatePuzzleNumber()
+}
+
+export function startTimer() {
+  clearInterval(timerInterval)
+  state.timer = 0
+  updateTimer()
+  timerInterval = setInterval(() => {
+    state.timer++
+    updateTimer()
+  }, 1000)
+}
+
+export function stopTimer() { clearInterval(timerInterval) }
+
+export function updateTimer() {
+  document.getElementById('timer').innerHTML = '⏱ Čas: ' + state.timer + 's'
+}
+
+export function updateScore() {
+  document.getElementById('score').innerHTML = '✅ Správne: ' + state.score
+}
+
+export function updateStreak() {
+  document.getElementById('streak').innerHTML = '🔥 Streak: ' + state.streak
+}
+
+export function updatePuzzleNumber() {
+  document.getElementById('puzzleNumber').innerHTML = '📚 Zostáva: ' + state.remainingPuzzles.length
+}
+
+export function updateTurn() {
+  if (game.turn() === 'w') {
+    document.getElementById('turn').innerHTML = '⚪ Na ťahu: Biely'
+  } else {
+    document.getElementById('turn').innerHTML = '⚫ Na ťahu: Čierny'
+  }
+}
+
+export function removeHighlights() {
+  const squares = document.querySelectorAll('#board .square-55d63')
+  squares.forEach(square => { square.style.background = '' })
+}
+
+export function highlightMove(from, to) {
+  removeHighlights()
+  const fromSquare = document.querySelector('.square-' + from)
+  const toSquare = document.querySelector('.square-' + to)
+  if (fromSquare) fromSquare.style.background = '#f7ec74'
+  if (toSquare) toSquare.style.background = '#f7ec74'
+}
+
+export function updateRating() {
+  document.getElementById('rating').innerHTML = '⭐ Rating puzzle: ' + state.currentPuzzle.rating
+  const themeEl = document.getElementById('theme')
+  if (themeEl) {
+    themeEl.innerHTML = ''
+    themeEl.style.display = 'none'
+  }
+}
+
+export function showTheme() {
+  const themeEl = document.getElementById('theme')
+  if (!themeEl || !state.currentPuzzle.theme) return
+  const themes = state.currentPuzzle.theme
+    .split(' ')
+    .map(t => '<span class="theme-tag">' + t + '</span>')
+    .join(' ')
+  themeEl.innerHTML = '🏷 ' + themes
+  themeEl.style.display = 'block'
+}
+
+export function showHint() {
+  if (state.puzzleRushMode) return
+  state.hintUsedThisPuzzle = true
+  const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
+  const from = expectedMove.substring(0, 2)
+  const fromSquare = document.querySelector('.square-' + from)
+  if (fromSquare) fromSquare.style.background = '#74c0f7'
+  setTimeout(() => { removeHighlights() }, 1500)
+  state.streak = 0
+  updateStreak()
+  saveAll()
+}
+
+export function showSolution() {
+  if (state.puzzleRushMode) return
+  stopTimer()
+  state.streak = 0
+  updateStreak()
+  updatePlayerRating(false)
+
+  document.getElementById('solutionBtn').style.display = 'none'
+  document.getElementById('refreshBtn').style.display = 'none'
+  document.getElementById('status').innerHTML = '👁 Riešenie...'
+
+  const remainingMoves = state.currentPuzzle.moves.slice(state.currentMoveIndex)
+  let delay = 0
+
+  remainingMoves.forEach((move, i) => {
+    setTimeout(() => {
+      const from = move.substring(0, 2)
+      const to = move.substring(2, 4)
+      game.move({ from, to, promotion: 'q' })
+      board.position(game.fen(), true)
+      highlightMove(from, to)
+      soundCorrect()
+      if (i === remainingMoves.length - 1) {
+        document.getElementById('status').innerHTML = '👁 Riešenie zobrazené'
+        showTheme()
+        addToHistory(false)
+      }
+    }, delay)
+    delay += 800
+  })
+
+  saveAll()
+}
+
+export function loadRandomPuzzle() {
+  state.puzzleSolved = false
+
+  if (state.remainingPuzzles.length === 0) {
+    stopTimer()
+    showStats()
+    return
+  }
+
+  const index = Math.floor(Math.random() * state.remainingPuzzles.length)
+  state.currentPuzzle = state.remainingPuzzles[index]
+  state.remainingPuzzles.splice(index, 1)
+  state.currentMoveIndex = 0
+  state.hintUsedThisPuzzle = false
+
+  game.load(state.currentPuzzle.fen)
+  board.orientation(game.turn() === 'w' ? 'white' : 'black')
+  board.position(game.fen(), true)
+  removeHighlights()
+
+  document.getElementById('status').innerHTML = ''
+  document.getElementById('refreshBtn').style.display = 'none'
+  document.getElementById('solutionBtn').style.display = 'none'
+  document.getElementById('stats').style.display = 'none'
+
+  updatePuzzleNumber()
+  updateTurn()
+  updateRating()
+  startTimer()
+}
+
+export function onDrop(source, target) {
+  const move = game.move({
+    from: source,
+    to: target,
+    promotion: 'q'
+  })
+
+  if (move === null) return 'snapback'
+
+  const playedMove = source + target + (move.promotion ? move.promotion : '')
+  const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
+
+  // ZLÝ ŤAH
+  if (playedMove !== expectedMove) {
+    soundWrong()
+    game.undo()
+    board.position(game.fen(), true)
+
+    if (state.puzzleRushMode) {
+      state.rushLives--
+      updateRushDisplay()
+      document.getElementById('status').innerHTML = '❌ Nesprávny ťah!'
+      if (state.rushLives <= 0) {
+        setTimeout(() => endPuzzleRush(), 800)
+      } else {
+        setTimeout(() => {
+          game.load(state.currentPuzzle.fen)
+          board.orientation(game.turn() === 'w' ? 'white' : 'black')
+          board.position(game.fen(), true)
+          removeHighlights()
+          state.currentMoveIndex = 0
+          document.getElementById('status').innerHTML = ''
+          updateTurn()
+        }, 800)
+      }
+      return
+    }
+
+    state.streak = 0
+    updateStreak()
+    updatePlayerRating(false)
+    addToHistory(false)
+    document.getElementById('status').innerHTML = '❌ Nesprávny ťah'
+    document.getElementById('refreshBtn').style.display = 'inline-block'
+    document.getElementById('solutionBtn').style.display = 'inline-block'
+    saveAll()
+    return
+  }
+
+  // SPRÁVNY ŤAH
+  soundCorrect()
+  highlightMove(source, target)
+  state.currentMoveIndex++
+
+  if (!state.puzzleRushMode) {
+    document.getElementById('refreshBtn').style.display = 'inline-block'
+    document.getElementById('solutionBtn').style.display = 'none'
+  }
+
+  // PUZZLE HOTOVÉ
+  if (state.currentMoveIndex >= state.currentPuzzle.moves.length) {
+
+    if (state.puzzleRushMode) {
+      state.rushScore++
+      updateQuestProgress('rush_solve')
+      soundSolved()
+      updateRushDisplay()
+      document.getElementById('status').innerHTML = '✅ +1 (' + state.rushScore + ')'
+      setTimeout(() => {
+        document.getElementById('status').innerHTML = ''
+        loadRushPuzzle()
+      }, 600)
+      return
+    }
+
+    stopTimer()
+    state.puzzleSolved = true
+    showTheme()
+    launchConfetti(2000)
+
+    if (!state.dailyChallengeMode) {
+      state.score++
+      state.streak++
+
+      if (state.streak > state.bestStreak) {
+        state.bestStreak = state.streak
+        updateBestStreak()
+      }
+
+      state.totalTime += state.timer
+
+      if (!state.solvedPuzzleIds.includes(state.currentPuzzle.fen)) {
+        state.solvedPuzzleIds.push(state.currentPuzzle.fen)
+        updateTotalSolved()
+      }
+
+      addToHistory(true)
+      soundSolved()
+      updateScore()
+      updateStreak()
+      updatePlayerRating(true)
+      checkAchievements()
+      updateQuestProgress('solve')
+      if (!state.hintUsedThisPuzzle) updateQuestProgress('solve_no_hint')
+      if (state.timer <= 15) updateQuestProgress('solve_fast')
+      if (state.currentPuzzle.theme && state.currentPuzzle.theme.includes('mate')) updateQuestProgress('solve_theme_mate')
+      updateQuestStreak(state.streak)
+
+      const bonus = getTimeBonus()
+      state.bonusPoints += bonus
+      updateBonusPoints()
+
+      let bonusText = ''
+      if (bonus === 3) bonusText = ' ⚡ Neuveriteľne rýchlo! +3 body'
+      else if (bonus === 2) bonusText = ' ⚡ Rýchlo! +2 body'
+      else if (bonus === 1) bonusText = ' ⚡ +1 bod'
+
+      document.getElementById('status').innerHTML =
+        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText
+
+      if (document.getElementById('ratingGraph').style.display === 'block') {
+        drawRatingGraph()
+      }
+      if (document.getElementById('achievementsPanel').style.display === 'block') {
+        renderAchievements()
+      }
+
+    } else {
+      state.dailyScore++
+      updateQuestProgress('solve')
+      showTheme()
+      soundSolved()
+      updatePlayerRating(true)
+      document.getElementById('status').innerHTML =
+        '✅ Správne! (' + state.dailyScore + '/' + state.dailyPuzzles.length + ')'
+
+      setTimeout(() => {
+        state.dailyIndex++
+        loadDailyPuzzle()
+      }, 1200)
+    }
+
+    saveAll()
+    return
+  }
+
+  // AUTOMATICKÝ ŤAH SÚPERA
+  const opponentMove = state.currentPuzzle.moves[state.currentMoveIndex]
+  setTimeout(() => {
+    game.move({
+      from: opponentMove.substring(0, 2),
+      to: opponentMove.substring(2, 4),
+      promotion: 'q'
+    })
+    board.position(game.fen(), true)
+    highlightMove(opponentMove.substring(0, 2), opponentMove.substring(2, 4))
+    state.currentMoveIndex++
+    updateTurn()
+  }, 600)
+}
+
+export function resetPuzzle() {
+  if (state.puzzleRushMode) return
+  game.load(state.currentPuzzle.fen)
+  board.orientation(game.turn() === 'w' ? 'white' : 'black')
+  board.position(game.fen(), true)
+  state.hintUsedThisPuzzle = false
+  state.currentMoveIndex = 0
+  state.puzzleSolved = false
+  document.getElementById('status').innerHTML = ''
+  document.getElementById('refreshBtn').style.display = 'none'
+  document.getElementById('solutionBtn').style.display = 'none'
+  removeHighlights()
+  updateTurn()
+  startTimer()
+}
+
+export function nextPuzzle() {
+  if (state.puzzleRushMode) return
+  if (state.dailyChallengeMode) {
+    state.dailyIndex++
+    loadDailyPuzzle()
+    return
+  }
+  if (!state.puzzleSolved) {
+    state.streak = 0
+    updateStreak()
+    saveAll()
+  }
+  state.puzzleSolved = false
+  loadRandomPuzzle()
+}
+
+export function setupBoard() {
+  initBoard(onDrop)
+}

@@ -1,0 +1,38 @@
+body.night { background: linear-gradient(135deg, #0a0800, #1a1200, #0f0c00); color: #f5e6c8; }
+body.night h1 { text-shadow: 0 0 20px rgba(255, 180, 50, 0.6); color: #ffd580; }
+body.night .glass { background: rgba(255, 160, 30, 0.05); border-color: rgba(255, 160, 30, 0.15); }
+body.night #info p { background: rgba(255, 160, 30, 0.07); border-color: rgba(255, 160, 30, 0.15); color: #f5e6c8; }
+body.night button { background: rgba(255, 160, 30, 0.08); border-color: rgba(255, 160, 30, 0.2); color: #f5e6c8; }
+body.night button:hover { background: rgba(255, 160, 30, 0.2); border-color: rgba(255, 160, 30, 0.5); box-shadow: 0 0 16px rgba(255, 160, 30, 0.3); }
+body.night #themeToggle { background: rgba(255, 160, 30, 0.1); border-color: rgba(255, 160, 30, 0.3); color: #ffd580; }
+body.night #board { box-shadow: 0 8px 40px rgba(255, 140, 0, 0.3); }
+body.night #progressBar { background: linear-gradient(90deg, #f59e0b, #d97706); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+body.night #progressLabel { color: rgba(245, 200, 100, 0.7); }
+body.night #progressTrack { background: rgba(255,160,30,0.1); border-color: rgba(255,160,30,0.1); }
+body.night #status { color: #f5e6c8; }
+body.night .stat-item { background: rgba(255, 160, 30, 0.07); border-color: rgba(255, 160, 30, 0.15); }
+body.night .stat-label { color: rgba(245, 200, 100, 0.6); }
+body.night .stat-value { color: #f59e0b; text-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+body.night #stats h2 { color: #ffd580; text-shadow: 0 0 20px rgba(255, 180, 50, 0.6); }
+body.night #ratingGraph h3 { color: #f59e0b; }
+body.night #achievementsHeader { color: #f59e0b; }
+body.night .achievement-item.unlocked { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); }
+body.night .achievement-name { color: #fcd34d; }
+body.night .achievement-item.locked .achievement-name { color: rgba(245,200,100,0.3); }
+body.night .achievement-desc { color: rgba(245,200,100,0.4); }
+body.night #dailyLabel { color: #f59e0b; }
+body.night #dailyProgress { color: rgba(245,200,100,0.7); }
+body.night #dailyBtn { background: linear-gradient(135deg, rgba(180, 100, 0, 0.3), rgba(150, 80, 0, 0.3)); border-color: rgba(200, 120, 0, 0.5); color: #fcd34d; }
+body.night .diff-btn { background: rgba(255,160,30,0.08); border-color: rgba(255,160,30,0.2); color: #f5e6c8; }
+body.night .diff-btn.active { background: rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.6); box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
+body.night .theme-filter-btn { background: rgba(255,160,30,0.06); border-color: rgba(255,160,30,0.15); color: #f5e6c8; }
+body.night .theme-filter-btn:hover { background: rgba(255,160,30,0.15); border-color: rgba(255,160,30,0.4); }
+body.night .theme-filter-btn.active { background: rgba(245,158,11,0.25); border-color: rgba(245,158,11,0.6); }
+body.night .theme-tag { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.4); }
+body.night .history-correct { background: rgba(52, 211, 153, 0.08); border-color: rgba(52, 211, 153, 0.2); }
+body.night .history-wrong { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.2); }
+body.night #rushInfo { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
+body.night #rushBtn { background: linear-gradient(135deg, rgba(180,30,30,0.3), rgba(150,20,20,0.3)); border-color: rgba(200,50,50,0.5); color: #fca5a5; }
+body.night .quest-item { background: rgba(255,160,30,0.06); border-color: rgba(255,160,30,0.15); }
+body.night .quest-bar { background: linear-gradient(90deg, #f59e0b, #d97706); }
+body.night #questsPanel h3 { color: #f59e0b; }

@@ -1,0 +1,164 @@
+import { state, saveAll } from './state.js'
+import { game, board } from './game-instance.js'
+import { getTodaySeed, getTodayString, seededRandom } from './utils.js'
+import { removeHighlights, updateTurn, updateRating, startTimer, stopTimer, applyFilter, loadRandomPuzzle } from './puzzle.js'
+import { launchConfetti } from './confetti.js'
+import { updateQuestProgress } from './quests.js'
+import { checkAchievements } from './achievements.js'
+
+const DAY_RANGES = {
+  1: { min: 0,    max: 500,  label: 'Pondelok - Ľahká' },
+  2: { min: 250,  max: 750,  label: 'Utorok - Mierna' },
+  3: { min: 500,  max: 1000, label: 'Streda - Stredná' },
+  4: { min: 750,  max: 1250, label: 'Štvrtok - Pokročilá' },
+  5: { min: 1000, max: 1500, label: 'Piatok - Ťažká' },
+  6: { min: 1250, max: 1750, label: 'Sobota - Veľmi ťažká' },
+  0: { min: 1500, max: 2000, label: 'Nedeľa - Expertná' },
+}
+
+export function startDailyChallenge() {
+  const today = getTodayString()
+  const dayOfWeek = new Date().getDay()
+  const range = DAY_RANGES[dayOfWeek]
+
+  if (state.dailyCompleted && state.lastDailyDate === today) {
+    document.getElementById('status').innerHTML =
+      '✅ Dennú výzvu si už dnes splnil! Príď zajtra.'
+    return
+  }
+
+  state.dailyChallengeMode = true
+  state.dailyIndex = 0
+  state.dailyScore = 0
+  state.lastDailyDate = today
+
+  const seed = getTodaySeed()
+  const rng = seededRandom(seed)
+
+  const filtered = state.allPuzzles.filter(p => {
+    const r = parseInt(p.rating)
+    return r >= range.min && r <= range.max
+  })
+
+  const shuffled = [...filtered].sort(() => rng() - 0.5)
+  state.dailyPuzzles = shuffled.slice(0, 5)
+
+  if (state.dailyPuzzles.length === 0) {
+    document.getElementById('status').innerHTML = '⚠️ Žiadne puzzle pre dnešnú výzvu!'
+    state.dailyChallengeMode = false
+    return
+  }
+
+  document.getElementById('dailyBtn').style.display = 'none'
+  document.getElementById('rushBtn').style.display = 'none'
+  document.getElementById('dailyInfo').style.display = 'block'
+  document.getElementById('dailyLabel').innerHTML = '📅 Denná výzva: ' + range.label
+  document.getElementById('dailyProgress').innerHTML = 'Puzzle 1 / ' + state.dailyPuzzles.length
+
+  document.getElementById('stats').style.display = 'none'
+  document.getElementById('ratingGraph').style.display = 'none'
+  document.getElementById('achievementsPanel').style.display = 'none'
+  document.getElementById('historyPanel').style.display = 'none'
+  loadDailyPuzzle()
+  saveAll()
+}
+
+export function loadDailyPuzzle() {
+  if (state.dailyIndex >= state.dailyPuzzles.length) {
+    endDailyChallenge()
+    return
+  }
+
+  state.currentPuzzle = state.dailyPuzzles[state.dailyIndex]
+  state.currentMoveIndex = 0
+  state.hintUsedThisPuzzle = false
+  state.puzzleSolved = false
+
+  game.load(state.currentPuzzle.fen)
+  board.orientation(game.turn() === 'w' ? 'white' : 'black')
+  board.position(game.fen(), true)
+  removeHighlights()
+
+  document.getElementById('status').innerHTML = ''
+  document.getElementById('refreshBtn').style.display = 'none'
+  document.getElementById('solutionBtn').style.display = 'none'
+  document.getElementById('dailyProgress').innerHTML =
+    'Puzzle ' + (state.dailyIndex + 1) + ' / ' + state.dailyPuzzles.length
+  updateTurn()
+  updateRating()
+  startTimer()
+}
+
+export function endDailyChallenge() {
+  stopTimer()
+  state.dailyChallengeMode = false
+  state.dailyCompleted = true
+  state.lastDailyDate = getTodayString()
+
+  updateDailyStreak()
+  updateQuestProgress('daily_completed')
+  saveAll()
+  launchConfetti(5000)
+
+  document.getElementById('dailyInfo').style.display = 'none'
+  document.getElementById('dailyBtn').style.display = 'inline-block'
+  document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('dailyBtn').textContent = '✅ Výzva splnená!'
+  document.getElementById('dailyBtn').disabled = true
+
+  const statsEl = document.getElementById('stats')
+  statsEl.style.display = 'block'
+  statsEl.innerHTML = `
+    <h2>📅 Denná výzva dokončená!</h2>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">✅ Vyriešené</span>
+        <span class="stat-value">${state.dailyScore} / ${state.dailyPuzzles.length}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">🏆 Tvoj rating</span>
+        <span class="stat-value">${state.playerRating}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">📅 Denný streak</span>
+        <span class="stat-value">${state.dailyStreak} dní</span>
+      </div>
+    </div>
+    <button data-action="exitDailyChallenge" style="margin-top:20px;">
+      🎮 Späť na normálnu hru
+    </button>
+  `
+}
+
+export function exitDailyChallenge() {
+  state.dailyChallengeMode = false
+  document.getElementById('stats').style.display = 'none'
+  document.getElementById('dailyInfo').style.display = 'none'
+  applyFilter()
+  loadRandomPuzzle()
+}
+
+export function updateDailyStreak() {
+  const today = getTodayString()
+  if (state.lastDailyStreakDate === today) return
+
+  const yesterday = new Date()
+  yesterday.setDate(yesterday.getDate() - 1)
+  const yesterdayStr = yesterday.toISOString().slice(0, 10)
+
+  if (state.lastDailyStreakDate === yesterdayStr) {
+    state.dailyStreak++
+  } else {
+    state.dailyStreak = 1
+  }
+
+  state.lastDailyStreakDate = today
+  saveAll()
+  checkAchievements()
+  updateDailyStreakDisplay()
+}
+
+export function updateDailyStreakDisplay() {
+  const el = document.getElementById('dailyStreakInfo')
+  if (el) el.innerHTML = '📅 Denný: ' + state.dailyStreak + ' dní'
+}

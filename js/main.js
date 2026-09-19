@@ -1,0 +1,91 @@
+import { state, resetAll } from './state.js'
+import { getTodayString } from './utils.js'
+import { board } from './game-instance.js'
+import { setupBoard, resetPuzzle, resetStats, showHint, showSolution, nextPuzzle, applyFilter, loadRandomPuzzle, updateScore, updateStreak, updateTurn, updatePuzzleNumber } from './puzzle.js'
+import { setDifficulty, setThemeFilter, initDifficultyButtons, initThemeButtons } from './puzzle-filters.js'
+import { cycleTheme, initTheme } from './theme.js'
+import { toggleGraph } from './rating.js'
+import { toggleAchievements, checkAchievements } from './achievements.js'
+import { toggleQuests, initQuests } from './quests.js'
+import { toggleHistory, replayPuzzle } from './history.js'
+import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
+import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
+import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
+import { displayPlayerRating } from './rating.js'
+import { updateDailyStreakDisplay } from './daily-challenge.js'
+
+// AKCIE OVLÁDANÉ TLAČIDLAMI (data-action / data-arg v HTML)
+// Namiesto onclick="..." atribútov v HTML je tu jeden delegovaný listener,
+// ktorý funguje rovnako pre statické aj dynamicky generované tlačidlá
+// (napr. tlačidlá vo výsledkovej obrazovke).
+const actions = {
+  cycleTheme,
+  startDailyChallenge,
+  exitDailyChallenge,
+  startPuzzleRush,
+  exitPuzzleRush,
+  resetStats,
+  resetPuzzle,
+  showSolution,
+  showHint,
+  toggleGraph,
+  toggleAchievements,
+  toggleQuests,
+  toggleHistory,
+  nextPuzzle,
+  resetAll,
+  setDifficulty: el => setDifficulty(el.dataset.diff),
+  setThemeFilter: el => setThemeFilter(el.dataset.theme),
+  replayPuzzle: el => replayPuzzle(parseInt(el.dataset.arg, 10)),
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]')
+  if (!el) return
+  const handler = actions[el.dataset.action]
+  if (handler) handler(el)
+})
+
+// TÉMA (svetlá/tmavá/nočná) sa nastavuje hneď, nezávisle od načítania puzzlov
+initTheme()
+
+function resizeBoard() {
+  const wrapper = document.getElementById('board-wrapper')
+  const size = Math.min(wrapper.offsetWidth, 500)
+  document.getElementById('board').style.width = size + 'px'
+  if (board) board.resize()
+}
+
+window.addEventListener('resize', resizeBoard)
+window.addEventListener('load', () => setTimeout(resizeBoard, 300))
+
+setupBoard()
+
+fetch('puzzles.json')
+  .then(response => response.json())
+  .then(data => {
+    state.allPuzzles = data
+
+    const today = getTodayString()
+    if (state.dailyCompleted && state.lastDailyDate === today) {
+      document.getElementById('dailyBtn').textContent = '✅ Výzva splnená!'
+      document.getElementById('dailyBtn').disabled = true
+    }
+
+    initDifficultyButtons()
+    initThemeButtons()
+    applyFilter()
+    loadRandomPuzzle()
+    updateScore()
+    updateStreak()
+    updateTurn()
+    updatePuzzleNumber()
+    updateBonusPoints()
+    updateBestStreak()
+    updateTotalSolved()
+    updateProgressBar()
+    displayPlayerRating()
+    updateDailyStreakDisplay()
+    checkAchievements()
+    initQuests()
+  })
