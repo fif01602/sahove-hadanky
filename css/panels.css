@@ -75,3 +75,7 @@
 .history-wrong { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); }
 .history-info { display: flex; gap: 14px; align-items: center; font-size: 15px; }
 .history-btn { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+
+/* OBĽÚBENÉ */
+#favoritesPanel { display: none; margin: 16px auto; max-width: 580px; padding: 16px; }
+.favorite-actions { display: flex; gap: 6px; }

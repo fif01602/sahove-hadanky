@@ -5,6 +5,7 @@ import { removeHighlights, updateTurn, updateRating, startTimer, stopTimer, appl
 import { launchConfetti } from './confetti.js'
 import { updateQuestProgress } from './quests.js'
 import { checkAchievements } from './achievements.js'
+import { updateFavoriteButton } from './favorites.js'
 
 const DAY_RANGES = {
   1: { min: 0,    max: 500,  label: 'Pondelok - Ľahká' },
@@ -86,6 +87,7 @@ export function loadDailyPuzzle() {
     'Puzzle ' + (state.dailyIndex + 1) + ' / ' + state.dailyPuzzles.length
   updateTurn()
   updateRating()
+  updateFavoriteButton()
   startTimer()
 }
 

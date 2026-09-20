@@ -1,6 +1,7 @@
 import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
 import { removeHighlights, updateTurn, updateRating, startTimer } from './puzzle.js'
+import { updateFavoriteButton } from './favorites.js'
 
 export function addToHistory(correct) {
   state.puzzleHistory.unshift({
@@ -69,5 +70,6 @@ export function replayPuzzle(index) {
 
   updateTurn()
   updateRating()
+  updateFavoriteButton()
   startTimer()
 }

@@ -3,6 +3,7 @@ import { game, board } from './game-instance.js'
 import { removeHighlights, updateTurn, updateRating, applyFilter, loadRandomPuzzle } from './puzzle.js'
 import { launchConfetti } from './confetti.js'
 import { checkAchievements } from './achievements.js'
+import { updateFavoriteButton } from './favorites.js'
 
 let rushTimerInterval = null
 
@@ -55,6 +56,7 @@ export function loadRushPuzzle() {
 
   updateTurn()
   updateRating()
+  updateFavoriteButton()
 }
 
 export function updateRushDisplay() {

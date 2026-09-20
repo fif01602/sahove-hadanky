@@ -93,10 +93,12 @@
     <button id="refreshBtn" data-action="resetPuzzle" style="display:none;">🔄 Refresh</button>
     <button id="solutionBtn" data-action="showSolution" style="display:none;">👁 Riešenie</button>
     <button data-action="showHint">💡 Nápoveda</button>
+    <button id="favoriteBtn" data-action="toggleFavorite">☆ Uložiť do obľúbených</button>
     <button data-action="toggleGraph">📈 Graf</button>
     <button data-action="toggleAchievements">🏅 Odznaky</button>
     <button data-action="toggleQuests">🎯 Questy</button>
     <button data-action="toggleHistory">📜 História</button>
+    <button data-action="toggleFavoritesPanel">⭐ Obľúbené</button>
     <button data-action="nextPuzzle">⏭ Ďalšia</button>
   </div>
 
@@ -121,6 +123,11 @@
   <div id="historyPanel" class="glass">
     <h3 style="color:#a78bfa; margin-bottom:12px;">📜 Posledných 10 puzzle</h3>
     <div id="historyList"></div>
+  </div>
+
+  <div id="favoritesPanel" class="glass">
+    <h3 style="color:#fbbf24; margin-bottom:12px;">⭐ Obľúbené puzzle</h3>
+    <div id="favoritesList"></div>
   </div>
 
   <div id="stats" class="glass"></div>

@@ -8,6 +8,7 @@ import { toggleGraph } from './rating.js'
 import { toggleAchievements, checkAchievements } from './achievements.js'
 import { toggleQuests, initQuests } from './quests.js'
 import { toggleHistory, replayPuzzle } from './history.js'
+import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } from './favorites.js'
 import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
@@ -32,11 +33,15 @@ const actions = {
   toggleAchievements,
   toggleQuests,
   toggleHistory,
+  toggleFavorite,
+  toggleFavoritesPanel,
   nextPuzzle,
   resetAll,
   setDifficulty: el => setDifficulty(el.dataset.diff),
   setThemeFilter: el => setThemeFilter(el.dataset.theme),
   replayPuzzle: el => replayPuzzle(parseInt(el.dataset.arg, 10)),
+  playFavorite: el => playFavorite(parseInt(el.dataset.arg, 10)),
+  removeFavorite: el => removeFavorite(parseInt(el.dataset.arg, 10)),
 }
 
 document.addEventListener('click', e => {

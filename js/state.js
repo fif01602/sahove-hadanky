@@ -45,6 +45,9 @@ export const state = {
   ratingHistory: JSON.parse(localStorage.getItem('ratingHistory')) || [1000],
   puzzleHistory: JSON.parse(localStorage.getItem('puzzleHistory')) || [],
 
+  // obľúbené
+  favoritePuzzles: JSON.parse(localStorage.getItem('favoritePuzzles')) || [],
+
   // achievementy
   unlockedAchievements: JSON.parse(localStorage.getItem('unlockedAchievements')) || [],
 
@@ -70,6 +73,7 @@ export function saveAll() {
   localStorage.setItem('dailyStreak', state.dailyStreak)
   localStorage.setItem('lastDailyStreakDate', state.lastDailyStreakDate)
   localStorage.setItem('puzzleHistory', JSON.stringify(state.puzzleHistory))
+  localStorage.setItem('favoritePuzzles', JSON.stringify(state.favoritePuzzles))
   localStorage.setItem('difficulty', state.currentDifficulty)
   localStorage.setItem('rushBestScore', state.rushBestScore)
   localStorage.setItem('themeFilter', state.currentThemeFilter)

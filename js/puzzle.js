@@ -7,6 +7,7 @@ import { checkAchievements, renderAchievements } from './achievements.js'
 import { updateQuestProgress, updateQuestStreak } from './quests.js'
 import { updatePlayerRating, drawRatingGraph } from './rating.js'
 import { addToHistory } from './history.js'
+import { updateFavoriteButton } from './favorites.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, showStats } from './stats-ui.js'
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
@@ -186,6 +187,7 @@ export function loadRandomPuzzle() {
   updatePuzzleNumber()
   updateTurn()
   updateRating()
+  updateFavoriteButton()
   startTimer()
 }
 
