@@ -83,6 +83,10 @@ export function endPuzzleRush() {
     state.rushBestScore = state.rushScore
   }
 
+  if (state.rushLives === 3) {
+    state.flawlessRushCount++
+  }
+
   saveAll()
   checkAchievements()
   launchConfetti(3000)

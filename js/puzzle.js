@@ -292,6 +292,10 @@ export function onDrop(source, target) {
     launchConfetti(2000)
     recordThemeAttempt(state.currentPuzzle.theme, true)
 
+    const solveHour = new Date().getHours()
+    if (solveHour >= 0 && solveHour < 4) state.solvedAtNight = true
+    if (solveHour >= 5 && solveHour < 7) state.solvedAtDawn = true
+
     if (!state.dailyChallengeMode) {
       state.score++
       state.streak++
@@ -313,9 +317,11 @@ export function onDrop(source, target) {
       updateScore()
       updateStreak()
       updatePlayerRating(true)
-      checkAchievements()
       updateQuestProgress('solve')
-      if (!state.hintUsedThisPuzzle) updateQuestProgress('solve_no_hint')
+      if (!state.hintUsedThisPuzzle) {
+        updateQuestProgress('solve_no_hint')
+        state.noHintSolvesTotal++
+      }
       if (state.timer <= 15) updateQuestProgress('solve_fast')
       if (state.currentPuzzle.theme && state.currentPuzzle.theme.includes('mate')) updateQuestProgress('solve_theme_mate')
       updateQuestStreak(state.streak)
@@ -341,9 +347,11 @@ export function onDrop(source, target) {
 
       if (state.trainingMode) {
         state.trainingSolved++
+        state.trainingTotalSolved++
         updateTrainingInfo()
       }
 
+      checkAchievements()
       scheduleAutoNext(state.currentPuzzle.fen)
 
     } else {

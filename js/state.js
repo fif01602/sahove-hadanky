@@ -57,6 +57,12 @@ export const state = {
 
   // achievementy
   unlockedAchievements: JSON.parse(localStorage.getItem('unlockedAchievements')) || [],
+  noHintSolvesTotal: parseInt(localStorage.getItem('noHintSolvesTotal')) || 0,
+  trainingTotalSolved: parseInt(localStorage.getItem('trainingTotalSolved')) || 0,
+  perfectDailyCount: parseInt(localStorage.getItem('perfectDailyCount')) || 0,
+  flawlessRushCount: parseInt(localStorage.getItem('flawlessRushCount')) || 0,
+  solvedAtNight: localStorage.getItem('solvedAtNight') === 'true',
+  solvedAtDawn: localStorage.getItem('solvedAtDawn') === 'true',
 
   // questy
   dailyQuestDate: localStorage.getItem('dailyQuestDate') || '',
@@ -77,6 +83,12 @@ export function saveAll() {
   localStorage.setItem('dailyCompleted', state.dailyCompleted)
   localStorage.setItem('ratingHistory', JSON.stringify(state.ratingHistory))
   localStorage.setItem('unlockedAchievements', JSON.stringify(state.unlockedAchievements))
+  localStorage.setItem('noHintSolvesTotal', state.noHintSolvesTotal)
+  localStorage.setItem('trainingTotalSolved', state.trainingTotalSolved)
+  localStorage.setItem('perfectDailyCount', state.perfectDailyCount)
+  localStorage.setItem('flawlessRushCount', state.flawlessRushCount)
+  localStorage.setItem('solvedAtNight', state.solvedAtNight)
+  localStorage.setItem('solvedAtDawn', state.solvedAtDawn)
   localStorage.setItem('dailyStreak', state.dailyStreak)
   localStorage.setItem('lastDailyStreakDate', state.lastDailyStreakDate)
   localStorage.setItem('puzzleHistory', JSON.stringify(state.puzzleHistory))

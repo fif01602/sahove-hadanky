@@ -97,6 +97,10 @@ export function endDailyChallenge() {
   state.dailyCompleted = true
   state.lastDailyDate = getTodayString()
 
+  if (state.dailyScore === state.dailyPuzzles.length) {
+    state.perfectDailyCount++
+  }
+
   updateDailyStreak()
   updateQuestProgress('daily_completed')
   saveAll()
