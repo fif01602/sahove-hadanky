@@ -90,8 +90,8 @@ export function renderAchievements() {
       <div class="achievement-item ${unlocked ? 'unlocked' : 'locked'}">
         <div class="achievement-icon">${unlocked ? a.label.split(' ')[0] : '🔒'}</div>
         <div class="achievement-text">
-          <div class="achievement-name">${unlocked ? a.label : '???'}</div>
-          <div class="achievement-desc">${unlocked ? a.desc : 'Ešte nezískaný'}</div>
+          <div class="achievement-name">${a.label}</div>
+          <div class="achievement-desc">${a.desc}</div>
         </div>
       </div>
     `
