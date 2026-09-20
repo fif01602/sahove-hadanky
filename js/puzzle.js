@@ -14,6 +14,22 @@ import { loadDailyPuzzle } from './daily-challenge.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 
 let timerInterval = null
+let autoNextTimeout = null
+const AUTO_NEXT_DELAY = 5000
+
+// Po vyriešení puzzle v normálnom/tréningovom režime automaticky naskočí
+// ďalšie puzzle o 5s. Kontroluje pri spustení, že medzičasom nedošlo
+// k zmene (iný mód, iné puzzle, reset), aby neskočil na nesprávne miesto.
+function scheduleAutoNext(solvedFen) {
+  clearTimeout(autoNextTimeout)
+  autoNextTimeout = setTimeout(() => {
+    autoNextTimeout = null
+    if (state.dailyChallengeMode || state.puzzleRushMode) return
+    if (!state.puzzleSolved) return
+    if (!state.currentPuzzle || state.currentPuzzle.fen !== solvedFen) return
+    nextPuzzle()
+  }, AUTO_NEXT_DELAY)
+}
 
 export function resetStats() {
   if (!confirm('Resetovať skóre, streak a bonusy? Rating a vyriešené puzzle zostanú.')) return
@@ -314,7 +330,7 @@ export function onDrop(source, target) {
       else if (bonus === 1) bonusText = ' ⚡ +1 bod'
 
       document.getElementById('status').innerHTML =
-        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText
+        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + ' <em>(ďalšia úloha o 5s...)</em>'
 
       if (document.getElementById('ratingGraph').style.display === 'block') {
         drawRatingGraph()
@@ -327,6 +343,8 @@ export function onDrop(source, target) {
         state.trainingSolved++
         updateTrainingInfo()
       }
+
+      scheduleAutoNext(state.currentPuzzle.fen)
 
     } else {
       state.dailyScore++
@@ -364,6 +382,7 @@ export function onDrop(source, target) {
 
 export function resetPuzzle() {
   if (state.puzzleRushMode) return
+  clearTimeout(autoNextTimeout)
   game.load(state.currentPuzzle.fen)
   board.orientation(game.turn() === 'w' ? 'white' : 'black')
   board.position(game.fen(), true)
@@ -380,6 +399,7 @@ export function resetPuzzle() {
 
 export function nextPuzzle() {
   if (state.puzzleRushMode) return
+  clearTimeout(autoNextTimeout)
   if (state.dailyChallengeMode) {
     state.dailyIndex++
     loadDailyPuzzle()
