@@ -11,6 +11,7 @@ import { toggleHistory, replayPuzzle } from './history.js'
 import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } from './favorites.js'
 import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
+import { startTraining, exitTraining } from './training.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
@@ -25,6 +26,8 @@ const actions = {
   exitDailyChallenge,
   startPuzzleRush,
   exitPuzzleRush,
+  startTraining,
+  exitTraining,
   resetStats,
   resetPuzzle,
   showSolution,

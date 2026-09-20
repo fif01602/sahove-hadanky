@@ -34,6 +34,13 @@ export const state = {
   rushTimeLeft: 180,
   rushBestScore: parseInt(localStorage.getItem('rushBestScore')) || 0,
 
+  // tréning na slabé miesta
+  trainingMode: false,
+  trainingSolved: 0,
+  trainingThemes: [],
+  // úspešnosť podľa témy: { [téma]: { attempts, solved } }
+  themeStats: JSON.parse(localStorage.getItem('themeStats')) || {},
+
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
   score: parseInt(localStorage.getItem('score')) || 0,
@@ -74,6 +81,7 @@ export function saveAll() {
   localStorage.setItem('lastDailyStreakDate', state.lastDailyStreakDate)
   localStorage.setItem('puzzleHistory', JSON.stringify(state.puzzleHistory))
   localStorage.setItem('favoritePuzzles', JSON.stringify(state.favoritePuzzles))
+  localStorage.setItem('themeStats', JSON.stringify(state.themeStats))
   localStorage.setItem('difficulty', state.currentDifficulty)
   localStorage.setItem('rushBestScore', state.rushBestScore)
   localStorage.setItem('themeFilter', state.currentThemeFilter)

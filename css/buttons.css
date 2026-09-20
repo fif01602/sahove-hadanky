@@ -73,6 +73,21 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
 }
 
+#trainingBtn {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.3), rgba(5, 150, 105, 0.3));
+  border-color: rgba(52, 211, 153, 0.5);
+  color: #6ee7b7;
+  font-weight: bold;
+}
+
+#trainingBtn:hover {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.5), rgba(5, 150, 105, 0.5));
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.4);
+}
+
+#trainingInfo { display: none; margin: 10px auto; max-width: 500px; }
+#trainingLabel { font-size: clamp(14px, 3.5vw, 18px); font-weight: bold; color: #6ee7b7; margin-bottom: 4px; }
+
 /* FILTER OBTIAŽNOSTI */
 #difficultyRow {
   display: flex;

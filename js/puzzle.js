@@ -11,6 +11,7 @@ import { updateFavoriteButton } from './favorites.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, showStats } from './stats-ui.js'
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
+import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 
 let timerInterval = null
 
@@ -210,6 +211,7 @@ export function onDrop(source, target) {
     board.position(game.fen(), true)
 
     if (state.puzzleRushMode) {
+      recordThemeAttempt(state.currentPuzzle.theme, false)
       state.rushLives--
       updateRushDisplay()
       document.getElementById('status').innerHTML = '❌ Nesprávny ťah!'
@@ -229,6 +231,7 @@ export function onDrop(source, target) {
       return
     }
 
+    recordThemeAttempt(state.currentPuzzle.theme, false)
     state.streak = 0
     updateStreak()
     updatePlayerRating(false)
@@ -254,6 +257,7 @@ export function onDrop(source, target) {
   if (state.currentMoveIndex >= state.currentPuzzle.moves.length) {
 
     if (state.puzzleRushMode) {
+      recordThemeAttempt(state.currentPuzzle.theme, true)
       state.rushScore++
       updateQuestProgress('rush_solve')
       soundSolved()
@@ -270,6 +274,7 @@ export function onDrop(source, target) {
     state.puzzleSolved = true
     showTheme()
     launchConfetti(2000)
+    recordThemeAttempt(state.currentPuzzle.theme, true)
 
     if (!state.dailyChallengeMode) {
       state.score++
@@ -316,6 +321,11 @@ export function onDrop(source, target) {
       }
       if (document.getElementById('achievementsPanel').style.display === 'block') {
         renderAchievements()
+      }
+
+      if (state.trainingMode) {
+        state.trainingSolved++
+        updateTrainingInfo()
       }
 
     } else {
@@ -381,6 +391,10 @@ export function nextPuzzle() {
     saveAll()
   }
   state.puzzleSolved = false
+  if (state.trainingMode) {
+    loadTrainingPuzzle()
+    return
+  }
   loadRandomPuzzle()
 }
 

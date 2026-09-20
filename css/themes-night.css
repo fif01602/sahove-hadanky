@@ -34,6 +34,8 @@ body.night .history-correct { background: rgba(52, 211, 153, 0.08); border-color
 body.night .history-wrong { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.2); }
 body.night #rushInfo { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); }
 body.night #rushBtn { background: linear-gradient(135deg, rgba(180,30,30,0.3), rgba(150,20,20,0.3)); border-color: rgba(200,50,50,0.5); color: #fca5a5; }
+body.night #trainingLabel { color: #34d399; }
+body.night #trainingBtn { background: linear-gradient(135deg, rgba(5,150,105,0.25), rgba(4,120,87,0.25)); border-color: rgba(52,211,153,0.4); color: #6ee7b7; }
 body.night .quest-item { background: rgba(255,160,30,0.06); border-color: rgba(255,160,30,0.15); }
 body.night .quest-bar { background: linear-gradient(90deg, #f59e0b, #d97706); }
 body.night #questsPanel h3 { color: #f59e0b; }
