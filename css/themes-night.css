@@ -5,6 +5,7 @@ body.night #info p { background: rgba(255, 160, 30, 0.07); border-color: rgba(25
 body.night button { background: rgba(255, 160, 30, 0.08); border-color: rgba(255, 160, 30, 0.2); color: #f5e6c8; }
 body.night button:hover { background: rgba(255, 160, 30, 0.2); border-color: rgba(255, 160, 30, 0.5); box-shadow: 0 0 16px rgba(255, 160, 30, 0.3); }
 body.night #themeToggle { background: rgba(255, 160, 30, 0.1); border-color: rgba(255, 160, 30, 0.3); color: #ffd580; }
+body.night #boardThemeToggle { background: rgba(255, 160, 30, 0.1); border-color: rgba(255, 160, 30, 0.3); color: #ffd580; }
 body.night #board { box-shadow: 0 8px 40px rgba(255, 140, 0, 0.3); }
 body.night #progressBar { background: linear-gradient(90deg, #f59e0b, #d97706); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
 body.night #progressLabel { color: rgba(245, 200, 100, 0.7); }

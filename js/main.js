@@ -4,6 +4,7 @@ import { board } from './game-instance.js'
 import { setupBoard, resetPuzzle, resetStats, showHint, showSolution, nextPuzzle, applyFilter, loadRandomPuzzle, updateScore, updateStreak, updateTurn, updatePuzzleNumber } from './puzzle.js'
 import { setDifficulty, setThemeFilter, initDifficultyButtons, initThemeButtons } from './puzzle-filters.js'
 import { cycleTheme, initTheme } from './theme.js'
+import { cycleBoardTheme, initBoardTheme } from './board-theme.js'
 import { toggleGraph } from './rating.js'
 import { toggleAchievements, checkAchievements } from './achievements.js'
 import { toggleQuests, initQuests } from './quests.js'
@@ -22,6 +23,7 @@ import { updateDailyStreakDisplay } from './daily-challenge.js'
 // (napr. tlačidlá vo výsledkovej obrazovke).
 const actions = {
   cycleTheme,
+  cycleBoardTheme,
   startDailyChallenge,
   exitDailyChallenge,
   startPuzzleRush,
@@ -56,6 +58,7 @@ document.addEventListener('click', e => {
 
 // TÉMA (svetlá/tmavá/nočná) sa nastavuje hneď, nezávisle od načítania puzzlov
 initTheme()
+initBoardTheme()
 
 function resizeBoard() {
   const wrapper = document.getElementById('board-wrapper')

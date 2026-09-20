@@ -4,6 +4,7 @@ body.light #info p { background: rgba(255,255,255,0.5); border-color: rgba(99, 6
 body.light button { background: rgba(255,255,255,0.5); border-color: rgba(99, 66, 245, 0.3); color: #1e1b4b; }
 body.light button:hover { background: rgba(167, 139, 250, 0.3); }
 body.light #themeToggle { background: rgba(255,255,255,0.5); color: #1e1b4b; border-color: rgba(99, 66, 245, 0.3); }
+body.light #boardThemeToggle { background: rgba(255,255,255,0.5); color: #1e1b4b; border-color: rgba(99, 66, 245, 0.3); }
 body.light #status { color: #1e1b4b; }
 body.light .stat-item { background: rgba(255,255,255,0.5); border-color: rgba(99, 66, 245, 0.2); }
 body.light .stat-label { color: #4c3d9e; }
