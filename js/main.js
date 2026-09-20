@@ -56,6 +56,20 @@ document.addEventListener('click', e => {
   if (handler) handler(el)
 })
 
+// KLÁVESOVÉ SKRATKY: medzerník = ďalšia úloha, H = nápoveda.
+// Ak má fokus tlačidlo/input, necháme prehliadač spracovať kláves normálne
+// (napr. medzerník by inak klikol na fokusnuté tlačidlo AJ spustil skratku).
+document.addEventListener('keydown', e => {
+  if (e.target.closest('button, input, textarea, select')) return
+
+  if (e.code === 'Space') {
+    e.preventDefault()
+    nextPuzzle()
+  } else if (e.key.toLowerCase() === 'h') {
+    showHint()
+  }
+})
+
 // TÉMA (svetlá/tmavá/nočná) sa nastavuje hneď, nezávisle od načítania puzzlov
 initTheme()
 initBoardTheme()
