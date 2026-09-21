@@ -46,7 +46,7 @@ with open(input_file, newline='', encoding='utf-8-sig') as csvfile:
                 "rating": row["Rating"]
             })
 
-        if len(puzzles) >= 25000:
+        if len(puzzles) >= 50000:
             break
 
 with open(output_file, "w", encoding='utf-8') as jsonfile:
