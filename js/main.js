@@ -1,7 +1,7 @@
 import { state, resetAll } from './state.js'
 import { getTodayString } from './utils.js'
 import { board } from './game-instance.js'
-import { setupBoard, resetPuzzle, resetStats, showHint, showSolution, nextPuzzle, applyFilter, loadRandomPuzzle, updateScore, updateStreak, updateTurn, updatePuzzleNumber } from './puzzle.js'
+import { setupBoard, resetPuzzle, resetStats, showHint, showSolution, nextPuzzle, flipBoard, applyFilter, loadRandomPuzzle, updateScore, updateStreak, updateTurn, updatePuzzleNumber } from './puzzle.js'
 import { setDifficulty, setThemeFilter, initDifficultyButtons, initThemeButtons } from './puzzle-filters.js'
 import { cycleTheme, initTheme } from './theme.js'
 import { cycleBoardTheme, initBoardTheme } from './board-theme.js'
@@ -43,6 +43,7 @@ const actions = {
   resetPuzzle,
   showSolution,
   showHint,
+  flipBoard,
   toggleGraph,
   toggleAchievements,
   toggleQuests,

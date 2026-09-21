@@ -96,6 +96,10 @@ export function updateTurn() {
   dot.title = 'Na ťahu: ' + (white ? 'Biely' : 'Čierny')
 }
 
+export function flipBoard() {
+  board.orientation('flip')
+}
+
 export function removeHighlights() {
   const squares = document.querySelectorAll('#board .square-55d63')
   squares.forEach(square => { square.style.background = '' })
