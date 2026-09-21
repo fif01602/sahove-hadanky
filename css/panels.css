@@ -1,3 +1,6 @@
+/* MENU */
+#menuPanel { display: none; margin: 0 auto 16px auto; max-width: 580px; padding: 16px; }
+
 /* PUZZLE RUSH */
 #rushPanel {
   display: none;

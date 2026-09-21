@@ -17,11 +17,21 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressB
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
 
+function toggleMenu() {
+  const el = document.getElementById('menuPanel')
+  if (el.style.display === 'none' || el.style.display === '') {
+    el.style.display = 'block'
+  } else {
+    el.style.display = 'none'
+  }
+}
+
 // AKCIE OVLÁDANÉ TLAČIDLAMI (data-action / data-arg v HTML)
 // Namiesto onclick="..." atribútov v HTML je tu jeden delegovaný listener,
 // ktorý funguje rovnako pre statické aj dynamicky generované tlačidlá
 // (napr. tlačidlá vo výsledkovej obrazovke).
 const actions = {
+  toggleMenu,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -54,6 +64,12 @@ document.addEventListener('click', e => {
   if (!el) return
   const handler = actions[el.dataset.action]
   if (handler) handler(el)
+
+  // Klik na položku VNÚTRI menu (nie na samotné tlačidlo Menu) menu zatvorí,
+  // aby neprekážalo nad panelom, ktorý práve otvorilo.
+  if (el.dataset.action !== 'toggleMenu' && el.closest('#menuPanel')) {
+    document.getElementById('menuPanel').style.display = 'none'
+  }
 })
 
 // KLÁVESOVÉ SKRATKY: medzerník = ďalšia úloha, H = nápoveda.
