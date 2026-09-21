@@ -32,6 +32,11 @@
   align-items: stretch;
 }
 
+#menuPanel #difficultyRow,
+#menuPanel #themeRow {
+  justify-content: flex-start;
+}
+
 /* PUZZLE RUSH */
 #rushPanel {
   display: none;

@@ -26,6 +26,32 @@
   <div id="menuBackdrop" data-action="toggleMenu"></div>
   <div id="menuPanel" class="glass">
     <h3 style="color:#a78bfa; margin-bottom:12px;">☰ Menu</h3>
+
+    <div class="quest-group-label">⚔ Obtiažnosť</div>
+    <div id="difficultyRow">
+      <button class="diff-btn" data-diff="all"    data-action="setDifficulty">🌐 Všetky</button>
+      <button class="diff-btn" data-diff="easy"   data-action="setDifficulty">🟢 Easy</button>
+      <button class="diff-btn" data-diff="medium" data-action="setDifficulty">🟡 Medium</button>
+      <button class="diff-btn" data-diff="hard"   data-action="setDifficulty">🔴 Hard</button>
+      <button class="diff-btn" data-diff="expert" data-action="setDifficulty">⚫ Expert</button>
+    </div>
+
+    <div class="quest-group-label">🏷 Témy</div>
+    <div id="themeRow">
+      <button class="theme-filter-btn" data-theme="all"              data-action="setThemeFilter">🌐 Všetky</button>
+      <button class="theme-filter-btn" data-theme="mateIn1"          data-action="setThemeFilter">💀 Mat v 1</button>
+      <button class="theme-filter-btn" data-theme="mateIn2"          data-action="setThemeFilter">💀 Mat v 2</button>
+      <button class="theme-filter-btn" data-theme="mateIn3"          data-action="setThemeFilter">💀 Mat v 3</button>
+      <button class="theme-filter-btn" data-theme="fork"             data-action="setThemeFilter">🍴 Vidlička</button>
+      <button class="theme-filter-btn" data-theme="pin"              data-action="setThemeFilter">📌 Väzba</button>
+      <button class="theme-filter-btn" data-theme="skewer"           data-action="setThemeFilter">🗡 Napichnutie</button>
+      <button class="theme-filter-btn" data-theme="discoveredAttack" data-action="setThemeFilter">👁 Odhalený útok</button>
+      <button class="theme-filter-btn" data-theme="hangingPiece"     data-action="setThemeFilter">🎯 Visacia figúra</button>
+      <button class="theme-filter-btn" data-theme="sacrifice"        data-action="setThemeFilter">💎 Obeť</button>
+      <button class="theme-filter-btn" data-theme="doubleCheck"      data-action="setThemeFilter">⚡ Dvojitý šach</button>
+    </div>
+
+    <div class="quest-group-label">📊 Štatistiky</div>
     <div id="info">
       <p id="playerRating">🏆 Rating: 1000</p>
       <p id="bonusPoints">⚡ Bonus: 0</p>
@@ -72,28 +98,6 @@
   <div id="trainingInfo" class="glass" style="margin-bottom:12px;">
     <div id="trainingLabel"></div>
     <button data-action="exitTraining" style="margin-top:8px;">🚪 Ukončiť tréning</button>
-  </div>
-
-  <div id="difficultyRow">
-    <button class="diff-btn" data-diff="all"    data-action="setDifficulty">🌐 Všetky</button>
-    <button class="diff-btn" data-diff="easy"   data-action="setDifficulty">🟢 Easy</button>
-    <button class="diff-btn" data-diff="medium" data-action="setDifficulty">🟡 Medium</button>
-    <button class="diff-btn" data-diff="hard"   data-action="setDifficulty">🔴 Hard</button>
-    <button class="diff-btn" data-diff="expert" data-action="setDifficulty">⚫ Expert</button>
-  </div>
-
-  <div id="themeRow">
-    <button class="theme-filter-btn" data-theme="all"              data-action="setThemeFilter">🌐 Všetky</button>
-    <button class="theme-filter-btn" data-theme="mateIn1"          data-action="setThemeFilter">💀 Mat v 1</button>
-    <button class="theme-filter-btn" data-theme="mateIn2"          data-action="setThemeFilter">💀 Mat v 2</button>
-    <button class="theme-filter-btn" data-theme="mateIn3"          data-action="setThemeFilter">💀 Mat v 3</button>
-    <button class="theme-filter-btn" data-theme="fork"             data-action="setThemeFilter">🍴 Vidlička</button>
-    <button class="theme-filter-btn" data-theme="pin"              data-action="setThemeFilter">📌 Väzba</button>
-    <button class="theme-filter-btn" data-theme="skewer"           data-action="setThemeFilter">🗡 Napichnutie</button>
-    <button class="theme-filter-btn" data-theme="discoveredAttack" data-action="setThemeFilter">👁 Odhalený útok</button>
-    <button class="theme-filter-btn" data-theme="hangingPiece"     data-action="setThemeFilter">🎯 Visacia figúra</button>
-    <button class="theme-filter-btn" data-theme="sacrifice"        data-action="setThemeFilter">💎 Obeť</button>
-    <button class="theme-filter-btn" data-theme="doubleCheck"      data-action="setThemeFilter">⚡ Dvojitý šach</button>
   </div>
 
   <div id="progressWrapper">
