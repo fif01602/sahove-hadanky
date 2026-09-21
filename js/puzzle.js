@@ -89,11 +89,11 @@ export function updatePuzzleNumber() {
 }
 
 export function updateTurn() {
-  if (game.turn() === 'w') {
-    document.getElementById('turn').innerHTML = '⚪ Na ťahu: Biely'
-  } else {
-    document.getElementById('turn').innerHTML = '⚫ Na ťahu: Čierny'
-  }
+  const dot = document.getElementById('turnIndicator')
+  if (!dot) return
+  const white = game.turn() === 'w'
+  dot.classList.toggle('black', !white)
+  dot.title = 'Na ťahu: ' + (white ? 'Biely' : 'Čierny')
 }
 
 export function removeHighlights() {
