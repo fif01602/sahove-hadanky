@@ -87,8 +87,8 @@ h1 {
 
 #turnIndicator {
   position: absolute;
-  top: -9px;
-  left: -9px;
+  top: -18px;
+  left: -18px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
