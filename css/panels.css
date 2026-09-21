@@ -1,5 +1,36 @@
-/* MENU */
-#menuPanel { display: none; margin: 0 auto 16px auto; max-width: 580px; padding: 16px; }
+/* MENU (bočný panel cez celú výšku obrazovky) */
+#menuBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 190;
+}
+
+#menuPanel {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: min(280px, 80vw);
+  margin: 0;
+  border-radius: 0;
+  padding: 70px 16px 16px 16px;
+  overflow-y: auto;
+  text-align: left;
+  z-index: 200;
+}
+
+#menuPanel #info {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#menuPanel .btn-row {
+  flex-direction: column;
+  align-items: stretch;
+}
 
 /* PUZZLE RUSH */
 #rushPanel {

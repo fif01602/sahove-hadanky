@@ -19,11 +19,10 @@ import { updateDailyStreakDisplay } from './daily-challenge.js'
 
 function toggleMenu() {
   const el = document.getElementById('menuPanel')
-  if (el.style.display === 'none' || el.style.display === '') {
-    el.style.display = 'block'
-  } else {
-    el.style.display = 'none'
-  }
+  const backdrop = document.getElementById('menuBackdrop')
+  const open = el.style.display === 'none' || el.style.display === ''
+  el.style.display = open ? 'block' : 'none'
+  backdrop.style.display = open ? 'block' : 'none'
 }
 
 // AKCIE OVLÁDANÉ TLAČIDLAMI (data-action / data-arg v HTML)
@@ -69,6 +68,7 @@ document.addEventListener('click', e => {
   // aby neprekážalo nad panelom, ktorý práve otvorilo.
   if (el.dataset.action !== 'toggleMenu' && el.closest('#menuPanel')) {
     document.getElementById('menuPanel').style.display = 'none'
+    document.getElementById('menuBackdrop').style.display = 'none'
   }
 })
 

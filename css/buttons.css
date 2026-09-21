@@ -33,7 +33,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   color: white;
   cursor: pointer;
   transition: all 0.2s;
-  z-index: 100;
+  z-index: 210;
 }
 
 #menuToggle:hover { background: rgba(255,255,255,0.2); }
