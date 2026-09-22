@@ -4,7 +4,7 @@ export const game = new Chess()
 
 export let board = null
 
-export function initBoard(onDropHandler) {
+export function initBoard(onDropHandler, onDragStartHandler) {
   board = Chessboard('board', {
     draggable: true,
     position: 'start',
@@ -13,6 +13,7 @@ export function initBoard(onDropHandler) {
     snapSpeed: 150,
     snapbackSpeed: 250,
     appearSpeed: 300,
+    onDragStart: onDragStartHandler,
     onDrop: onDropHandler
   })
   return board

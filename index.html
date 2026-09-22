@@ -84,6 +84,9 @@
     <button id="trainingBtn" data-action="startTraining">
       🎯 Tréning na slabé miesta
     </button>
+    <button id="blunderBtn" data-action="startBlunderMode">
+      🕵 Detektív blunderov
+    </button>
   </div>
 
   <div id="rushPanel" class="glass" style="margin-bottom:12px;">
@@ -98,6 +101,15 @@
   <div id="trainingInfo" class="glass" style="margin-bottom:12px;">
     <div id="trainingLabel"></div>
     <button data-action="exitTraining" style="margin-top:8px;">🚪 Ukončiť tréning</button>
+  </div>
+
+  <div id="blunderInfo" class="glass" style="margin-bottom:12px;">
+    <div id="blunderLabel">🕵 Skóre: 0 / 0 · Séria: 0</div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button data-action="guessGood">✅ Dobrý ťah</button>
+      <button data-action="guessBlunder">🚫 Je to blunder!</button>
+    </div>
+    <button data-action="exitBlunderMode" style="margin-top:8px;">🚪 Ukončiť</button>
   </div>
 
   <div id="progressWrapper">
@@ -115,7 +127,7 @@
   <p id="status"></p>
   <p id="theme" style="display:none;"></p>
 
-  <div class="btn-row">
+  <div id="normalActions" class="btn-row">
     <button id="refreshBtn" data-action="resetPuzzle" style="display:none;">🔄 Refresh</button>
     <button id="solutionBtn" data-action="showSolution" style="display:none;">👁 Riešenie</button>
     <button data-action="showHint" title="Klávesová skratka: H">💡 Nápoveda</button>

@@ -59,6 +59,9 @@ export const ACHIEVEMENTS = [
 
   { id: 'rush_flawless', label: '🛡 Nezraniteľný', desc: 'Dokončil si Puzzle Rush bez straty života', check: () => state.flawlessRushCount >= 1 },
 
+  { id: 'blunder_5',  label: '🕵 Detektív',          desc: '5 správnych odpovedí v rade v Detektívovi blunderov',  check: () => state.blunderBestStreak >= 5 },
+  { id: 'blunder_15', label: '🕵 Majster detektív',  desc: '15 správnych odpovedí v rade v Detektívovi blunderov', check: () => state.blunderBestStreak >= 15 },
+
   { id: 'night_owl',   label: '🦉 Nočná sova',   desc: 'Vyriešil si puzzle medzi polnocou a 4:00',  check: () => state.solvedAtNight },
   { id: 'early_bird',  label: '🐦 Ranné vtáča',  desc: 'Vyriešil si puzzle medzi 5:00 a 7:00',      check: () => state.solvedAtDawn },
 ]

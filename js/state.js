@@ -41,6 +41,15 @@ export const state = {
   // úspešnosť podľa témy: { [téma]: { attempts, solved } }
   themeStats: JSON.parse(localStorage.getItem('themeStats')) || {},
 
+  // detektív blunderov
+  blunderMode: false,
+  blunderRoundActive: false,
+  blunderIsActuallyBlunder: false,
+  blunderCorrect: 0,
+  blunderTotal: 0,
+  blunderStreak: 0,
+  blunderBestStreak: parseInt(localStorage.getItem('blunderBestStreak')) || 0,
+
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
   score: parseInt(localStorage.getItem('score')) || 0,
@@ -96,6 +105,7 @@ export function saveAll() {
   localStorage.setItem('themeStats', JSON.stringify(state.themeStats))
   localStorage.setItem('difficulty', state.currentDifficulty)
   localStorage.setItem('rushBestScore', state.rushBestScore)
+  localStorage.setItem('blunderBestStreak', state.blunderBestStreak)
   localStorage.setItem('themeFilter', state.currentThemeFilter)
   localStorage.setItem('dailyQuestDate', state.dailyQuestDate)
   localStorage.setItem('dailyQuests', JSON.stringify(state.dailyQuests))

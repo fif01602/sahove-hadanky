@@ -430,6 +430,11 @@ export function nextPuzzle() {
   loadRandomPuzzle()
 }
 
+export function onDragStart() {
+  // V móde Detektív blunderov sa ťahy len prehrávajú/posudzujú, nedajú sa ťahať.
+  return !state.blunderMode
+}
+
 export function setupBoard() {
-  initBoard(onDrop)
+  initBoard(onDrop, onDragStart)
 }

@@ -13,6 +13,7 @@ import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } fr
 import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
+import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
@@ -39,6 +40,10 @@ const actions = {
   exitPuzzleRush,
   startTraining,
   exitTraining,
+  startBlunderMode,
+  exitBlunderMode,
+  guessGood,
+  guessBlunder,
   resetStats,
   resetPuzzle,
   showSolution,

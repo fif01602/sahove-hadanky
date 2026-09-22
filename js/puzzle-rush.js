@@ -8,7 +8,7 @@ import { updateFavoriteButton } from './favorites.js'
 let rushTimerInterval = null
 
 export function startPuzzleRush() {
-  if (state.dailyChallengeMode || state.trainingMode) return
+  if (state.dailyChallengeMode || state.trainingMode || state.blunderMode) return
 
   state.puzzleRushMode = true
   state.rushScore = 0
