@@ -45,7 +45,7 @@ function buildTrainingPool() {
 }
 
 export function startTraining() {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.blunderMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.blunderMode || state.aiMode) return
 
   state.trainingMode = true
   state.trainingSolved = 0

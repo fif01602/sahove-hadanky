@@ -12,6 +12,7 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, s
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
+import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
 
 let timerInterval = null
 let autoNextTimeout = null
@@ -134,7 +135,7 @@ export function showTheme() {
 }
 
 export function showHint() {
-  if (state.puzzleRushMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
   state.hintUsedThisPuzzle = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
   const from = expectedMove.substring(0, 2)
@@ -147,7 +148,7 @@ export function showHint() {
 }
 
 export function showSolution() {
-  if (state.puzzleRushMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
   stopTimer()
   state.streak = 0
   updateStreak()
@@ -213,6 +214,8 @@ export function loadRandomPuzzle() {
 }
 
 export function onDrop(source, target) {
+  if (state.aiMode) return handleAiPlayerMove(source, target)
+
   const move = game.move({
     from: source,
     to: target,
@@ -393,7 +396,7 @@ export function onDrop(source, target) {
 }
 
 export function resetPuzzle() {
-  if (state.puzzleRushMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
   clearTimeout(autoNextTimeout)
   game.load(state.currentPuzzle.fen)
   board.orientation(game.turn() === 'w' ? 'white' : 'black')
@@ -410,7 +413,7 @@ export function resetPuzzle() {
 }
 
 export function nextPuzzle() {
-  if (state.puzzleRushMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
   clearTimeout(autoNextTimeout)
   if (state.dailyChallengeMode) {
     state.dailyIndex++
@@ -432,7 +435,9 @@ export function nextPuzzle() {
 
 export function onDragStart() {
   // V móde Detektív blunderov sa ťahy len prehrávajú/posudzujú, nedajú sa ťahať.
-  return !state.blunderMode
+  if (state.blunderMode) return false
+  if (state.aiMode) return isPlayerMoveAllowed()
+  return true
 }
 
 export function setupBoard() {

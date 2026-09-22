@@ -121,6 +121,21 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 #blunderInfo { display: none; margin: 10px auto; max-width: 500px; }
 #blunderLabel { font-size: clamp(14px, 3.5vw, 18px); font-weight: bold; color: #e9a3f7; margin-bottom: 4px; }
 
+#aiBtn {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(14, 165, 233, 0.3));
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  font-weight: bold;
+}
+
+#aiBtn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.5), rgba(14, 165, 233, 0.5));
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+}
+
+#aiInfo { display: none; margin: 10px auto; max-width: 500px; }
+#aiScoreLabel { font-size: clamp(14px, 3.5vw, 18px); font-weight: bold; color: #7dd3fc; margin-bottom: 4px; }
+
 /* FILTER OBTIAŽNOSTI */
 #difficultyRow {
   display: flex;

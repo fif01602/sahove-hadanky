@@ -87,6 +87,9 @@
     <button id="blunderBtn" data-action="startBlunderMode">
       🕵 Detektív blunderov
     </button>
+    <button id="aiBtn" data-action="startAiMode">
+      🤖 Hráč vs Počítač
+    </button>
   </div>
 
   <div id="rushPanel" class="glass" style="margin-bottom:12px;">
@@ -110,6 +113,25 @@
       <button data-action="guessBlunder">🚫 Je to blunder!</button>
     </div>
     <button data-action="exitBlunderMode" style="margin-top:8px;">🚪 Ukončiť</button>
+  </div>
+
+  <div id="aiInfo" class="glass" style="margin-bottom:12px;">
+    <div id="aiScoreLabel">🏆 Výhry: 0 · Prehry: 0 · Remízy: 0</div>
+    <div class="quest-group-label">Hráš za</div>
+    <div class="btn-row">
+      <button class="diff-btn" data-action="aiSetColor" data-color="w">⚪ Bieleho</button>
+      <button class="diff-btn" data-action="aiSetColor" data-color="b">⚫ Čierneho</button>
+    </div>
+    <div class="quest-group-label">Obtiažnosť</div>
+    <div class="btn-row">
+      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="1">🟢 Ľahká</button>
+      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="2">🟡 Stredná</button>
+      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="3">🔴 Ťažká</button>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button data-action="newAiGame">🔄 Nová hra</button>
+      <button data-action="exitAiMode">🚪 Ukončiť</button>
+    </div>
   </div>
 
   <div id="progressWrapper">

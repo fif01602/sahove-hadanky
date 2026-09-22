@@ -50,6 +50,15 @@ export const state = {
   blunderStreak: 0,
   blunderBestStreak: parseInt(localStorage.getItem('blunderBestStreak')) || 0,
 
+  // hráč vs počítač
+  aiMode: false,
+  aiThinking: false,
+  aiPlayerColor: localStorage.getItem('aiPlayerColor') || 'w',
+  aiDifficulty: parseInt(localStorage.getItem('aiDifficulty')) || 2,
+  aiWins: parseInt(localStorage.getItem('aiWins')) || 0,
+  aiLosses: parseInt(localStorage.getItem('aiLosses')) || 0,
+  aiDraws: parseInt(localStorage.getItem('aiDraws')) || 0,
+
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
   score: parseInt(localStorage.getItem('score')) || 0,
@@ -98,6 +107,11 @@ export function saveAll() {
   localStorage.setItem('flawlessRushCount', state.flawlessRushCount)
   localStorage.setItem('solvedAtNight', state.solvedAtNight)
   localStorage.setItem('solvedAtDawn', state.solvedAtDawn)
+  localStorage.setItem('aiPlayerColor', state.aiPlayerColor)
+  localStorage.setItem('aiDifficulty', state.aiDifficulty)
+  localStorage.setItem('aiWins', state.aiWins)
+  localStorage.setItem('aiLosses', state.aiLosses)
+  localStorage.setItem('aiDraws', state.aiDraws)
   localStorage.setItem('dailyStreak', state.dailyStreak)
   localStorage.setItem('lastDailyStreakDate', state.lastDailyStreakDate)
   localStorage.setItem('puzzleHistory', JSON.stringify(state.puzzleHistory))

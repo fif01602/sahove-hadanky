@@ -14,6 +14,7 @@ import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
+import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty } from './vs-computer.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
@@ -44,6 +45,9 @@ const actions = {
   exitBlunderMode,
   guessGood,
   guessBlunder,
+  startAiMode,
+  exitAiMode,
+  newAiGame,
   resetStats,
   resetPuzzle,
   showSolution,
@@ -59,6 +63,8 @@ const actions = {
   resetAll,
   setDifficulty: el => setDifficulty(el.dataset.diff),
   setThemeFilter: el => setThemeFilter(el.dataset.theme),
+  aiSetColor: el => setAiColor(el.dataset.color),
+  aiSetDifficulty: el => setAiDifficulty(parseInt(el.dataset.depth, 10)),
   replayPuzzle: el => replayPuzzle(parseInt(el.dataset.arg, 10)),
   playFavorite: el => playFavorite(parseInt(el.dataset.arg, 10)),
   removeFavorite: el => removeFavorite(parseInt(el.dataset.arg, 10)),

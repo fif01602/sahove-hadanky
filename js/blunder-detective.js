@@ -16,7 +16,7 @@ function pickAlternativeMove(correctUci) {
 }
 
 export function startBlunderMode() {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.aiMode) return
 
   state.blunderMode = true
   state.blunderCorrect = 0
