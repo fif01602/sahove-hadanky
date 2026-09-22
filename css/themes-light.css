@@ -17,7 +17,7 @@ body.light #ratingGraph h3 { color: #6d28d9; }
 body.light #achievementsHeader { color: #b45309; }
 body.light #progressTrack { background: rgba(0,0,0,0.1); }
 body.light #progressLabel { color: #4c3d9e; }
-body.light #board { box-shadow: 0 8px 40px rgba(100, 60, 200, 0.3); }
+body.light #board { box-shadow: 0 4px 16px rgba(100, 60, 200, 0.3); }
 body.light #dailyBtn { background: linear-gradient(135deg, rgba(180, 120, 0, 0.3), rgba(160, 100, 0, 0.3)); border-color: rgba(180, 120, 0, 0.6); color: #78350f; }
 body.light #favoriteBtn.active { background: linear-gradient(135deg, rgba(180, 120, 0, 0.3), rgba(160, 100, 0, 0.3)); border-color: rgba(180, 120, 0, 0.6); color: #78350f; }
 body.light .achievement-item.unlocked { background: rgba(251, 191, 36, 0.25); }

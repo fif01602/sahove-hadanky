@@ -109,8 +109,13 @@ h1 {
   margin: auto;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 8px 40px rgba(120, 80, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(120, 80, 255, 0.4);
   transition: box-shadow 0.4s;
+  /* Vlastná kompozitná vrstva — animácia figúrok (chessboard.js mení
+     left/top, nie transform) tak nevynucuje prekreslenie okolitých
+     glass panelov s backdrop-filter pri každom snímku. */
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 #status {

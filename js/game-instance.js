@@ -9,10 +9,10 @@ export function initBoard(onDropHandler, onDragStartHandler) {
     draggable: true,
     position: 'start',
     pieceTheme: 'img/chesspieces/wikipedia/{piece}.png',
-    moveSpeed: 500,
+    moveSpeed: 300,
     snapSpeed: 150,
-    snapbackSpeed: 250,
-    appearSpeed: 300,
+    snapbackSpeed: 200,
+    appearSpeed: 200,
     onDragStart: onDragStartHandler,
     onDrop: onDropHandler
   })
