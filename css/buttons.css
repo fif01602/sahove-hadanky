@@ -143,6 +143,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 #aiInfo { display: none; margin: 10px auto; max-width: 500px; }
 #aiScoreLabel { font-size: clamp(14px, 3.5vw, 18px); font-weight: bold; color: #7dd3fc; margin-bottom: 4px; }
 
+#aiMaterial { margin-bottom: 8px; }
+#aiMaterialPlayer, #aiMaterialComputer {
+  font-size: clamp(15px, 4vw, 20px);
+  color: rgba(255,255,255,0.8);
+  padding: 2px 0;
+  min-height: 1.4em;
+}
+
 /* FILTER OBTIAŽNOSTI */
 #difficultyRow {
   display: flex;

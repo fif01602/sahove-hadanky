@@ -4,6 +4,60 @@ import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuz
 import { soundCorrect, soundSolved, soundWrong } from './audio.js'
 import { findBestMove } from './chess-ai.js'
 
+const PIECE_SYMBOLS = {
+  w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕' },
+  b: { p: '♟', n: '♞', b: '♝', r: '♜', q: '♛' },
+}
+const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 }
+const STARTING_COUNTS = { p: 8, n: 2, b: 2, r: 2, q: 1 }
+const PIECE_ORDER = ['q', 'r', 'b', 'n', 'p']
+
+// Zajaté figúrky sa nepočítajú priebežne (to sa dá rozsynchronizovať),
+// ale vždy nanovo z toho, čo reálne chýba na doske oproti štartu.
+function getCapturedPieces() {
+  const counts = { w: { p: 0, n: 0, b: 0, r: 0, q: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0 } }
+  game.board().forEach(row => {
+    row.forEach(sq => {
+      if (!sq || sq.type === 'k') return
+      counts[sq.color][sq.type]++
+    })
+  })
+
+  const captured = { w: [], b: [] }
+  for (const color of ['w', 'b']) {
+    for (const type of PIECE_ORDER) {
+      const missing = STARTING_COUNTS[type] - counts[color][type]
+      for (let i = 0; i < missing; i++) captured[color].push(type)
+    }
+  }
+  return captured
+}
+
+function updateMaterialDisplay() {
+  const playerEl = document.getElementById('aiMaterialPlayer')
+  const computerEl = document.getElementById('aiMaterialComputer')
+  if (!playerEl || !computerEl) return
+
+  const captured = getCapturedPieces()
+  const opponentColor = state.aiPlayerColor === 'w' ? 'b' : 'w'
+  // Zajaté súperove figúrky (opačnej farby ako hráč) = to, čo vzal hráč. A naopak.
+  const capturedByPlayer = captured[opponentColor]
+  const capturedByComputer = captured[state.aiPlayerColor]
+
+  const valueOf = list => list.reduce((sum, t) => sum + PIECE_VALUES[t], 0)
+  const advantage = valueOf(capturedByPlayer) - valueOf(capturedByComputer)
+
+  const render = (list, color) => list
+    .sort((a, b) => PIECE_VALUES[b] - PIECE_VALUES[a])
+    .map(t => PIECE_SYMBOLS[color][t])
+    .join(' ')
+
+  playerEl.innerHTML = '🧑 Ty: ' + render(capturedByPlayer, opponentColor) +
+    (advantage > 0 ? ' <b>+' + advantage + '</b>' : '')
+  computerEl.innerHTML = '🤖 Počítač: ' + render(capturedByComputer, state.aiPlayerColor) +
+    (advantage < 0 ? ' <b>+' + (-advantage) + '</b>' : '')
+}
+
 export function startAiMode() {
   if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode) return
 
@@ -50,6 +104,7 @@ export function newAiGame() {
   state.aiThinking = false
   document.getElementById('status').innerHTML = ''
   updateAiScoreLabel()
+  updateMaterialDisplay()
   updateTurn()
 
   if (game.turn() !== state.aiPlayerColor) {
@@ -68,6 +123,7 @@ export function handleAiPlayerMove(source, target) {
   soundCorrect()
   highlightMove(source, target)
   updateTurn()
+  updateMaterialDisplay()
 
   if (checkAiGameOver()) return
   triggerAiMove()
@@ -89,6 +145,7 @@ function triggerAiMove() {
     }
     state.aiThinking = false
     updateTurn()
+    updateMaterialDisplay()
     if (!checkAiGameOver()) {
       document.getElementById('status').innerHTML = ''
     }
