@@ -64,7 +64,6 @@ export function startAiMode() {
   state.aiMode = true
 
   document.getElementById('aiInfo').style.display = 'block'
-  document.getElementById('aiMaterial').style.display = 'block'
   document.getElementById('normalActions').style.display = 'none'
   document.getElementById('dailyBtn').style.display = 'none'
   document.getElementById('rushBtn').style.display = 'none'
@@ -209,7 +208,6 @@ export function exitAiMode() {
   state.aiThinking = false
 
   document.getElementById('aiInfo').style.display = 'none'
-  document.getElementById('aiMaterial').style.display = 'none'
   document.getElementById('normalActions').style.display = 'flex'
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
