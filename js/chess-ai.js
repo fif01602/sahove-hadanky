@@ -29,8 +29,13 @@ function evaluateBoard(chess) {
   return score
 }
 
+// `moves` je vždy čerstvo alokované pole z chess.moves({verbose:true}),
+// nikdy nie zdieľané — netreba ho pred zoradením kopírovať. Táto funkcia
+// sa volá pri KAŽDOM uzle minimax stromu (tisícky-krát pri hĺbke 3), takže
+// zbytočná kópia = veľa odpadu pre garbage collector presne v čase,
+// keď sa hneď potom spúšťa animácia ťahu.
 function orderMoves(moves) {
-  return [...moves].sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0))
+  return moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0))
 }
 
 function minimax(chess, depth, alpha, beta, maximizing) {

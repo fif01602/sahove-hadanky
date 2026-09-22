@@ -137,18 +137,29 @@ function triggerAiMove() {
   // (synchrónne, blokujúco) začne počítať.
   setTimeout(() => {
     const move = findBestMove(game, state.aiDifficulty)
-    if (move) {
-      game.move(move)
-      board.position(game.fen(), true)
-      highlightMove(move.from, move.to)
-      if (move.captured) soundWrong(); else soundCorrect()
-    }
-    state.aiThinking = false
-    updateTurn()
-    updateMaterialDisplay()
-    if (!checkAiGameOver()) {
-      document.getElementById('status').innerHTML = ''
-    }
+
+    // Minimax pri hĺbke 2-3 vytvorí veľa dočasných objektov (moves() sa
+    // volá pri každom uzle stromu) a hneď po takejto dávke si JS engine
+    // často potrebuje "upratať" (garbage collection). Keby sme animáciu
+    // ťahu spustili hneď, táto pauza by padla presne do jej prvých
+    // snímkov a ťah by sa trhal. setTimeout(...,0) pustí prehliadač
+    // k slovu (spracuje frontu, prípadne aj GC) skôr, než spustíme
+    // animáciu — na rozdiel od requestAnimationFrame to funguje aj
+    // v prostrediach bez skutočného vykresľovacieho cyklu.
+    setTimeout(() => {
+      if (move) {
+        game.move(move)
+        board.position(game.fen(), true)
+        highlightMove(move.from, move.to)
+        if (move.captured) soundWrong(); else soundCorrect()
+      }
+      state.aiThinking = false
+      updateTurn()
+      updateMaterialDisplay()
+      if (!checkAiGameOver()) {
+        document.getElementById('status').innerHTML = ''
+      }
+    }, 0)
   }, 50)
 }
 
