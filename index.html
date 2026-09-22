@@ -126,7 +126,19 @@
     <button data-action="exitBlunderMode" style="margin-top:8px;">🚪 Ukončiť</button>
   </div>
 
-  <div id="aiInfo" class="glass" style="margin-bottom:12px;">
+  <div id="progressWrapper">
+    <div id="progressLabel">0% (0 / 0)</div>
+    <div id="progressTrack">
+      <div id="progressBar"></div>
+    </div>
+  </div>
+
+  <div id="board-wrapper">
+    <div id="turnIndicator" title="Na ťahu"></div>
+    <div id="board"></div>
+  </div>
+
+  <div id="aiInfo" class="glass" style="margin: 12px auto;">
     <div id="aiScoreLabel">🏆 Výhry: 0 · Prehry: 0 · Remízy: 0</div>
     <div class="quest-group-label">Hráš za</div>
     <div class="btn-row">
@@ -143,18 +155,6 @@
       <button data-action="newAiGame">🔄 Nová hra</button>
       <button data-action="exitAiMode">🚪 Ukončiť</button>
     </div>
-  </div>
-
-  <div id="progressWrapper">
-    <div id="progressLabel">0% (0 / 0)</div>
-    <div id="progressTrack">
-      <div id="progressBar"></div>
-    </div>
-  </div>
-
-  <div id="board-wrapper">
-    <div id="turnIndicator" title="Na ťahu"></div>
-    <div id="board"></div>
   </div>
 
   <div id="aiMaterial">
