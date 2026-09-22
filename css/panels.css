@@ -37,6 +37,35 @@
   justify-content: flex-start;
 }
 
+/* HRY A VZHĽAD (bočný panel vpravo, zrkadlí #menuPanel vľavo) */
+#gamesMenuBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 190;
+}
+
+#gamesMenuPanel {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: min(280px, 80vw);
+  margin: 0;
+  border-radius: 0;
+  padding: 70px 16px 16px 16px;
+  overflow-y: auto;
+  text-align: left;
+  z-index: 200;
+}
+
+#gamesMenuPanel .btn-row {
+  flex-direction: column;
+  align-items: stretch;
+}
+
 /* PUZZLE RUSH */
 #rushPanel {
   display: none;

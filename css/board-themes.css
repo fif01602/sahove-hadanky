@@ -1,21 +1,3 @@
-#boardThemeToggle {
-  position: fixed;
-  top: 54px;
-  right: 12px;
-  padding: 7px 13px;
-  font-size: 14px;
-  border-radius: 10px;
-  background: rgba(255,255,255,0.1);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: white;
-  cursor: pointer;
-  transition: all 0.2s;
-  z-index: 100;
-}
-
-#boardThemeToggle:hover { background: rgba(255,255,255,0.2); }
-
 /* Klasika (predvolené farby chessboard.js) nepotrebuje override. */
 
 #board.board-theme-green .white-1e1d7 { background-color: #eeeed2; color: #769656; }

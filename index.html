@@ -18,8 +18,7 @@
 
   <canvas id="confetti-canvas"></canvas>
   <button id="menuToggle" data-action="toggleMenu">☰ Menu</button>
-  <button id="themeToggle" data-action="cycleTheme">☀️ Light</button>
-  <button id="boardThemeToggle" data-action="cycleBoardTheme">♟ Klasika</button>
+  <button id="gamesMenuToggle" data-action="toggleGamesMenu">🎮 Hry</button>
 
   <h1>♟ Šachové úlohy</h1>
 
@@ -74,22 +73,34 @@
     </div>
   </div>
 
-  <div class="btn-row" style="margin-bottom: 16px;">
-    <button id="dailyBtn" data-action="startDailyChallenge">
-      📅 Spustiť dennú výzvu
-    </button>
-    <button id="rushBtn" data-action="startPuzzleRush">
-      ⚡ Puzzle Rush
-    </button>
-    <button id="trainingBtn" data-action="startTraining">
-      🎯 Tréning na slabé miesta
-    </button>
-    <button id="blunderBtn" data-action="startBlunderMode">
-      🕵 Detektív blunderov
-    </button>
-    <button id="aiBtn" data-action="startAiMode">
-      🤖 Hráč vs Počítač
-    </button>
+  <div id="gamesMenuBackdrop" data-action="toggleGamesMenu"></div>
+  <div id="gamesMenuPanel" class="glass">
+    <h3 style="color:#a78bfa; margin-bottom:12px;">🎮 Hry a vzhľad</h3>
+
+    <div class="quest-group-label">🎨 Vzhľad</div>
+    <div class="btn-row">
+      <button id="themeToggle" data-action="cycleTheme">☀️ Light</button>
+      <button id="boardThemeToggle" data-action="cycleBoardTheme">♟ Klasika</button>
+    </div>
+
+    <div class="quest-group-label">🎮 Herné módy</div>
+    <div class="btn-row">
+      <button id="dailyBtn" data-action="startDailyChallenge">
+        📅 Spustiť dennú výzvu
+      </button>
+      <button id="rushBtn" data-action="startPuzzleRush">
+        ⚡ Puzzle Rush
+      </button>
+      <button id="trainingBtn" data-action="startTraining">
+        🎯 Tréning na slabé miesta
+      </button>
+      <button id="blunderBtn" data-action="startBlunderMode">
+        🕵 Detektív blunderov
+      </button>
+      <button id="aiBtn" data-action="startAiMode">
+        🤖 Hráč vs Počítač
+      </button>
+    </div>
   </div>
 
   <div id="rushPanel" class="glass" style="margin-bottom:12px;">

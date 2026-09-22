@@ -19,13 +19,35 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressB
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
 
-function toggleMenu() {
-  const el = document.getElementById('menuPanel')
-  const backdrop = document.getElementById('menuBackdrop')
-  const open = el.style.display === 'none' || el.style.display === ''
-  el.style.display = open ? 'block' : 'none'
-  backdrop.style.display = open ? 'block' : 'none'
+// Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
+// všeobecný toggler pre obidva, aby sa logika neduplikovala.
+const SIDEBARS = [
+  { action: 'toggleMenu', panel: 'menuPanel', backdrop: 'menuBackdrop' },
+  { action: 'toggleGamesMenu', panel: 'gamesMenuPanel', backdrop: 'gamesMenuBackdrop' },
+]
+
+function closeAllSidebars() {
+  SIDEBARS.forEach(s => {
+    document.getElementById(s.panel).style.display = 'none'
+    document.getElementById(s.backdrop).style.display = 'none'
+  })
 }
+
+function makeSidebarToggle(panelId, backdropId) {
+  return () => {
+    const el = document.getElementById(panelId)
+    const open = el.style.display === 'none' || el.style.display === ''
+    // Nech nie sú otvorené oba naraz — na užšej obrazovke by sa prekrývali.
+    closeAllSidebars()
+    if (open) {
+      el.style.display = 'block'
+      document.getElementById(backdropId).style.display = 'block'
+    }
+  }
+}
+
+const toggleMenu = makeSidebarToggle('menuPanel', 'menuBackdrop')
+const toggleGamesMenu = makeSidebarToggle('gamesMenuPanel', 'gamesMenuBackdrop')
 
 // AKCIE OVLÁDANÉ TLAČIDLAMI (data-action / data-arg v HTML)
 // Namiesto onclick="..." atribútov v HTML je tu jeden delegovaný listener,
@@ -33,6 +55,7 @@ function toggleMenu() {
 // (napr. tlačidlá vo výsledkovej obrazovke).
 const actions = {
   toggleMenu,
+  toggleGamesMenu,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -76,11 +99,13 @@ document.addEventListener('click', e => {
   const handler = actions[el.dataset.action]
   if (handler) handler(el)
 
-  // Klik na položku VNÚTRI menu (nie na samotné tlačidlo Menu) menu zatvorí,
-  // aby neprekážalo nad panelom, ktorý práve otvorilo.
-  if (el.dataset.action !== 'toggleMenu' && el.closest('#menuPanel')) {
-    document.getElementById('menuPanel').style.display = 'none'
-    document.getElementById('menuBackdrop').style.display = 'none'
+  // Klik na položku VNÚTRI bočného panela (nie na jeho vlastné tlačidlo)
+  // panel zatvorí, aby neprekážal nad tým, čo práve otvoril.
+  for (const s of SIDEBARS) {
+    if (el.dataset.action !== s.action && el.closest('#' + s.panel)) {
+      document.getElementById(s.panel).style.display = 'none'
+      document.getElementById(s.backdrop).style.display = 'none'
+    }
   }
 })
 

@@ -38,7 +38,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 #menuToggle:hover { background: rgba(255,255,255,0.2); }
 
-#themeToggle {
+#gamesMenuToggle {
   position: fixed;
   top: 12px;
   right: 12px;
@@ -51,10 +51,17 @@ button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
   color: white;
   cursor: pointer;
   transition: all 0.2s;
-  z-index: 100;
+  z-index: 210;
 }
 
-#themeToggle:hover { background: rgba(255,255,255,0.2); }
+#gamesMenuToggle:hover { background: rgba(255,255,255,0.2); }
+
+#themeToggle,
+#boardThemeToggle {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+}
 
 #dailyBtn {
   background: linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(245, 158, 11, 0.3));
