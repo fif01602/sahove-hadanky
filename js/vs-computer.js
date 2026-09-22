@@ -2,7 +2,31 @@ import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
 import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuzzle } from './puzzle.js'
 import { soundCorrect, soundSolved, soundWrong } from './audio.js'
-import { findBestMove } from './chess-ai.js'
+
+// Minimax beží vo Web Workeri (js/ai-worker.js), nie na hlavnom vlákne —
+// inak by ťažký výpočet (hĺbka 2-3) hlavné vlákno na chvíľu úplne
+// zablokoval a animácia ťahu potom trhala.
+const aiWorker = new Worker('js/ai-worker.js')
+let pendingRequestId = 0
+
+aiWorker.onmessage = e => {
+  const { move, requestId } = e.data
+  // Medzitým mohla začať nová hra / iná obtiažnosť — zastaranú odpoveď zahodíme.
+  if (requestId !== pendingRequestId || !state.aiMode) return
+
+  if (move) {
+    game.move(move)
+    board.position(game.fen(), true)
+    highlightMove(move.from, move.to)
+    if (move.captured) soundWrong(); else soundCorrect()
+  }
+  state.aiThinking = false
+  updateTurn()
+  updateMaterialDisplay()
+  if (!checkAiGameOver()) {
+    document.getElementById('status').innerHTML = ''
+  }
+}
 
 const PIECE_SYMBOLS = {
   w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕' },
@@ -132,35 +156,8 @@ export function handleAiPlayerMove(source, target) {
 function triggerAiMove() {
   state.aiThinking = true
   document.getElementById('status').innerHTML = '🤖 Počítač premýšľa...'
-
-  // Malé oneskorenie, aby sa stihol prekresliť status skôr, než minimax
-  // (synchrónne, blokujúco) začne počítať.
-  setTimeout(() => {
-    const move = findBestMove(game, state.aiDifficulty)
-
-    // Minimax pri hĺbke 2-3 vytvorí veľa dočasných objektov (moves() sa
-    // volá pri každom uzle stromu) a hneď po takejto dávke si JS engine
-    // často potrebuje "upratať" (garbage collection). Keby sme animáciu
-    // ťahu spustili hneď, táto pauza by padla presne do jej prvých
-    // snímkov a ťah by sa trhal. setTimeout(...,0) pustí prehliadač
-    // k slovu (spracuje frontu, prípadne aj GC) skôr, než spustíme
-    // animáciu — na rozdiel od requestAnimationFrame to funguje aj
-    // v prostrediach bez skutočného vykresľovacieho cyklu.
-    setTimeout(() => {
-      if (move) {
-        game.move(move)
-        board.position(game.fen(), true)
-        highlightMove(move.from, move.to)
-        if (move.captured) soundWrong(); else soundCorrect()
-      }
-      state.aiThinking = false
-      updateTurn()
-      updateMaterialDisplay()
-      if (!checkAiGameOver()) {
-        document.getElementById('status').innerHTML = ''
-      }
-    }, 0)
-  }, 50)
+  pendingRequestId++
+  aiWorker.postMessage({ fen: game.fen(), depth: state.aiDifficulty, requestId: pendingRequestId })
 }
 
 function checkAiGameOver() {
