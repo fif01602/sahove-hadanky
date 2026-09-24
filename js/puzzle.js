@@ -13,6 +13,7 @@ import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
+import { clearBoardSelection } from './board-input.js'
 
 let timerInterval = null
 let autoNextTimeout = null
@@ -104,6 +105,11 @@ export function flipBoard() {
 export function removeHighlights() {
   const squares = document.querySelectorAll('#board .square-55d63')
   squares.forEach(square => { square.style.background = '' })
+  // Volá sa na začiatku každého načítania puzzle/pozície — zároveň je to
+  // najspoľahlivejšie miesto na zrušenie prípadného rozkliknutého výberu
+  // figúrky (bodiek) z predošlého puzzle, bez nutnosti upravovať každé
+  // jedno miesto, čo nové puzzle načítava.
+  clearBoardSelection()
 }
 
 export function highlightMove(from, to) {

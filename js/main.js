@@ -18,6 +18,7 @@ import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty } from 
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
+import { initBoardInput } from './board-input.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -138,6 +139,7 @@ window.addEventListener('resize', resizeBoard)
 window.addEventListener('load', () => setTimeout(resizeBoard, 300))
 
 setupBoard()
+initBoardInput()
 
 fetch('puzzles.json')
   .then(response => response.json())

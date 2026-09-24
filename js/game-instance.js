@@ -6,7 +6,8 @@ export let board = null
 
 export function initBoard(onDropHandler, onDragStartHandler) {
   board = Chessboard('board', {
-    draggable: true,
+    // Ťahy sa robia klikaním (js/board-input.js), nie ťahaním.
+    draggable: false,
     position: 'start',
     pieceTheme: 'img/chesspieces/wikipedia/{piece}.png',
     moveSpeed: 300,
