@@ -11,6 +11,8 @@ import { updateFavoriteButton } from './favorites.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, showStats } from './stats-ui.js'
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
+import { awardPuzzleCoins } from './coins.js'
+import { recordStreakSolve } from './day-streak.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
 import { clearBoardSelection } from './board-input.js'
@@ -31,6 +33,17 @@ function scheduleAutoNext(solvedFen) {
     if (!state.currentPuzzle || state.currentPuzzle.fen !== solvedFen) return
     nextPuzzle()
   }, AUTO_NEXT_DELAY)
+}
+
+// Výkony pre achievementy (Blesk, Nad svoje sily, Vrchol). Volať pred
+// updatePlayerRating(), aby sa porovnávalo s ratingom pred týmto puzzle.
+// Po nápovede alebo zobrazení riešenia sa nerátajú.
+function recordSolveFeats() {
+  if (state.hintTaken || state.solutionShown) return
+  const puzzleRating = parseInt(state.currentPuzzle.rating) || 0
+  if (state.timer <= 5) state.solvedUnder5s = true
+  if (puzzleRating >= state.playerRating + 400) state.solvedAbove400 = true
+  state.hardestSolvedRating = Math.max(state.hardestSolvedRating, puzzleRating)
 }
 
 export function resetStats() {
@@ -141,8 +154,9 @@ export function showTheme() {
 }
 
 export function showHint() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode) return
   state.hintUsedThisPuzzle = true
+  state.hintTaken = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
   const from = expectedMove.substring(0, 2)
   const fromSquare = document.querySelector('.square-' + from)
@@ -154,11 +168,11 @@ export function showHint() {
 }
 
 export function showSolution() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode) return
   stopTimer()
+  state.solutionShown = true
   state.streak = 0
   updateStreak()
-  updatePlayerRating(false)
 
   document.getElementById('solutionBtn').style.display = 'none'
   document.getElementById('refreshBtn').style.display = 'none'
@@ -201,6 +215,8 @@ export function loadRandomPuzzle() {
   state.remainingPuzzles.splice(index, 1)
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
+  state.hintTaken = false
+  state.solutionShown = false
 
   game.load(state.currentPuzzle.fen)
   board.orientation(game.turn() === 'w' ? 'white' : 'black')
@@ -261,13 +277,15 @@ export function onDrop(source, target) {
     }
 
     recordThemeAttempt(state.currentPuzzle.theme, false)
+    if (state.dailyChallengeMode) state.dailyMistakes++
     state.streak = 0
     updateStreak()
     updatePlayerRating(false)
     addToHistory(false)
     document.getElementById('status').innerHTML = '❌ Nesprávny ťah'
     document.getElementById('refreshBtn').style.display = 'inline-block'
-    document.getElementById('solutionBtn').style.display = 'inline-block'
+    // V dennej výzve sa riešenie zobraziť nedá.
+    if (!state.dailyChallengeMode) document.getElementById('solutionBtn').style.display = 'inline-block'
     saveAll()
     return
   }
@@ -288,10 +306,12 @@ export function onDrop(source, target) {
     if (state.puzzleRushMode) {
       recordThemeAttempt(state.currentPuzzle.theme, true)
       state.rushScore++
+      const rushCoins = awardPuzzleCoins()
+      recordStreakSolve()
       updateQuestProgress('rush_solve')
       soundSolved()
       updateRushDisplay()
-      document.getElementById('status').innerHTML = '✅ +1 (' + state.rushScore + ')'
+      document.getElementById('status').innerHTML = '✅ +1 (' + state.rushScore + ') 🪙 +' + rushCoins
       setTimeout(() => {
         document.getElementById('status').innerHTML = ''
         loadRushPuzzle()
@@ -320,16 +340,21 @@ export function onDrop(source, target) {
 
       state.totalTime += state.timer
 
+      // Mince len za prvé vyriešenie, aby sa nedali farmiť cez Refresh/históriu.
+      let coinsEarned = 0
       if (!state.solvedPuzzleIds.includes(state.currentPuzzle.fen)) {
         state.solvedPuzzleIds.push(state.currentPuzzle.fen)
         updateTotalSolved()
+        if (!state.hintTaken && !state.solutionShown) coinsEarned = awardPuzzleCoins()
       }
 
+      recordSolveFeats()
+      recordStreakSolve()
       addToHistory(true)
       soundSolved()
       updateScore()
       updateStreak()
-      updatePlayerRating(true)
+      if (!state.solutionShown) updatePlayerRating(true, state.hintTaken ? 0.5 : 1)
       updateQuestProgress('solve')
       if (!state.hintUsedThisPuzzle) {
         updateQuestProgress('solve_no_hint')
@@ -341,6 +366,7 @@ export function onDrop(source, target) {
 
       const bonus = getTimeBonus()
       state.bonusPoints += bonus
+      state.bonusEarnedTotal += bonus
       updateBonusPoints()
 
       let bonusText = ''
@@ -348,8 +374,10 @@ export function onDrop(source, target) {
       else if (bonus === 2) bonusText = ' ⚡ Rýchlo! +2 body'
       else if (bonus === 1) bonusText = ' ⚡ +1 bod'
 
+      const coinsText = coinsEarned > 0 ? ' 🪙 +' + coinsEarned + (coinsEarned === 1 ? ' minca' : ' mince') : ''
+
       document.getElementById('status').innerHTML =
-        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + ' <em>(ďalšia úloha o 5s...)</em>'
+        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + ' <em>(ďalšia úloha o 5s...)</em>'
 
       if (document.getElementById('ratingGraph').style.display === 'block') {
         drawRatingGraph()
@@ -369,12 +397,15 @@ export function onDrop(source, target) {
 
     } else {
       state.dailyScore++
+      const dailyCoins = awardPuzzleCoins()
+      recordSolveFeats()
+      recordStreakSolve()
       updateQuestProgress('solve')
       showTheme()
       soundSolved()
       updatePlayerRating(true)
       document.getElementById('status').innerHTML =
-        '✅ Správne! (' + state.dailyScore + '/' + state.dailyPuzzles.length + ')'
+        '✅ Správne! (' + state.dailyScore + '/' + state.dailyPuzzles.length + ') 🪙 +' + dailyCoins
 
       setTimeout(() => {
         state.dailyIndex++

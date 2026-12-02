@@ -10,7 +10,12 @@ v prehliadači, bez servera či databázy.
 - Riešenie taktických puzzle z databázy Lichess (filtrovanie podľa obtiažnosti a témy)
 - **Denná výzva**, **Puzzle Rush**, **Tréning na slabé miesta**, **Detektív blunderov**
   a **Hráč vs Počítač** (vlastné jednoduché šachové AI)
-- Achievementy, questy, obľúbené puzzle, história, graf vývoja ratingu
+- Achievementy s úrovňami (Bronz → Legenda), denné a týždenné questy, obľúbené puzzle,
+  história, graf vývoja ratingu
+- 🪙 **Mince** a 💎 **diamanty** za puzzle, questy, achievementy a výhry proti počítaču,
+  ⇄ **výmenník** medzi menami
+- 🔥 **Séria dní** s ❄️ zmrazovačmi a 🛒 **obchod** s kozmetikou profilu
+  (ikony, rámčeky, štýly mena)
 - Svetlá/tmavá/nočná téma a viacero farieb šachovnice
 
 ## Spustenie lokálne (Windows)

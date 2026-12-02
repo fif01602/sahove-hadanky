@@ -14,9 +14,22 @@ export function getTodaySeed() {
   return now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate()
 }
 
+// Dátum 'YYYY-MM-DD' podľa MIESTNEHO času — nový deň začína o polnoci
+// u hráča (toISOString() by vracal UTC, teda u nás 1:00/2:00).
+function toLocalDateString(d) {
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return d.getFullYear() + '-' + mm + '-' + dd
+}
+
 export function getTodayString() {
-  const now = new Date()
-  return now.toISOString().slice(0, 10)
+  return toLocalDateString(new Date())
+}
+
+export function getYesterdayString() {
+  const d = new Date()
+  d.setDate(d.getDate() - 1)
+  return toLocalDateString(d)
 }
 
 export function getWeekStartString() {
@@ -25,5 +38,5 @@ export function getWeekStartString() {
   const diff = (day === 0 ? -6 : 1) - day
   const monday = new Date(now)
   monday.setDate(now.getDate() + diff)
-  return monday.toISOString().slice(0, 10)
+  return toLocalDateString(monday)
 }

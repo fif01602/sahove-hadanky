@@ -2,6 +2,15 @@ import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
 import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuzzle } from './puzzle.js'
 import { soundCorrect, soundSolved, soundWrong } from './audio.js'
+import { addDiamonds } from './coins.js'
+import { checkAchievements } from './achievements.js'
+
+// Diamanty za výsledok podľa obtiažnosti počítača (prehra = nič).
+const AI_DIAMOND_REWARDS = {
+  1: { win: 3,  draw: 1 },
+  2: { win: 5,  draw: 3 },
+  3: { win: 10, draw: 5 },
+}
 
 // Minimax beží vo Web Workeri (js/ai-worker.js), nie na hlavnom vlákne —
 // inak by ťažký výpočet (hĺbka 2-3) hlavné vlákno na chvíľu úplne
@@ -169,7 +178,11 @@ function checkAiGameOver() {
     const winnerIsPlayer = game.turn() !== state.aiPlayerColor
     if (winnerIsPlayer) {
       state.aiWins++
-      message = '🏆 Vyhral si! Dal si mat počítaču.'
+      state.aiWinsByDifficulty[state.aiDifficulty] = (state.aiWinsByDifficulty[state.aiDifficulty] || 0) + 1
+      if (state.aiPlayerColor === 'b') state.aiWinsAsBlack++
+      const reward = AI_DIAMOND_REWARDS[state.aiDifficulty].win
+      addDiamonds(reward)
+      message = '🏆 Vyhral si! Dal si mat počítaču. 💎 +' + reward
       soundSolved()
     } else {
       state.aiLosses++
@@ -177,10 +190,13 @@ function checkAiGameOver() {
     }
   } else {
     state.aiDraws++
-    message = '🤝 Remíza (' + drawReason() + ').'
+    const reward = AI_DIAMOND_REWARDS[state.aiDifficulty].draw
+    addDiamonds(reward)
+    message = '🤝 Remíza (' + drawReason() + '). 💎 +' + reward
   }
 
   saveAll()
+  checkAchievements()
   document.getElementById('status').innerHTML = message
   updateAiScoreLabel()
   return true
@@ -209,6 +225,9 @@ function updateDifficultyButtons() {
   document.querySelectorAll('[data-action="aiSetDifficulty"]').forEach(btn => {
     btn.classList.toggle('active', parseInt(btn.dataset.depth, 10) === state.aiDifficulty)
   })
+  const r = AI_DIAMOND_REWARDS[state.aiDifficulty]
+  const el = document.getElementById('aiRewardLabel')
+  if (el) el.textContent = '💎 Odmena: výhra +' + r.win + ' · remíza +' + r.draw
 }
 
 export function exitAiMode() {

@@ -1,0 +1,294 @@
+/* PROFIL (hore vľavo) + OBCHOD (kozmetika a zmrazovače) */
+
+/* ---------- PROFIL V LIŠTE ---------- */
+#profileBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 12px 3px 4px;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 99px;
+  max-width: 190px;
+}
+#profileBtn .profile-name { overflow: hidden; text-overflow: ellipsis; }
+
+/* Na mobile sa meno nezmestí — ostane len avatar */
+@media (max-width: 480px) {
+  #profileBtn { padding: 3px; }
+  #profileBtn .profile-name { display: none; }
+}
+
+/* ---------- AVATAR + RÁMČEKY ---------- */
+.avatar {
+  --ring: 2px;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  line-height: 1;
+}
+/* Pozadie je na ikone, nie na .avatar — animovaný kruh (::before, z-index -1)
+   sa v izolovanom kontexte kreslí nad pozadím .avatar a prekryl by ho. */
+.avatar-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #2a2452;
+}
+.avatar-sm { width: 28px; height: 28px; font-size: 16px; --ring: 2px; }
+.avatar-md { width: 46px; height: 46px; font-size: 26px; --ring: 3px; }
+.avatar-lg { width: 68px; height: 68px; font-size: 38px; --ring: 4px; }
+
+.frame-none    { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.frame-wood    { box-shadow: 0 0 0 var(--ring) #8b5a2b; }
+.frame-bronze  { box-shadow: 0 0 0 var(--ring) #cd7f32, 0 0 8px rgba(205, 127, 50, 0.5); }
+.frame-silver  { box-shadow: 0 0 0 var(--ring) #cbd5e1, 0 0 10px rgba(203, 213, 225, 0.55); }
+.frame-gold    { box-shadow: 0 0 0 var(--ring) #fbbf24, 0 0 12px rgba(251, 191, 36, 0.7); }
+.frame-ice     { box-shadow: 0 0 0 var(--ring) #67e8f9, 0 0 14px rgba(103, 232, 249, 0.8), inset 0 0 8px rgba(103, 232, 249, 0.4); }
+.frame-neon    { animation: neonRing 1.8s ease-in-out infinite; }
+
+/* Animované rámčeky — otáčajúci sa farebný kruh za avatarom */
+.frame-fire::before,
+.frame-rainbow::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ring) * -1);
+  z-index: -1;
+  border-radius: 50%;
+  animation: ringSpin 3s linear infinite;
+}
+.frame-fire::before    { background: conic-gradient(#f97316, #ef4444, #facc15, #f97316, #ef4444, #f97316); }
+.frame-rainbow::before { background: conic-gradient(#ef4444, #f59e0b, #facc15, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); }
+.frame-fire    { box-shadow: 0 0 12px rgba(249, 115, 22, 0.7); }
+.frame-rainbow { box-shadow: 0 0 14px rgba(217, 70, 239, 0.6); }
+
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@keyframes neonRing {
+  0%, 100% { box-shadow: 0 0 0 var(--ring) #e879f9, 0 0 8px #e879f9; }
+  50%      { box-shadow: 0 0 0 var(--ring) #22d3ee, 0 0 16px #22d3ee; }
+}
+
+/* Šachové figúrky — textové znaky, farbu určuje sada.
+   Vyššia špecificita (.avatar .avatar-icon.x), aby ich neprepísali témy. */
+.avatar .avatar-icon.piece {
+  font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif;
+  font-size: 1.15em;
+  line-height: 1;
+  padding-bottom: 0.08em;
+}
+.avatar .avatar-icon.piece-white { background: #2a2452; color: #f8fafc; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.avatar .avatar-icon.piece-black { background: #e2e8f0; color: #111827; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+.avatar .avatar-icon.piece-gold  {
+  background: radial-gradient(circle at 50% 40%, #3b2a0a, #1c1405);
+  color: #fbbf24;
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.9), 0 0 14px rgba(245, 158, 11, 0.6);
+}
+
+/* ---------- ŠTÝLY MENA ---------- */
+.profile-name { white-space: nowrap; }
+.name-red   { color: #f87171; }
+.name-blue  { color: #60a5fa; }
+.name-green { color: #4ade80; }
+.name-pink  { color: #f472b6; }
+.name-gold  { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+.name-neon  { color: #a5f3fc; text-shadow: 0 0 5px #22d3ee, 0 0 12px #22d3ee; }
+
+.name-sunset,
+.name-ocean,
+.name-fire,
+.name-rainbow {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.name-sunset  { background-image: linear-gradient(90deg, #f97316, #ec4899, #8b5cf6); }
+.name-ocean   { background-image: linear-gradient(90deg, #22d3ee, #3b82f6, #6366f1); }
+.name-fire    { background-image: linear-gradient(90deg, #facc15, #f97316, #ef4444, #f97316, #facc15); background-size: 200% auto; animation: nameShift 2s linear infinite; }
+.name-rainbow { background-image: linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); background-size: 200% auto; animation: nameShift 3s linear infinite; }
+
+@keyframes nameShift { to { background-position: 200% center; } }
+
+/* ---------- OKNO OBCHODU ---------- */
+#shopBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 300;
+}
+#shopBackdrop.open { display: block; }
+
+#shopModal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 18px;
+  text-align: left;
+  z-index: 310;
+  background: rgba(30, 25, 60, 0.97);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+#shopModal.open { display: block; animation: shopIn 0.2s ease-out; }
+
+@keyframes shopIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.shop-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.shop-title { font-size: 20px; font-weight: bold; }
+.shop-balance { display: flex; gap: 8px; margin-left: auto; font-weight: bold; font-variant-numeric: tabular-nums; }
+.shop-balance span { padding: 3px 10px; border-radius: 99px; font-size: 14px; }
+.shop-coins    { background: rgba(251, 191, 36, 0.18); color: #fcd34d; }
+.shop-diamonds { background: rgba(103, 232, 249, 0.15); color: #a5f3fc; }
+#shopModal .shop-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+
+/* náhľad profilu + zmena mena */
+.shop-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.shop-profile-info { flex: 1; min-width: 0; }
+.shop-profile-info .profile-name { display: block; font-size: 20px; font-weight: bold; margin-bottom: 8px; overflow: hidden; text-overflow: ellipsis; }
+.shop-name-edit { display: flex; gap: 6px; }
+#profileNameInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+}
+#shopModal .shop-name-edit button { padding: 6px 12px; font-size: 13px; border-radius: 10px; }
+
+.shop-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+#shopModal .shop-tab { padding: 8px 4px; font-size: 13px; font-weight: bold; border-radius: 10px; }
+#shopModal .shop-tab.active {
+  background: rgba(167, 139, 250, 0.35);
+  border-color: rgba(167, 139, 250, 0.8);
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.35);
+}
+@media (max-width: 420px) {
+  .shop-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+
+.shop-message {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  background: rgba(52, 211, 153, 0.15);
+  color: #6ee7b7;
+}
+
+/* mriežka položiek */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.shop-grid-names { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+.shop-item {
+  --rarity: rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--rarity);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+}
+.shop-item.is-equipped { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.7); }
+.shop-item-preview { display: grid; place-items: center; min-height: 60px; margin-bottom: 2px; font-size: 17px; font-weight: bold; max-width: 100%; }
+.shop-item-preview .profile-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+.shop-item-name { font-size: 13px; font-weight: bold; }
+.shop-item-rarity { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--rarity); font-weight: bold; margin-bottom: 4px; }
+
+.rarity-free      { --rarity: rgba(255, 255, 255, 0.3); }
+.rarity-common    { --rarity: #94a3b8; }
+.rarity-rare      { --rarity: #60a5fa; }
+.rarity-epic      { --rarity: #c084fc; }
+.rarity-legendary { --rarity: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.2); }
+
+#shopModal .shop-btn { width: 100%; padding: 6px 4px; font-size: 13px; font-weight: bold; border-radius: 10px; }
+#shopModal .shop-btn.price.coins    { background: rgba(251, 191, 36, 0.2); border-color: rgba(251, 191, 36, 0.6); color: #fcd34d; }
+#shopModal .shop-btn.price.diamonds { background: rgba(103, 232, 249, 0.15); border-color: rgba(103, 232, 249, 0.6); color: #a5f3fc; }
+#shopModal .shop-btn.confirm        { background: linear-gradient(135deg, rgba(52, 211, 153, 0.5), rgba(16, 185, 129, 0.45)); border-color: rgba(52, 211, 153, 0.9); white-space: normal; }
+#shopModal .shop-btn.equip          { background: rgba(167, 139, 250, 0.25); border-color: rgba(167, 139, 250, 0.6); }
+#shopModal .shop-btn.equipped       { background: transparent; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; opacity: 1; }
+#shopModal .shop-btn.locked         { opacity: 0.45; }
+
+/* zmrazovače */
+.freezer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(103, 232, 249, 0.4);
+  background: rgba(103, 232, 249, 0.07);
+  text-align: center;
+}
+.freezer-slots { display: flex; gap: 10px; }
+.freezer-slot {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  font-size: 28px;
+  border-radius: 14px;
+  border: 2px dashed rgba(103, 232, 249, 0.35);
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.freezer-slot.filled { border-style: solid; border-color: rgba(103, 232, 249, 0.8); background: rgba(103, 232, 249, 0.15); filter: none; opacity: 1; box-shadow: 0 0 12px rgba(103, 232, 249, 0.35); }
+.freezer-count { font-size: 18px; font-weight: bold; color: #a5f3fc; }
+.freezer-text { font-size: 13px; color: rgba(255, 255, 255, 0.7); max-width: 380px; }
+.freezer-card .shop-btn { max-width: 240px; margin-top: 4px; }
+
+/* zmrazovače v paneli série dní */
+.streak-freezers { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #a5f3fc; }
+#streakPanel .streak-freezers button { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+.streak-day.frozen .streak-day-mark { background: rgba(103, 232, 249, 0.2); border-color: rgba(103, 232, 249, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-fire::before, .frame-rainbow::before, .frame-neon,
+  .name-fire, .name-rainbow, #shopModal.open { animation: none; }
+}
+
+/* ---------- SVETLÁ TÉMA ---------- */
+body.light .avatar-icon { background: #e0e7ff; }
+body.light #shopModal { background: rgba(255, 255, 255, 0.97); color: #1e1b4b; }
+body.light .shop-profile, body.light .shop-item { background: rgba(99, 66, 245, 0.05); }
+body.light #profileNameInput { background: rgba(255, 255, 255, 0.9); border-color: rgba(99, 66, 245, 0.3); }
+body.light .shop-coins { color: #92400e; }
+body.light .shop-diamonds { color: #0e7490; }
+body.light #shopModal .shop-btn.price.coins { color: #92400e; }
+body.light #shopModal .shop-btn.price.diamonds { color: #0e7490; }
+body.light .shop-message, body.light #shopModal .shop-btn.equipped { color: #047857; }
+body.light .freezer-text { color: #4c3d9e; }
+body.light .freezer-count, body.light .streak-freezers { color: #0e7490; }
+body.light .name-neon { color: #0891b2; }
+
+/* ---------- NOČNÁ TÉMA ---------- */
+body.night .avatar-icon { background: #2b1d0a; }
+body.night #shopModal { background: rgba(25, 18, 8, 0.97); border-color: rgba(255, 160, 30, 0.3); }

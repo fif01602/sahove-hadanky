@@ -43,6 +43,8 @@ export function loadRushPuzzle() {
   state.currentPuzzle = state.allPuzzles[index]
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
+  state.hintTaken = false
+  state.solutionShown = false
   state.puzzleSolved = false
 
   game.load(state.currentPuzzle.fen)

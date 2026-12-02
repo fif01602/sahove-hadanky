@@ -76,6 +76,8 @@ export function playFavorite(index) {
   state.currentPuzzle = { fen: p.fen, moves: p.moves, rating: p.rating, theme: p.theme }
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
+  state.hintTaken = false
+  state.solutionShown = false
   state.puzzleSolved = false
 
   game.load(state.currentPuzzle.fen)

@@ -1,0 +1,321 @@
+// OBCHOD + PROFIL — kozmetika (ikony, rámčeky, štýly mena) a zmrazovače série.
+// Bežné veci sa platia mincami 🪙, vzácne diamantmi 💎. Kúpené veci sa
+// zobrazia na profile hore vľavo pri Menu.
+
+import { state, saveAll } from './state.js'
+import { spend } from './coins.js'
+import { soundAchievement } from './audio.js'
+import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
+
+const FREEZER_PRICE = 50 // 🪙
+const NAME_MAX_LENGTH = 16
+
+export const RARITIES = {
+  free:      { name: 'Základ' },
+  common:    { name: 'Bežné' },
+  rare:      { name: 'Vzácne' },
+  epic:      { name: 'Epické' },
+  legendary: { name: 'Legendárne' },
+}
+
+// currency: 'coins' | 'diamonds'; price 0 = predvolené (každý ho má)
+const ITEMS = [
+  // IKONY — šachové figúrky (cls = farba sady; za znakom je neviditeľný U+FE0E = textová, nie emoji podoba)
+  { id: 'icon_default', type: 'icon', name: 'Pešiak', value: '♟︎', cls: 'piece piece-white', price: 0, currency: 'coins', rarity: 'free' },
+  { id: 'icon_w_knight', type: 'icon', name: 'Jazdec', value: '♞︎', cls: 'piece piece-white', price: 50, currency: 'coins', rarity: 'common' },
+  { id: 'icon_w_bishop', type: 'icon', name: 'Strelec', value: '♝︎', cls: 'piece piece-white', price: 50, currency: 'coins', rarity: 'common' },
+  { id: 'icon_w_rook', type: 'icon', name: 'Veža', value: '♜︎', cls: 'piece piece-white', price: 80, currency: 'coins', rarity: 'common' },
+  { id: 'icon_w_queen', type: 'icon', name: 'Dáma', value: '♛︎', cls: 'piece piece-white', price: 150, currency: 'coins', rarity: 'rare' },
+  { id: 'icon_w_king', type: 'icon', name: 'Kráľ', value: '♚︎', cls: 'piece piece-white', price: 200, currency: 'coins', rarity: 'rare' },
+  { id: 'icon_b_pawn', type: 'icon', name: 'Čierny pešiak', value: '♟︎', cls: 'piece piece-black', price: 30, currency: 'coins', rarity: 'common' },
+  { id: 'icon_b_knight', type: 'icon', name: 'Čierny jazdec', value: '♞︎', cls: 'piece piece-black', price: 50, currency: 'coins', rarity: 'common' },
+  { id: 'icon_b_bishop', type: 'icon', name: 'Čierny strelec', value: '♝︎', cls: 'piece piece-black', price: 50, currency: 'coins', rarity: 'common' },
+  { id: 'icon_b_rook', type: 'icon', name: 'Čierna veža', value: '♜︎', cls: 'piece piece-black', price: 80, currency: 'coins', rarity: 'common' },
+  { id: 'icon_b_queen', type: 'icon', name: 'Čierna dáma', value: '♛︎', cls: 'piece piece-black', price: 150, currency: 'coins', rarity: 'rare' },
+  { id: 'icon_b_king', type: 'icon', name: 'Čierny kráľ', value: '♚︎', cls: 'piece piece-black', price: 200, currency: 'coins', rarity: 'rare' },
+
+  // IKONY — zvieratá a postavy
+  { id: 'icon_fox',     type: 'icon', name: 'Líška',       value: '🦊', price: 30,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_cat',     type: 'icon', name: 'Mačka',       value: '🐱', price: 30,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_dog',     type: 'icon', name: 'Psík',        value: '🐶', price: 30,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_frog',    type: 'icon', name: 'Žaba',        value: '🐸', price: 30,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_panda',   type: 'icon', name: 'Panda',       value: '🐼', price: 60,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_owl',     type: 'icon', name: 'Sova',        value: '🦉', price: 60,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_penguin', type: 'icon', name: 'Tučniak',     value: '🐧', price: 60,  currency: 'coins',    rarity: 'common' },
+  { id: 'icon_lion',    type: 'icon', name: 'Lev',         value: '🦁', price: 120, currency: 'coins',    rarity: 'rare' },
+  { id: 'icon_wolf',    type: 'icon', name: 'Vlk',         value: '🐺', price: 120, currency: 'coins',    rarity: 'rare' },
+  { id: 'icon_tiger',   type: 'icon', name: 'Tiger',       value: '🐯', price: 120, currency: 'coins',    rarity: 'rare' },
+  { id: 'icon_robot',   type: 'icon', name: 'Robot',       value: '🤖', price: 150, currency: 'coins',    rarity: 'rare' },
+  { id: 'icon_wizard',  type: 'icon', name: 'Čarodej',     value: '🧙', price: 200, currency: 'coins',    rarity: 'rare' },
+  { id: 'icon_skull',   type: 'icon', name: 'Lebka',       value: '💀', price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_alien',   type: 'icon', name: 'Mimozemšťan', value: '👽', price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_dragon',  type: 'icon', name: 'Drak',        value: '🐉', price: 40,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_unicorn', type: 'icon', name: 'Jednorožec',  value: '🦄', price: 40,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_brain',   type: 'icon', name: 'Génius',      value: '🧠', price: 60,  currency: 'diamonds', rarity: 'legendary' },
+  { id: 'icon_crown',   type: 'icon', name: 'Kráľ',        value: '👑', price: 80,  currency: 'diamonds', rarity: 'legendary' },
+
+  // IKONY — zlaté figúrky (za diamanty)
+  { id: 'icon_g_knight', type: 'icon', name: 'Zlatý jazdec', value: '♞︎', cls: 'piece piece-gold', price: 30, currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_g_rook', type: 'icon', name: 'Zlatá veža', value: '♜︎', cls: 'piece piece-gold', price: 30, currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_g_queen', type: 'icon', name: 'Zlatá dáma', value: '♛︎', cls: 'piece piece-gold', price: 50, currency: 'diamonds', rarity: 'epic' },
+  { id: 'icon_g_king', type: 'icon', name: 'Zlatý kráľ', value: '♚︎', cls: 'piece piece-gold', price: 80, currency: 'diamonds', rarity: 'legendary' },
+
+  // RÁMČEKY (value = CSS trieda)
+  { id: 'frame_none',    type: 'frame', name: 'Bez rámčeka', value: 'frame-none',    price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'frame_wood',    type: 'frame', name: 'Drevený',     value: 'frame-wood',    price: 40,  currency: 'coins',    rarity: 'common' },
+  { id: 'frame_bronze',  type: 'frame', name: 'Bronzový',    value: 'frame-bronze',  price: 80,  currency: 'coins',    rarity: 'common' },
+  { id: 'frame_silver',  type: 'frame', name: 'Strieborný',  value: 'frame-silver',  price: 150, currency: 'coins',    rarity: 'rare' },
+  { id: 'frame_gold',    type: 'frame', name: 'Zlatý',       value: 'frame-gold',    price: 300, currency: 'coins',    rarity: 'rare' },
+  { id: 'frame_ice',     type: 'frame', name: 'Ľadový',      value: 'frame-ice',     price: 35,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'frame_fire',    type: 'frame', name: 'Ohnivý',      value: 'frame-fire',    price: 35,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'frame_neon',    type: 'frame', name: 'Neónový',     value: 'frame-neon',    price: 50,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'frame_rainbow', type: 'frame', name: 'Dúhový',      value: 'frame-rainbow', price: 80,  currency: 'diamonds', rarity: 'legendary' },
+
+  // ŠTÝLY MENA (value = CSS trieda)
+  { id: 'name_default', type: 'name', name: 'Obyčajné',      value: 'name-default', price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'name_red',     type: 'name', name: 'Červené',       value: 'name-red',     price: 40,  currency: 'coins',    rarity: 'common' },
+  { id: 'name_blue',    type: 'name', name: 'Modré',         value: 'name-blue',    price: 40,  currency: 'coins',    rarity: 'common' },
+  { id: 'name_green',   type: 'name', name: 'Zelené',        value: 'name-green',   price: 40,  currency: 'coins',    rarity: 'common' },
+  { id: 'name_pink',    type: 'name', name: 'Ružové',        value: 'name-pink',    price: 40,  currency: 'coins',    rarity: 'common' },
+  { id: 'name_gold',    type: 'name', name: 'Zlaté',         value: 'name-gold',    price: 120, currency: 'coins',    rarity: 'rare' },
+  { id: 'name_sunset',  type: 'name', name: 'Západ slnka',   value: 'name-sunset',  price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'name_ocean',   type: 'name', name: 'Oceán',         value: 'name-ocean',   price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'name_neon',    type: 'name', name: 'Neón',          value: 'name-neon',    price: 35,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'name_fire',    type: 'name', name: 'Oheň',          value: 'name-fire',    price: 50,  currency: 'diamonds', rarity: 'legendary' },
+  { id: 'name_rainbow', type: 'name', name: 'Dúha',          value: 'name-rainbow', price: 80,  currency: 'diamonds', rarity: 'legendary' },
+]
+
+const TABS = [
+  { id: 'icon',    label: '😀 Ikony' },
+  { id: 'frame',   label: '⭕ Rámčeky' },
+  { id: 'name',    label: '✨ Mená' },
+  { id: 'freezer', label: '❄️ Zmrazovače' },
+]
+
+// Poradie v obchode: od základných po legendárne (v rámci vzácnosti podľa ITEMS).
+const RARITY_ORDER = Object.keys(RARITIES)
+
+const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }
+const CURRENCY_ICON = { coins: '🪙', diamonds: '💎' }
+
+let activeTab = 'icon'
+let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
+let message = ''
+
+const itemById = id => ITEMS.find(i => i.id === id)
+const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
+const balance = currency => (currency === 'coins' ? state.coins : state.diamonds)
+
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+
+// HTML avatara (ikona v rámčeku) — používa profil v lište aj obchod.
+function avatarHtml(iconId, frameId, size) {
+  const icon = itemById(iconId) || itemById('icon_default')
+  const frame = itemById(frameId) || itemById('frame_none')
+  return `<span class="avatar avatar-${size} ${frame.value}"><span class="avatar-icon ${icon.cls || ''}">${icon.value}</span></span>`
+}
+
+function nameHtml(styleId, text = state.profileName) {
+  const style = itemById(styleId) || itemById('name_default')
+  return `<span class="profile-name ${style.value}">${escapeHtml(text)}</span>`
+}
+
+// PROFIL V HORNEJ LIŠTE
+export function renderProfile() {
+  document.getElementById('profileBtn').innerHTML =
+    avatarHtml(state.equippedIcon, state.equippedFrame, 'sm') + nameHtml(state.equippedNameStyle)
+}
+
+export function initShop() {
+  renderProfile()
+  const modal = document.getElementById('shopModal')
+
+  modal.addEventListener('click', e => {
+    const el = e.target.closest('[data-shop]')
+    if (!el) return
+    const action = el.dataset.shop
+    const id = el.dataset.id
+
+    if (action === 'close') { closeShop(); return }
+    if (action === 'tab') { activeTab = el.dataset.tab; pendingBuyId = null; message = '' }
+    else if (action === 'buy') buy(id)
+    else if (action === 'equip') equip(id)
+    else if (action === 'buyFreezer') buyFreezer()
+    else if (action === 'saveName') saveName()
+    renderShop()
+  })
+
+  modal.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'profileNameInput') {
+      saveName()
+      renderShop()
+    }
+  })
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeShop()
+  })
+}
+
+export function openShop(tab) {
+  if (tab) activeTab = tab
+  pendingBuyId = null
+  message = ''
+  document.getElementById('streakPanel').classList.remove('open')
+  document.getElementById('traderPanel').classList.remove('open')
+  document.getElementById('shopModal').classList.add('open')
+  document.getElementById('shopBackdrop').classList.add('open')
+  renderShop()
+}
+
+export function closeShop() {
+  document.getElementById('shopModal').classList.remove('open')
+  document.getElementById('shopBackdrop').classList.remove('open')
+}
+
+function buy(id) {
+  const item = itemById(id)
+  if (!item || isOwned(item)) return
+  if (balance(item.currency) < item.price) return
+  // Prvý klik len opýta potvrdenie, druhý kúpi.
+  if (pendingBuyId !== id) {
+    pendingBuyId = id
+    message = ''
+    return
+  }
+  spend(item.currency, item.price)
+  state.ownedItems.push(item.id)
+  state[EQUIP_KEY[item.type]] = item.id // kúpená vec sa rovno nasadí
+  pendingBuyId = null
+  message = '🎉 Kúpené: ' + item.name + '!'
+  saveAll()
+  soundAchievement()
+  renderProfile()
+}
+
+function equip(id) {
+  const item = itemById(id)
+  if (!item || !isOwned(item)) return
+  state[EQUIP_KEY[item.type]] = item.id
+  pendingBuyId = null
+  message = ''
+  saveAll()
+  renderProfile()
+}
+
+function buyFreezer() {
+  if (state.streakFreezers >= MAX_FREEZERS || state.coins < FREEZER_PRICE) return
+  spend('coins', FREEZER_PRICE)
+  state.streakFreezers++
+  message = '❄️ Zmrazovač kúpený! Máš ' + state.streakFreezers + ' / ' + MAX_FREEZERS + '.'
+  saveAll()
+  soundAchievement()
+  refreshStreakUi()
+}
+
+function saveName() {
+  const input = document.getElementById('profileNameInput')
+  const name = input.value.trim().slice(0, NAME_MAX_LENGTH)
+  if (!name) return
+  state.profileName = name
+  message = '✅ Meno uložené.'
+  saveAll()
+  renderProfile()
+}
+
+// VYKRESLENIE OBCHODU
+function renderShop() {
+  const modal = document.getElementById('shopModal')
+  modal.innerHTML = `
+    <div class="shop-head">
+      <div class="shop-title">🛒 Obchod</div>
+      <div class="shop-balance">
+        <span class="shop-coins">🪙 ${state.coins}</span>
+        <span class="shop-diamonds">💎 ${state.diamonds}</span>
+      </div>
+      <button class="shop-close" data-shop="close" title="Zavrieť">✕</button>
+    </div>
+
+    <div class="shop-profile">
+      ${avatarHtml(state.equippedIcon, state.equippedFrame, 'lg')}
+      <div class="shop-profile-info">
+        ${nameHtml(state.equippedNameStyle)}
+        <div class="shop-name-edit">
+          <input id="profileNameInput" type="text" maxlength="${NAME_MAX_LENGTH}" value="${escapeHtml(state.profileName)}" placeholder="Tvoje meno">
+          <button data-shop="saveName">Uložiť</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-tabs">
+      ${TABS.map(t => `<button class="shop-tab ${t.id === activeTab ? 'active' : ''}" data-shop="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+    </div>
+
+    ${message ? `<div class="shop-message">${message}</div>` : ''}
+
+    <div class="shop-content">
+      ${activeTab === 'freezer' ? freezerHtml() : itemsHtml(activeTab)}
+    </div>
+  `
+}
+
+function itemPreviewHtml(item) {
+  if (item.type === 'icon') return avatarHtml(item.id, state.equippedFrame, 'md')
+  if (item.type === 'frame') return avatarHtml(state.equippedIcon, item.id, 'md')
+  return nameHtml(item.id, state.profileName)
+}
+
+function itemButtonHtml(item) {
+  const equipped = state[EQUIP_KEY[item.type]] === item.id
+  if (equipped) return `<button class="shop-btn equipped" disabled>✓ Používaš</button>`
+  if (isOwned(item)) return `<button class="shop-btn equip" data-shop="equip" data-id="${item.id}">Použiť</button>`
+
+  const icon = CURRENCY_ICON[item.currency]
+  if (balance(item.currency) < item.price) {
+    return `<button class="shop-btn locked" disabled>${icon} ${item.price}</button>`
+  }
+  if (pendingBuyId === item.id) {
+    return `<button class="shop-btn confirm" data-shop="buy" data-id="${item.id}">Kúpiť za ${item.price} ${icon}?</button>`
+  }
+  return `<button class="shop-btn price ${item.currency}" data-shop="buy" data-id="${item.id}">${icon} ${item.price}</button>`
+}
+
+function itemsHtml(type) {
+  return `<div class="shop-grid ${type === 'name' ? 'shop-grid-names' : ''}">` +
+    ITEMS.filter(i => i.type === type)
+      .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity))
+      .map(item => `
+      <div class="shop-item rarity-${item.rarity} ${state[EQUIP_KEY[item.type]] === item.id ? 'is-equipped' : ''}">
+        <div class="shop-item-preview">${itemPreviewHtml(item)}</div>
+        <div class="shop-item-name">${item.name}</div>
+        <div class="shop-item-rarity">${RARITIES[item.rarity].name}</div>
+        ${itemButtonHtml(item)}
+      </div>
+    `).join('') + '</div>'
+}
+
+function freezerHtml() {
+  const full = state.streakFreezers >= MAX_FREEZERS
+  const enough = state.coins >= FREEZER_PRICE
+  const slots = Array.from({ length: MAX_FREEZERS }, (_, i) =>
+    `<span class="freezer-slot ${i < state.streakFreezers ? 'filled' : ''}">❄️</span>`).join('')
+  let button
+  if (full) button = `<button class="shop-btn equipped" disabled>Zásoba je plná</button>`
+  else if (!enough) button = `<button class="shop-btn locked" disabled>🪙 ${FREEZER_PRICE}</button>`
+  else button = `<button class="shop-btn price coins" data-shop="buyFreezer">Kúpiť za 🪙 ${FREEZER_PRICE}</button>`
+
+  return `
+    <div class="freezer-card">
+      <div class="freezer-slots">${slots}</div>
+      <div class="freezer-count">${state.streakFreezers} / ${MAX_FREEZERS}</div>
+      <p class="freezer-text">
+        Keď jeden deň nevyriešiš ani jedno puzzle, zmrazovač sa <b>použije automaticky</b>
+        a tvoja 🔥 séria dní sa nepreruší. Na každý vynechaný deň padne jeden zmrazovač.
+      </p>
+      <p class="freezer-text">Naraz môžeš mať najviac ${MAX_FREEZERS}.</p>
+      ${button}
+    </div>
+  `
+}

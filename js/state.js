@@ -12,6 +12,10 @@ export const state = {
   puzzleSolved: false,
   timer: 0,
   hintUsedThisPuzzle: false,
+  // Platia pre celé puzzle a Refresh ich nezruší (vynulujú sa až pri ďalšom puzzle):
+  // nápoveda → bez mincí a polovičný zisk ratingu; riešenie → bez mincí a bez ratingu
+  hintTaken: false,
+  solutionShown: false,
 
   // filtre
   currentDifficulty: localStorage.getItem('difficulty') || 'all',
@@ -22,6 +26,8 @@ export const state = {
   dailyPuzzles: [],
   dailyIndex: 0,
   dailyScore: 0,
+  // zlé ťahy v aktuálnej dennej výzve (0 = bezchybná → bonusový diamant)
+  dailyMistakes: 0,
   lastDailyDate: localStorage.getItem('lastDailyDate') || '',
   dailyCompleted: localStorage.getItem('dailyCompleted') === 'true',
   dailyStreak: parseInt(localStorage.getItem('dailyStreak')) || 0,
@@ -58,12 +64,23 @@ export const state = {
   aiWins: parseInt(localStorage.getItem('aiWins')) || 0,
   aiLosses: parseInt(localStorage.getItem('aiLosses')) || 0,
   aiDraws: parseInt(localStorage.getItem('aiDraws')) || 0,
+  // výhry podľa obtiažnosti { 1, 2, 3 } a výhry za čiernych (rátajú sa od zavedenia)
+  aiWinsByDifficulty: JSON.parse(localStorage.getItem('aiWinsByDifficulty')) || { 1: 0, 2: 0, 3: 0 },
+  aiWinsAsBlack: parseInt(localStorage.getItem('aiWinsAsBlack')) || 0,
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
   score: parseInt(localStorage.getItem('score')) || 0,
   streak: parseInt(localStorage.getItem('streak')) || 0,
   bonusPoints: parseInt(localStorage.getItem('bonusPoints')) || 0,
+  // celkovo zarobené ⚡ (pre achievementy) — výmena za mince ani reset štatistík ich nezníži
+  bonusEarnedTotal: parseInt(localStorage.getItem('bonusEarnedTotal')) || parseInt(localStorage.getItem('bonusPoints')) || 0,
+  coins: parseInt(localStorage.getItem('coins')) || 0,
+  diamonds: parseInt(localStorage.getItem('diamonds')) || 0,
+  // Celkovo zarobené (pre achievementy) — neklesne, keď sa mince minú v obchode.
+  // Pri prvom spustení sa doplní aktuálnym zostatkom.
+  coinsEarnedTotal: parseInt(localStorage.getItem('coinsEarnedTotal')) || parseInt(localStorage.getItem('coins')) || 0,
+  diamondsEarnedTotal: parseInt(localStorage.getItem('diamondsEarnedTotal')) || parseInt(localStorage.getItem('diamonds')) || 0,
   bestStreak: parseInt(localStorage.getItem('bestStreak')) || 0,
   totalTime: parseInt(localStorage.getItem('totalTime')) || 0,
   solvedPuzzleIds: JSON.parse(localStorage.getItem('solvedPuzzleIds')) || [],
@@ -81,6 +98,31 @@ export const state = {
   flawlessRushCount: parseInt(localStorage.getItem('flawlessRushCount')) || 0,
   solvedAtNight: localStorage.getItem('solvedAtNight') === 'true',
   solvedAtDawn: localStorage.getItem('solvedAtDawn') === 'true',
+  solvedUnder5s: localStorage.getItem('solvedUnder5s') === 'true',
+  solvedAbove400: localStorage.getItem('solvedAbove400') === 'true',
+  hardestSolvedRating: parseInt(localStorage.getItem('hardestSolvedRating')) || 0,
+  questsCompletedTotal: parseInt(localStorage.getItem('questsCompletedTotal')) || 0,
+  hardQuestsCompletedTotal: parseInt(localStorage.getItem('hardQuestsCompletedTotal')) || 0,
+  // „Perfektný deň“ = splnené všetky denné questy; séria dní po sebe
+  perfectDayStreak: parseInt(localStorage.getItem('perfectDayStreak')) || 0,
+  bestPerfectDayStreak: parseInt(localStorage.getItem('bestPerfectDayStreak')) || 0,
+  lastPerfectDayDate: localStorage.getItem('lastPerfectDayDate') || '',
+
+  // séria dní (aspoň 1 puzzle denne bez nápovedy/riešenia) — viď day-streak.js
+  dayStreak: parseInt(localStorage.getItem('dayStreak')) || 0,
+  bestDayStreak: parseInt(localStorage.getItem('bestDayStreak')) || 0,
+  lastStreakDay: localStorage.getItem('lastStreakDay') || '',
+  lostDayStreak: parseInt(localStorage.getItem('lostDayStreak')) || 0,
+  streakDayHistory: JSON.parse(localStorage.getItem('streakDayHistory')) || [],
+  streakFreezers: parseInt(localStorage.getItem('streakFreezers')) || 0,
+  streakFrozenDays: JSON.parse(localStorage.getItem('streakFrozenDays')) || [],
+
+  // profil a obchod (kozmetika) — viď shop.js
+  profileName: localStorage.getItem('profileName') || 'Hráč',
+  ownedItems: JSON.parse(localStorage.getItem('ownedItems')) || [],
+  equippedIcon: localStorage.getItem('equippedIcon') || 'icon_default',
+  equippedFrame: localStorage.getItem('equippedFrame') || 'frame_none',
+  equippedNameStyle: localStorage.getItem('equippedNameStyle') || 'name_default',
 
   // questy
   dailyQuestDate: localStorage.getItem('dailyQuestDate') || '',
@@ -94,6 +136,33 @@ export function saveAll() {
   localStorage.setItem('score', state.score)
   localStorage.setItem('streak', state.streak)
   localStorage.setItem('bonusPoints', state.bonusPoints)
+  localStorage.setItem('bonusEarnedTotal', state.bonusEarnedTotal)
+  localStorage.setItem('coins', state.coins)
+  localStorage.setItem('diamonds', state.diamonds)
+  localStorage.setItem('coinsEarnedTotal', state.coinsEarnedTotal)
+  localStorage.setItem('diamondsEarnedTotal', state.diamondsEarnedTotal)
+  localStorage.setItem('aiWinsByDifficulty', JSON.stringify(state.aiWinsByDifficulty))
+  localStorage.setItem('aiWinsAsBlack', state.aiWinsAsBlack)
+  localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
+  localStorage.setItem('solvedAbove400', state.solvedAbove400)
+  localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)
+  localStorage.setItem('questsCompletedTotal', state.questsCompletedTotal)
+  localStorage.setItem('hardQuestsCompletedTotal', state.hardQuestsCompletedTotal)
+  localStorage.setItem('perfectDayStreak', state.perfectDayStreak)
+  localStorage.setItem('bestPerfectDayStreak', state.bestPerfectDayStreak)
+  localStorage.setItem('lastPerfectDayDate', state.lastPerfectDayDate)
+  localStorage.setItem('dayStreak', state.dayStreak)
+  localStorage.setItem('bestDayStreak', state.bestDayStreak)
+  localStorage.setItem('lastStreakDay', state.lastStreakDay)
+  localStorage.setItem('lostDayStreak', state.lostDayStreak)
+  localStorage.setItem('streakDayHistory', JSON.stringify(state.streakDayHistory))
+  localStorage.setItem('streakFreezers', state.streakFreezers)
+  localStorage.setItem('streakFrozenDays', JSON.stringify(state.streakFrozenDays))
+  localStorage.setItem('profileName', state.profileName)
+  localStorage.setItem('ownedItems', JSON.stringify(state.ownedItems))
+  localStorage.setItem('equippedIcon', state.equippedIcon)
+  localStorage.setItem('equippedFrame', state.equippedFrame)
+  localStorage.setItem('equippedNameStyle', state.equippedNameStyle)
   localStorage.setItem('bestStreak', state.bestStreak)
   localStorage.setItem('totalTime', state.totalTime)
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))

@@ -2,76 +2,162 @@ import { state, saveAll } from './state.js'
 import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
+import { addDiamonds } from './coins.js'
 
 const TRACKED_THEME_COUNT = Object.keys(PUZZLE_THEMES).filter(t => t !== 'all').length
 
+// Úroveň achievementu podľa toho, aké ťažké je ho získať (1 = najľahšie).
+// Podľa nej sa bude určovať odmena v diamantoch.
+export const ACHIEVEMENT_LEVELS = {
+  1: { name: 'Bronz',    icon: '🥉', diamonds: 1 },
+  2: { name: 'Striebro', icon: '🥈', diamonds: 2 },
+  3: { name: 'Zlato',    icon: '🥇', diamonds: 3 },
+  4: { name: 'Platina',  icon: '💠', diamonds: 5 },
+  5: { name: 'Legenda',  icon: '👑', diamonds: 10 },
+}
+
+function levelBadgeHtml(level) {
+  const l = ACHIEVEMENT_LEVELS[level]
+  return `<span class="achievement-level level-${level}">${l.icon} ${l.name}</span>` +
+    `<span class="achievement-reward">+${l.diamonds} 💎</span>`
+}
+
+// Jednorazovo pripíše diamanty za achievementy odomknuté ešte pred zavedením
+// diamantov. Príznak v localStorage zaručí, že sa to nestane dvakrát.
+function backfillAchievementDiamonds() {
+  if (localStorage.getItem('diamondsBackfilled') === 'true') return
+  const unlocked = ACHIEVEMENTS.filter(a => state.unlockedAchievements.includes(a.id))
+  const total = unlocked.reduce((sum, a) => sum + ACHIEVEMENT_LEVELS[a.level].diamonds, 0)
+  localStorage.setItem('diamondsBackfilled', 'true')
+  if (total === 0) return
+  addDiamonds(total)
+  showAchievementPopup({
+    label: '💎 Diamanty za achievementy',
+    desc: '+' + total + ' 💎 za ' + unlocked.length + ' už odomknutých achievementov'
+  })
+}
+
 export const ACHIEVEMENTS = [
-  { id: 'solved_10',   label: '🧩 Začiatočník',    desc: 'Vyriešil si 10 puzzle',    check: () => state.solvedPuzzleIds.length >= 10 },
-  { id: 'solved_50',   label: '🧩 Nadšenec',       desc: 'Vyriešil si 50 puzzle',    check: () => state.solvedPuzzleIds.length >= 50 },
-  { id: 'solved_100',  label: '🧩 Veterán',         desc: 'Vyriešil si 100 puzzle',   check: () => state.solvedPuzzleIds.length >= 100 },
-  { id: 'solved_500',  label: '🧩 Majster',         desc: 'Vyriešil si 500 puzzle',   check: () => state.solvedPuzzleIds.length >= 500 },
-  { id: 'solved_1000', label: '🧩 Legenda',         desc: 'Vyriešil si 1000 puzzle',  check: () => state.solvedPuzzleIds.length >= 1000 },
-  { id: 'streak_5',    label: '🔥 Horúca séria',    desc: 'Streak 5 v rade',          check: () => state.bestStreak >= 5 },
-  { id: 'streak_10',   label: '🔥 Neuhasiteľný',    desc: 'Streak 10 v rade',         check: () => state.bestStreak >= 10 },
-  { id: 'streak_25',   label: '🔥 Neporaziteľný',   desc: 'Streak 25 v rade',         check: () => state.bestStreak >= 25 },
-  { id: 'streak_50',   label: '🔥 Šachový boh',     desc: 'Streak 50 v rade',         check: () => state.bestStreak >= 50 },
-  { id: 'rating_1200', label: '⭐ Pokročilý',        desc: 'Dosiahol si rating 1200',  check: () => state.playerRating >= 1200 },
-  { id: 'rating_1500', label: '⭐ Expert',           desc: 'Dosiahol si rating 1500',  check: () => state.playerRating >= 1500 },
-  { id: 'rating_2000', label: '⭐ Veľmajster',       desc: 'Dosiahol si rating 2000',  check: () => state.playerRating >= 2000 },
-  { id: 'rating_2500', label: '⭐ Šachový génius',   desc: 'Dosiahol si rating 2500',  check: () => state.playerRating >= 2500 },
-  { id: 'daily_7',     label: '📅 Týždenný bojovník',  desc: '7 dní dennej výzvy v rade',   check: () => state.dailyStreak >= 7 },
-  { id: 'daily_14',    label: '📅 Dvojtýždenník',      desc: '14 dní dennej výzvy v rade',  check: () => state.dailyStreak >= 14 },
-  { id: 'daily_30',    label: '📅 Mesačný šampión',    desc: '30 dní dennej výzvy v rade',  check: () => state.dailyStreak >= 30 },
-  { id: 'daily_50',    label: '📅 Neúnavný hráč',      desc: '50 dní dennej výzvy v rade',  check: () => state.dailyStreak >= 50 },
-  { id: 'daily_75',    label: '📅 Šachový maratónec',  desc: '75 dní dennej výzvy v rade',  check: () => state.dailyStreak >= 75 },
-  { id: 'daily_100',   label: '📅 Stodenný rytier',    desc: '100 dní dennej výzvy v rade', check: () => state.dailyStreak >= 100 },
-  { id: 'daily_150',   label: '📅 Polročný šampión',   desc: '150 dní dennej výzvy v rade', check: () => state.dailyStreak >= 150 },
-  { id: 'daily_200',   label: '📅 Šachový asket',      desc: '200 dní dennej výzvy v rade', check: () => state.dailyStreak >= 200 },
-  { id: 'daily_250',   label: '📅 Šachový mních',      desc: '250 dní dennej výzvy v rade', check: () => state.dailyStreak >= 250 },
-  { id: 'daily_300',   label: '📅 Šachový guru',       desc: '300 dní dennej výzvy v rade', check: () => state.dailyStreak >= 300 },
-  { id: 'daily_365',   label: '📅 Ročný majster',      desc: '365 dní dennej výzvy v rade', check: () => state.dailyStreak >= 365 },
-  { id: 'rush_10',     label: '⚡ Rush Začiatočník',   desc: 'Vyriešil si 10 puzzle v Rush', check: () => state.rushBestScore >= 10 },
-  { id: 'rush_20',     label: '⚡ Rush Expert',        desc: 'Vyriešil si 20 puzzle v Rush', check: () => state.rushBestScore >= 20 },
-  { id: 'rush_30',     label: '⚡ Rush Majster',       desc: 'Vyriešil si 30 puzzle v Rush', check: () => state.rushBestScore >= 30 },
+  { id: 'solved_10',   label: '🧩 Začiatočník',    desc: 'Vyriešil si 10 puzzle',    level: 1, check: () => state.solvedPuzzleIds.length >= 10 },
+  { id: 'solved_50',   label: '🧩 Nadšenec',       desc: 'Vyriešil si 50 puzzle',    level: 2, check: () => state.solvedPuzzleIds.length >= 50 },
+  { id: 'solved_100',  label: '🧩 Veterán',         desc: 'Vyriešil si 100 puzzle',   level: 3, check: () => state.solvedPuzzleIds.length >= 100 },
+  { id: 'solved_500',  label: '🧩 Majster',         desc: 'Vyriešil si 500 puzzle',   level: 4, check: () => state.solvedPuzzleIds.length >= 500 },
+  { id: 'solved_1000', label: '🧩 Legenda',         desc: 'Vyriešil si 1000 puzzle',  level: 5, check: () => state.solvedPuzzleIds.length >= 1000 },
+  { id: 'streak_5',    label: '🔥 Horúca séria',    desc: 'Streak 5 v rade',          level: 1, check: () => state.bestStreak >= 5 },
+  { id: 'streak_10',   label: '🔥 Neuhasiteľný',    desc: 'Streak 10 v rade',         level: 2, check: () => state.bestStreak >= 10 },
+  { id: 'streak_25',   label: '🔥 Neporaziteľný',   desc: 'Streak 25 v rade',         level: 3, check: () => state.bestStreak >= 25 },
+  { id: 'streak_50',   label: '🔥 Šachový boh',     desc: 'Streak 50 v rade',         level: 4, check: () => state.bestStreak >= 50 },
+  { id: 'rating_1200', label: '⭐ Pokročilý',        desc: 'Dosiahol si rating 1200',  level: 1, check: () => state.playerRating >= 1200 },
+  { id: 'rating_1500', label: '⭐ Expert',           desc: 'Dosiahol si rating 1500',  level: 2, check: () => state.playerRating >= 1500 },
+  { id: 'rating_2000', label: '⭐ Veľmajster',       desc: 'Dosiahol si rating 2000',  level: 4, check: () => state.playerRating >= 2000 },
+  { id: 'rating_2500', label: '⭐ Šachový génius',   desc: 'Dosiahol si rating 2500',  level: 5, check: () => state.playerRating >= 2500 },
+  { id: 'daily_7',     label: '📅 Týždenný bojovník',  desc: '7 dní dennej výzvy v rade',   level: 1, check: () => state.dailyStreak >= 7 },
+  { id: 'daily_14',    label: '📅 Dvojtýždenník',      desc: '14 dní dennej výzvy v rade',  level: 1, check: () => state.dailyStreak >= 14 },
+  { id: 'daily_30',    label: '📅 Mesačný šampión',    desc: '30 dní dennej výzvy v rade',  level: 2, check: () => state.dailyStreak >= 30 },
+  { id: 'daily_50',    label: '📅 Neúnavný hráč',      desc: '50 dní dennej výzvy v rade',  level: 2, check: () => state.dailyStreak >= 50 },
+  { id: 'daily_75',    label: '📅 Šachový maratónec',  desc: '75 dní dennej výzvy v rade',  level: 3, check: () => state.dailyStreak >= 75 },
+  { id: 'daily_100',   label: '📅 Stodenný rytier',    desc: '100 dní dennej výzvy v rade', level: 3, check: () => state.dailyStreak >= 100 },
+  { id: 'daily_150',   label: '📅 Polročný šampión',   desc: '150 dní dennej výzvy v rade', level: 4, check: () => state.dailyStreak >= 150 },
+  { id: 'daily_200',   label: '📅 Šachový asket',      desc: '200 dní dennej výzvy v rade', level: 4, check: () => state.dailyStreak >= 200 },
+  { id: 'daily_250',   label: '📅 Šachový mních',      desc: '250 dní dennej výzvy v rade', level: 5, check: () => state.dailyStreak >= 250 },
+  { id: 'daily_300',   label: '📅 Šachový guru',       desc: '300 dní dennej výzvy v rade', level: 5, check: () => state.dailyStreak >= 300 },
+  { id: 'daily_365',   label: '📅 Ročný majster',      desc: '365 dní dennej výzvy v rade', level: 5, check: () => state.dailyStreak >= 365 },
+  { id: 'rush_10',     label: '⚡ Rush Začiatočník',   desc: 'Vyriešil si 10 puzzle v Rush', level: 1, check: () => state.rushBestScore >= 10 },
+  { id: 'rush_20',     label: '⚡ Rush Expert',        desc: 'Vyriešil si 20 puzzle v Rush', level: 2, check: () => state.rushBestScore >= 20 },
+  { id: 'rush_30',     label: '⚡ Rush Majster',       desc: 'Vyriešil si 30 puzzle v Rush', level: 3, check: () => state.rushBestScore >= 30 },
 
-  { id: 'nohint_10',   label: '🧠 Bez pomoci',          desc: '10 puzzle vyriešených bez nápovedy',  check: () => state.noHintSolvesTotal >= 10 },
-  { id: 'nohint_50',   label: '🧠 Samostatný riešiteľ', desc: '50 puzzle vyriešených bez nápovedy',  check: () => state.noHintSolvesTotal >= 50 },
-  { id: 'nohint_200',  label: '🧠 Šachový mysliteľ',    desc: '200 puzzle vyriešených bez nápovedy', check: () => state.noHintSolvesTotal >= 200 },
+  { id: 'nohint_10',   label: '🧠 Bez pomoci',          desc: '10 puzzle vyriešených bez nápovedy',  level: 1, check: () => state.noHintSolvesTotal >= 10 },
+  { id: 'nohint_50',   label: '🧠 Samostatný riešiteľ', desc: '50 puzzle vyriešených bez nápovedy',  level: 2, check: () => state.noHintSolvesTotal >= 50 },
+  { id: 'nohint_200',  label: '🧠 Šachový mysliteľ',    desc: '200 puzzle vyriešených bez nápovedy', level: 3, check: () => state.noHintSolvesTotal >= 200 },
 
-  { id: 'bonus_100',   label: '⚡ Zberateľ bodov',     desc: 'Nazbieral si 100 bonusových bodov',  check: () => state.bonusPoints >= 100 },
-  { id: 'bonus_500',   label: '⚡ Bonusový expert',    desc: 'Nazbieral si 500 bonusových bodov',  check: () => state.bonusPoints >= 500 },
-  { id: 'bonus_1500',  label: '⚡ Bodový magnát',      desc: 'Nazbieral si 1500 bonusových bodov', check: () => state.bonusPoints >= 1500 },
+  { id: 'bonus_100',   label: '⚡ Zberateľ bodov',     desc: 'Nazbieral si 100 bonusových bodov',  level: 1, check: () => state.bonusEarnedTotal >= 100 },
+  { id: 'bonus_500',   label: '⚡ Bonusový expert',    desc: 'Nazbieral si 500 bonusových bodov',  level: 2, check: () => state.bonusEarnedTotal >= 500 },
+  { id: 'bonus_1500',  label: '⚡ Bodový magnát',      desc: 'Nazbieral si 1500 bonusových bodov', level: 3, check: () => state.bonusEarnedTotal >= 1500 },
 
-  { id: 'time_1h',     label: '⏱ Hodina za šachovnicou', desc: 'Strávil si celkovo 1 hodinu riešením', check: () => state.totalTime >= 3600 },
-  { id: 'time_5h',     label: '⏱ 5 hodín tréningu',      desc: 'Strávil si celkovo 5 hodín riešením',  check: () => state.totalTime >= 18000 },
-  { id: 'time_20h',    label: '⏱ 20 hodín skúseností',   desc: 'Strávil si celkovo 20 hodín riešením', check: () => state.totalTime >= 72000 },
+  { id: 'time_1h',     label: '⏱ Hodina za šachovnicou', desc: 'Strávil si celkovo 1 hodinu riešením', level: 1, check: () => state.totalTime >= 3600 },
+  { id: 'time_5h',     label: '⏱ 5 hodín tréningu',      desc: 'Strávil si celkovo 5 hodín riešením',  level: 2, check: () => state.totalTime >= 18000 },
+  { id: 'time_20h',    label: '⏱ 20 hodín skúseností',   desc: 'Strávil si celkovo 20 hodín riešením', level: 3, check: () => state.totalTime >= 72000 },
 
-  { id: 'favorites_5',  label: '⭐ Zberateľ obľúbených', desc: 'Uložil si 5 obľúbených puzzle',  check: () => state.favoritePuzzles.length >= 5 },
-  { id: 'favorites_25', label: '⭐ Kurátor zbierky',     desc: 'Uložil si 25 obľúbených puzzle', check: () => state.favoritePuzzles.length >= 25 },
+  { id: 'favorites_5',  label: '⭐ Zberateľ obľúbených', desc: 'Uložil si 5 obľúbených puzzle',  level: 1, check: () => state.favoritePuzzles.length >= 5 },
+  { id: 'favorites_25', label: '⭐ Kurátor zbierky',     desc: 'Uložil si 25 obľúbených puzzle', level: 2, check: () => state.favoritePuzzles.length >= 25 },
 
-  { id: 'training_20',  label: '🎯 Cieľavedomý tréner',    desc: 'Vyriešil si 20 puzzle v tréningu na slabé miesta',  check: () => state.trainingTotalSolved >= 20 },
-  { id: 'training_100', label: '🎯 Majster slabých miest', desc: 'Vyriešil si 100 puzzle v tréningu na slabé miesta', check: () => state.trainingTotalSolved >= 100 },
+  { id: 'training_20',  label: '🎯 Cieľavedomý tréner',    desc: 'Vyriešil si 20 puzzle v tréningu na slabé miesta',  level: 1, check: () => state.trainingTotalSolved >= 20 },
+  { id: 'training_100', label: '🎯 Majster slabých miest', desc: 'Vyriešil si 100 puzzle v tréningu na slabé miesta', level: 3, check: () => state.trainingTotalSolved >= 100 },
 
-  { id: 'theme_explorer', label: '🗺 Prieskumník tém', desc: 'Vyriešil si aspoň 1 puzzle z každej témy', check: () => Object.values(state.themeStats).filter(s => s.solved > 0).length >= TRACKED_THEME_COUNT },
+  { id: 'theme_explorer', label: '🗺 Prieskumník tém', desc: 'Vyriešil si aspoň 1 puzzle z každej témy', level: 2, check: () => Object.values(state.themeStats).filter(s => s.solved > 0).length >= TRACKED_THEME_COUNT },
 
-  { id: 'daily_perfect_1',  label: '📅 Bezchybná výzva',  desc: 'Dokončil si dennú výzvu na 100 %',        check: () => state.perfectDailyCount >= 1 },
-  { id: 'daily_perfect_10', label: '📅 Perfekcionista',   desc: '10-krát bezchybná denná výzva',           check: () => state.perfectDailyCount >= 10 },
+  { id: 'daily_perfect_1',  label: '📅 Bezchybná výzva',  desc: 'Dennú výzvu si dokončil bez jedinej chyby', level: 2, check: () => state.perfectDailyCount >= 1 },
+  { id: 'daily_perfect_10', label: '📅 Perfekcionista',   desc: '10-krát denná výzva bez jedinej chyby',    level: 4, check: () => state.perfectDailyCount >= 10 },
 
-  { id: 'rush_flawless', label: '🛡 Nezraniteľný', desc: 'Dokončil si Puzzle Rush bez straty života', check: () => state.flawlessRushCount >= 1 },
+  { id: 'rush_flawless', label: '🛡 Nezraniteľný', desc: 'Dokončil si Puzzle Rush bez straty života', level: 3, check: () => state.flawlessRushCount >= 1 },
 
-  { id: 'blunder_5',  label: '🕵 Detektív',          desc: '5 správnych odpovedí v rade v Detektívovi blunderov',  check: () => state.blunderBestStreak >= 5 },
-  { id: 'blunder_15', label: '🕵 Majster detektív',  desc: '15 správnych odpovedí v rade v Detektívovi blunderov', check: () => state.blunderBestStreak >= 15 },
+  { id: 'blunder_5',  label: '🕵 Detektív',          desc: '5 správnych odpovedí v rade v Detektívovi blunderov',  level: 1, check: () => state.blunderBestStreak >= 5 },
+  { id: 'blunder_15', label: '🕵 Majster detektív',  desc: '15 správnych odpovedí v rade v Detektívovi blunderov', level: 3, check: () => state.blunderBestStreak >= 15 },
 
-  { id: 'night_owl',   label: '🦉 Nočná sova',   desc: 'Vyriešil si puzzle medzi polnocou a 4:00',  check: () => state.solvedAtNight },
-  { id: 'early_bird',  label: '🐦 Ranné vtáča',  desc: 'Vyriešil si puzzle medzi 5:00 a 7:00',      check: () => state.solvedAtDawn },
+  // hra proti počítaču (rátajú sa výhry od zavedenia týchto achievementov)
+  { id: 'ai_win_easy', label: '🤖 Prvá výhra', desc: 'Porazil si ľahký počítač', level: 1, check: () => state.aiWinsByDifficulty[1] >= 1 },
+  { id: 'ai_win_medium', label: '🤖 Stredná trieda', desc: 'Porazil si stredný počítač', level: 2, check: () => state.aiWinsByDifficulty[2] >= 1 },
+  { id: 'ai_win_hard', label: '🤖 Premožiteľ strojov', desc: 'Porazil si ťažký počítač', level: 3, check: () => state.aiWinsByDifficulty[3] >= 1 },
+  { id: 'ai_win_hard_10', label: '🤖 Kráľ strojov', desc: 'Porazil si ťažký počítač 10-krát', level: 5, check: () => state.aiWinsByDifficulty[3] >= 10 },
+  { id: 'ai_win_black', label: '⚫ Za čiernych', desc: 'Porazil si počítač, keď si hral za čiernych', level: 2, check: () => state.aiWinsAsBlack >= 1 },
+
+  // mince a diamanty (celkovo zarobené, míňanie v obchode ich nezníži)
+  { id: 'coins_100', label: '🪙 Prvá stovka', desc: 'Celkovo si zarobil 100 mincí', level: 1, check: () => state.coinsEarnedTotal >= 100 },
+  { id: 'coins_1000', label: '🪙 Pokladník', desc: 'Celkovo si zarobil 1000 mincí', level: 3, check: () => state.coinsEarnedTotal >= 1000 },
+  { id: 'diamonds_50', label: '💎 Zberateľ diamantov', desc: 'Celkovo si zarobil 50 diamantov', level: 2, check: () => state.diamondsEarnedTotal >= 50 },
+
+  // questy
+  { id: 'quests_10', label: '🎯 Plniteľ úloh', desc: 'Splnil si 10 questov', level: 1, check: () => state.questsCompletedTotal >= 10 },
+  { id: 'quests_hard_10', label: '🎯 Ťažký kaliber', desc: 'Splnil si 10 ťažkých questov', level: 3, check: () => state.hardQuestsCompletedTotal >= 10 },
+  { id: 'perfect_day_1', label: '🌟 Perfektný deň', desc: 'Splnil si všetky denné questy v jeden deň', level: 1, check: () => state.bestPerfectDayStreak >= 1 },
+  { id: 'perfect_day_3', label: '🌟 Perfektné 3 dni', desc: 'Všetky denné questy 3 dni po sebe', level: 2, check: () => state.bestPerfectDayStreak >= 3 },
+  { id: 'perfect_day_7', label: '🌟 Perfektný týždeň', desc: 'Všetky denné questy 7 dní po sebe', level: 2, check: () => state.bestPerfectDayStreak >= 7 },
+  { id: 'perfect_day_14', label: '🌟 Perfektné dva týždne', desc: 'Všetky denné questy 14 dní po sebe', level: 3, check: () => state.bestPerfectDayStreak >= 14 },
+  { id: 'perfect_day_30', label: '🌟 Perfektný mesiac', desc: 'Všetky denné questy 30 dní po sebe', level: 3, check: () => state.bestPerfectDayStreak >= 30 },
+  { id: 'perfect_day_50', label: '🌟 Perfektných 50 dní', desc: 'Všetky denné questy 50 dní po sebe', level: 4, check: () => state.bestPerfectDayStreak >= 50 },
+  { id: 'perfect_day_75', label: '🌟 Perfektných 75 dní', desc: 'Všetky denné questy 75 dní po sebe', level: 4, check: () => state.bestPerfectDayStreak >= 75 },
+  { id: 'perfect_day_100', label: '🌟 Perfektná stovka', desc: 'Všetky denné questy 100 dní po sebe', level: 4, check: () => state.bestPerfectDayStreak >= 100 },
+  { id: 'perfect_day_150', label: '🌟 Perfektných 150 dní', desc: 'Všetky denné questy 150 dní po sebe', level: 5, check: () => state.bestPerfectDayStreak >= 150 },
+  { id: 'perfect_day_200', label: '🌟 Perfektných 200 dní', desc: 'Všetky denné questy 200 dní po sebe', level: 5, check: () => state.bestPerfectDayStreak >= 200 },
+  { id: 'perfect_day_250', label: '🌟 Perfektných 250 dní', desc: 'Všetky denné questy 250 dní po sebe', level: 5, check: () => state.bestPerfectDayStreak >= 250 },
+  { id: 'perfect_day_300', label: '🌟 Perfektných 300 dní', desc: 'Všetky denné questy 300 dní po sebe', level: 5, check: () => state.bestPerfectDayStreak >= 300 },
+  { id: 'perfect_day_365', label: '🌟 Perfektný rok', desc: 'Všetky denné questy 365 dní po sebe', level: 5, check: () => state.bestPerfectDayStreak >= 365 },
+
+  // séria dní (aspoň 1 puzzle denne bez nápovedy/riešenia)
+  { id: 'day_streak_3', label: '🔥 Rozohriatie', desc: 'Séria 3 dní v rade (aspoň 1 puzzle denne)', level: 1, check: () => state.bestDayStreak >= 3 },
+  { id: 'day_streak_7', label: '🔥 Týždeň v ohni', desc: 'Séria 7 dní v rade (aspoň 1 puzzle denne)', level: 1, check: () => state.bestDayStreak >= 7 },
+  { id: 'day_streak_14', label: '🔥 Dva týždne v ohni', desc: 'Séria 14 dní v rade (aspoň 1 puzzle denne)', level: 2, check: () => state.bestDayStreak >= 14 },
+  { id: 'day_streak_30', label: '🔥 Mesiac v ohni', desc: 'Séria 30 dní v rade (aspoň 1 puzzle denne)', level: 2, check: () => state.bestDayStreak >= 30 },
+  { id: 'day_streak_50', label: '🔥 Päťdesiatka', desc: 'Séria 50 dní v rade (aspoň 1 puzzle denne)', level: 3, check: () => state.bestDayStreak >= 50 },
+  { id: 'day_streak_75', label: '🔥 Neochvejný', desc: 'Séria 75 dní v rade (aspoň 1 puzzle denne)', level: 3, check: () => state.bestDayStreak >= 75 },
+  { id: 'day_streak_100', label: '🔥 Stovka v ohni', desc: 'Séria 100 dní v rade (aspoň 1 puzzle denne)', level: 4, check: () => state.bestDayStreak >= 100 },
+  { id: 'day_streak_150', label: '🔥 Nezastaviteľný', desc: 'Séria 150 dní v rade (aspoň 1 puzzle denne)', level: 4, check: () => state.bestDayStreak >= 150 },
+  { id: 'day_streak_200', label: '🔥 Dvesto dní v ohni', desc: 'Séria 200 dní v rade (aspoň 1 puzzle denne)', level: 5, check: () => state.bestDayStreak >= 200 },
+  { id: 'day_streak_250', label: '🔥 Večný plameň', desc: 'Séria 250 dní v rade (aspoň 1 puzzle denne)', level: 5, check: () => state.bestDayStreak >= 250 },
+  { id: 'day_streak_300', label: '🔥 Tristo dní v ohni', desc: 'Séria 300 dní v rade (aspoň 1 puzzle denne)', level: 5, check: () => state.bestDayStreak >= 300 },
+  { id: 'day_streak_365', label: '🔥 Rok v ohni', desc: 'Séria 365 dní v rade (aspoň 1 puzzle denne)', level: 5, check: () => state.bestDayStreak >= 365 },
+
+  // výkony pri puzzle
+  { id: 'fast_5s', label: '⚡ Blesk', desc: 'Vyriešil si puzzle do 5 sekúnd', level: 2, check: () => state.solvedUnder5s },
+  { id: 'beat_rating_400', label: '🧗 Nad svoje sily', desc: 'Vyriešil si puzzle s ratingom aspoň o 400 vyšším, ako je tvoj', level: 3, check: () => state.solvedAbove400 },
+  { id: 'solve_2500', label: '🏔 Vrchol', desc: 'Vyriešil si puzzle s ratingom 2500+', level: 4, check: () => state.hardestSolvedRating >= 2500 },
+  { id: 'mate_50', label: '💀 Matový špecialista', desc: 'Vyriešil si 50 matových puzzle', level: 2, check: () => ['mateIn1', 'mateIn2', 'mateIn3'].reduce((sum, t) => sum + ((state.themeStats[t] && state.themeStats[t].solved) || 0), 0) >= 50 },
+  { id: 'blunder_30', label: '🕵 Neomylný', desc: '30 správnych odpovedí v rade v Detektívovi blunderov', level: 4, check: () => state.blunderBestStreak >= 30 },
+
+  { id: 'night_owl',   label: '🦉 Nočná sova',   desc: 'Vyriešil si puzzle medzi polnocou a 4:00',  level: 1, check: () => state.solvedAtNight },
+  { id: 'early_bird',  label: '🐦 Ranné vtáča',  desc: 'Vyriešil si puzzle medzi 5:00 a 7:00',      level: 1, check: () => state.solvedAtDawn },
 ]
 
 export function checkAchievements() {
+  // Musí bežať pred odomykaním nižšie, inak by nové achievementy dostali diamanty dvakrát.
+  backfillAchievementDiamonds()
   ACHIEVEMENTS.forEach(a => {
     if (!state.unlockedAchievements.includes(a.id) && a.check()) {
       state.unlockedAchievements.push(a.id)
       soundAchievement()
-      showAchievementPopup(a)
+      const l = ACHIEVEMENT_LEVELS[a.level]
+      addDiamonds(l.diamonds)
+      showAchievementPopup({ label: a.label, desc: a.desc + ' · ' + l.icon + ' ' + l.name + ' · +' + l.diamonds + ' 💎' })
       saveAll()
     }
   })
@@ -90,11 +176,12 @@ export function renderAchievements() {
   el.innerHTML = ACHIEVEMENTS.map(a => {
     const unlocked = state.unlockedAchievements.includes(a.id)
     return `
-      <div class="achievement-item ${unlocked ? 'unlocked' : 'locked'}">
+      <div class="achievement-item level-border-${a.level} ${unlocked ? 'unlocked' : 'locked'}">
         <div class="achievement-icon">${unlocked ? a.label.split(' ')[0] : '🔒'}</div>
         <div class="achievement-text">
           <div class="achievement-name">${a.label}</div>
           <div class="achievement-desc">${a.desc}</div>
+          ${levelBadgeHtml(a.level)}
         </div>
       </div>
     `

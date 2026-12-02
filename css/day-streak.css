@@ -1,0 +1,144 @@
+/* SÉRIA DNÍ — tlačidlo 🔥 vedľa Menu + vyskakovací panel s prehľadom týždňa */
+
+#topLeftBar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+  z-index: 210;
+}
+
+/* #menuToggle je v buttons.css fixed — tu ho necháme plávať v lište */
+#topLeftBar #menuToggle { position: static; }
+
+#streakBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+/* dnes splnené — žiarivý oheň */
+#streakBtn.done {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.35), rgba(239, 68, 68, 0.3));
+  border: 1px solid rgba(251, 146, 60, 0.7);
+  color: #fed7aa;
+  box-shadow: 0 0 14px rgba(251, 146, 60, 0.35);
+}
+
+/* dnes ešte nesplnené — vyhasnutý oheň + pulzujúca bodka */
+#streakBtn.pending {
+  position: relative;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.75);
+}
+#streakBtn.pending .streak-flame { filter: grayscale(1); opacity: 0.6; }
+#streakBtn.pending::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fb923c;
+  animation: streakPulse 1.6s ease-in-out infinite;
+}
+
+#streakBtn:hover { transform: translateY(-1px); }
+#streakBtn.bump { animation: streakBump 0.7s ease; }
+
+@keyframes streakPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.5); opacity: 0.4; }
+}
+
+@keyframes streakBump {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.25) rotate(-4deg); box-shadow: 0 0 26px rgba(251, 146, 60, 0.8); }
+  60%  { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1); }
+}
+
+/* PANEL */
+#streakPanel {
+  display: none;
+  position: fixed;
+  top: 56px;
+  left: 12px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 16px;
+  text-align: left;
+  z-index: 220;
+  background: rgba(30, 25, 60, 0.92);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+#streakPanel.open { display: block; animation: streakPanelIn 0.2s ease-out; }
+
+@keyframes streakPanelIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.streak-hero { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.streak-hero-flame { font-size: 42px; line-height: 1; filter: grayscale(1); opacity: 0.55; }
+.streak-hero.done .streak-hero-flame { filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.8)); opacity: 1; }
+.streak-hero-count { font-size: 24px; font-weight: bold; color: #fdba74; }
+.streak-hero-best { font-size: 12px; color: rgba(255, 255, 255, 0.55); margin-top: 2px; }
+
+.streak-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.streak-day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.streak-day-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.4);
+}
+.streak-day-name { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+.streak-day.done .streak-day-mark { background: rgba(251, 146, 60, 0.25); border-color: rgba(251, 146, 60, 0.7); }
+.streak-day.today .streak-day-mark { border: 2px dashed rgba(251, 146, 60, 0.8); color: #fdba74; font-weight: bold; }
+.streak-day.today .streak-day-name { color: #fdba74; font-weight: bold; }
+.streak-day.missed .streak-day-mark { opacity: 0.5; }
+.streak-day.future .streak-day-mark { opacity: 0.35; }
+
+.streak-message { font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+.streak-rule { font-size: 12px; color: rgba(255, 255, 255, 0.6); margin-bottom: 8px; }
+
+/* Na úzkych obrazovkách by fixné tlačidlá hore prekryli nadpis */
+@media (max-width: 560px) {
+  h1 { margin-top: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #streakBtn.bump, #streakBtn.pending::after, #streakPanel.open { animation: none; }
+}
+
+/* SVETLÁ TÉMA */
+body.light #streakBtn.pending { background: rgba(255, 255, 255, 0.5); border-color: rgba(99, 66, 245, 0.3); color: #1e1b4b; }
+body.light #streakBtn.done { color: #7c2d12; border-color: rgba(234, 88, 12, 0.6); }
+body.light #streakPanel { background: rgba(255, 255, 255, 0.92); color: #1e1b4b; }
+body.light .streak-hero-count { color: #c2410c; }
+body.light .streak-hero-best,
+body.light .streak-rule,
+body.light .streak-day-name { color: #4c3d9e; }
+body.light .streak-day-mark { border-color: rgba(99, 66, 245, 0.25); color: #4c3d9e; }
+body.light .streak-day.today .streak-day-mark,
+body.light .streak-day.today .streak-day-name { color: #c2410c; }
+
+/* NOČNÁ TÉMA */
+body.night #streakBtn.pending { background: rgba(255, 160, 30, 0.1); border-color: rgba(255, 160, 30, 0.3); color: #ffd580; }
+body.night #streakPanel { background: rgba(25, 18, 8, 0.94); border-color: rgba(255, 160, 30, 0.3); }

@@ -40,3 +40,12 @@ body.light .quest-item { background: rgba(255,255,255,0.5); border-color: rgba(9
 body.light .quest-item.quest-done { background: rgba(52,211,153,0.15); }
 body.light .quest-label { color: #1e1b4b; }
 body.light #questsPanel h3 { color: #6d28d9; }
+body.light .quest-reward { color: #b45309; }
+body.light .quest-easy { color: #047857; }
+body.light .quest-hard { color: #b91c1c; }
+body.light .level-1 { color: #9a5b1e; }
+body.light .level-2 { color: #475569; border-color: rgba(100, 116, 139, 0.5); background: rgba(100, 116, 139, 0.12); }
+body.light .level-3 { color: #92400e; }
+body.light .level-4 { color: #0e7490; }
+body.light .level-5 { color: #a21caf; }
+body.light .achievement-reward { color: #0e7490; }

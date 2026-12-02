@@ -9,6 +9,10 @@
   <link rel="stylesheet" href="css/buttons.css">
   <link rel="stylesheet" href="css/panels.css">
   <link rel="stylesheet" href="css/popup.css">
+  <link rel="stylesheet" href="css/wallet.css">
+  <link rel="stylesheet" href="css/day-streak.css">
+  <link rel="stylesheet" href="css/trader.css">
+  <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/board-themes.css">
   <link rel="stylesheet" href="css/themes-light.css">
   <link rel="stylesheet" href="css/themes-night.css">
@@ -17,10 +21,31 @@
 <body>
 
   <canvas id="confetti-canvas"></canvas>
-  <button id="menuToggle" data-action="toggleMenu">☰ Menu</button>
+  <div id="topLeftBar">
+    <button id="menuToggle" data-action="toggleMenu">☰ Menu</button>
+    <button id="streakBtn" class="pending" data-action="toggleStreakPanel">
+      <span class="streak-flame">🔥</span><span id="streakCount">0</span>
+    </button>
+    <button id="profileBtn" data-action="openShop" title="Profil a obchod"></button>
+  </div>
+  <div id="streakPanel" class="glass"></div>
   <button id="gamesMenuToggle" data-action="toggleGamesMenu">🎮 Hry</button>
 
   <h1>♟ Šachové úlohy</h1>
+
+  <div id="wallet">
+    <div id="coinsWallet" class="wallet-item" data-action="toggleTrader" title="Mince — klikni pre výmenu">
+      <span class="wallet-icon">🪙</span>
+      <span id="coinsAmount">0</span>
+    </div>
+    <div id="diamondsWallet" class="wallet-item wallet-diamonds" data-action="toggleTrader" title="Diamanty — klikni pre výmenu">
+      <span class="wallet-icon">💎</span>
+      <span id="diamondsAmount">0</span>
+    </div>
+    <div id="traderBtn" class="wallet-item wallet-trade" data-action="toggleTrader" title="Výmenník mincí a diamantov">⇄</div>
+    <div id="shopBtn" class="wallet-item wallet-trade" data-action="openShop" title="Obchod">🛒</div>
+    <div id="traderPanel" class="glass"></div>
+  </div>
 
   <div id="menuBackdrop" data-action="toggleMenu"></div>
   <div id="menuPanel" class="glass">
@@ -73,6 +98,9 @@
     </div>
   </div>
 
+  <div id="shopBackdrop" data-action="closeShop"></div>
+  <div id="shopModal" class="glass" role="dialog" aria-label="Obchod"></div>
+
   <div id="gamesMenuBackdrop" data-action="toggleGamesMenu"></div>
   <div id="gamesMenuPanel" class="glass">
     <h3 style="color:#a78bfa; margin-bottom:12px;">🎮 Hry a vzhľad</h3>
@@ -81,6 +109,7 @@
     <div class="btn-row">
       <button id="themeToggle" data-action="cycleTheme">☀️ Light</button>
       <button id="boardThemeToggle" data-action="cycleBoardTheme">♟ Klasika</button>
+      <button data-action="openShop">🛒 Obchod</button>
     </div>
 
     <div class="quest-group-label">🎮 Herné módy</div>
@@ -155,6 +184,7 @@
       <button class="diff-btn" data-action="aiSetDifficulty" data-depth="2">🟡 Stredná</button>
       <button class="diff-btn" data-action="aiSetDifficulty" data-depth="3">🔴 Ťažká</button>
     </div>
+    <p id="aiRewardLabel"></p>
     <div class="btn-row" style="margin-top:10px;">
       <button data-action="newAiGame">🔄 Nová hra</button>
       <button data-action="exitAiMode">🚪 Ukončiť</button>
@@ -167,7 +197,7 @@
   <div id="normalActions" class="btn-row">
     <button id="refreshBtn" data-action="resetPuzzle" style="display:none;">🔄 Refresh</button>
     <button id="solutionBtn" data-action="showSolution" style="display:none;">👁 Riešenie</button>
-    <button data-action="showHint" title="Klávesová skratka: H">💡 Nápoveda</button>
+    <button id="hintBtn" data-action="showHint" title="Klávesová skratka: H">💡 Nápoveda</button>
     <button data-action="flipBoard">🔄 Otočiť dosku</button>
     <button id="favoriteBtn" data-action="toggleFavorite">☆ Uložiť do obľúbených</button>
     <button data-action="nextPuzzle" title="Klávesová skratka: medzerník">⏭ Ďalšia</button>

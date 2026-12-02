@@ -16,9 +16,13 @@ import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
 import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty } from './vs-computer.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
+import { updateCoinsDisplay, updateDiamondsDisplay } from './coins.js'
 import { displayPlayerRating } from './rating.js'
 import { updateDailyStreakDisplay } from './daily-challenge.js'
 import { initBoardInput } from './board-input.js'
+import { initDayStreak, toggleStreakPanel } from './day-streak.js'
+import { initTrader, toggleTrader } from './trader.js'
+import { initShop, openShop, closeShop } from './shop.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -57,6 +61,10 @@ const toggleGamesMenu = makeSidebarToggle('gamesMenuPanel', 'gamesMenuBackdrop')
 const actions = {
   toggleMenu,
   toggleGamesMenu,
+  toggleStreakPanel,
+  toggleTrader,
+  openShop: el => openShop(el.dataset.tab),
+  closeShop,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -140,6 +148,14 @@ window.addEventListener('load', () => setTimeout(resizeBoard, 300))
 
 setupBoard()
 initBoardInput()
+
+// Peňaženka, séria dní, výmenník a profil/obchod nepotrebujú puzzle —
+// zobrazia sa hneď, nie až po načítaní veľkého puzzles.json.
+updateCoinsDisplay()
+updateDiamondsDisplay()
+initDayStreak()
+initTrader()
+initShop()
 
 fetch('puzzles.json')
   .then(response => response.json())

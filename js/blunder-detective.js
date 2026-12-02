@@ -2,8 +2,10 @@ import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
 import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuzzle } from './puzzle.js'
 import { checkAchievements } from './achievements.js'
+import { getCoinReward, addCoins } from './coins.js'
 
 let autoNextTimeout = null
+let roundPuzzleRating = 0
 
 // Vyberie náhodný legálny ťah z aktuálnej pozície INÝ ako ten správny.
 // V taktickej puzzle pozícii je "iný" ťah takmer vždy reálny blunder,
@@ -46,6 +48,7 @@ export function loadBlunderRound() {
   if (state.allPuzzles.length === 0) return
 
   const p = state.allPuzzles[Math.floor(Math.random() * state.allPuzzles.length)]
+  roundPuzzleRating = p.rating
   game.load(p.fen)
   board.orientation(game.turn() === 'w' ? 'white' : 'black')
   board.position(game.fen(), true)
@@ -88,7 +91,11 @@ function answerBlunder(guessIsBlunder) {
   const correct = guessIsBlunder === state.blunderIsActuallyBlunder
   state.blunderTotal++
 
+  // Za správnu odpoveď mince podľa ratingu puzzle, rovnako ako v normálnom režime.
+  let coinsEarned = 0
   if (correct) {
+    coinsEarned = getCoinReward(roundPuzzleRating)
+    addCoins(coinsEarned)
     state.blunderCorrect++
     state.blunderStreak++
     if (state.blunderStreak > state.blunderBestStreak) {
@@ -103,7 +110,7 @@ function answerBlunder(guessIsBlunder) {
   updateBlunderLabel()
 
   const reveal = state.blunderIsActuallyBlunder ? '🚫 Bol to blunder!' : '✅ Bol to dobrý ťah.'
-  document.getElementById('status').innerHTML = (correct ? '✅ Správne! ' : '❌ Nesprávne. ') + reveal + ' <em>(ďalšie kolo o 2s...)</em>'
+  document.getElementById('status').innerHTML = (correct ? '✅ Správne! 🪙 +' + coinsEarned + ' ' : '❌ Nesprávne. ') + reveal + ' <em>(ďalšie kolo o 2s...)</em>'
 
   autoNextTimeout = setTimeout(loadBlunderRound, 2000)
 }

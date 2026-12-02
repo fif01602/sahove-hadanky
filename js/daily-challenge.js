@@ -1,9 +1,10 @@
 import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
-import { getTodaySeed, getTodayString, seededRandom } from './utils.js'
+import { getTodaySeed, getTodayString, getYesterdayString, seededRandom } from './utils.js'
 import { removeHighlights, updateTurn, updateRating, startTimer, stopTimer, applyFilter, loadRandomPuzzle } from './puzzle.js'
 import { launchConfetti } from './confetti.js'
 import { updateQuestProgress } from './quests.js'
+import { addDiamonds } from './coins.js'
 import { checkAchievements } from './achievements.js'
 import { updateFavoriteButton } from './favorites.js'
 
@@ -31,6 +32,7 @@ export function startDailyChallenge() {
   state.dailyChallengeMode = true
   state.dailyIndex = 0
   state.dailyScore = 0
+  state.dailyMistakes = 0
   state.lastDailyDate = today
 
   const seed = getTodaySeed()
@@ -52,6 +54,8 @@ export function startDailyChallenge() {
 
   document.getElementById('dailyBtn').style.display = 'none'
   document.getElementById('rushBtn').style.display = 'none'
+  // V dennej výzve nie je nápoveda ani zobrazenie riešenia.
+  document.getElementById('hintBtn').style.display = 'none'
   document.getElementById('dailyInfo').style.display = 'block'
   document.getElementById('dailyLabel').innerHTML = '📅 Denná výzva: ' + range.label
   document.getElementById('dailyProgress').innerHTML = 'Puzzle 1 / ' + state.dailyPuzzles.length
@@ -73,6 +77,8 @@ export function loadDailyPuzzle() {
   state.currentPuzzle = state.dailyPuzzles[state.dailyIndex]
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
+  state.hintTaken = false
+  state.solutionShown = false
   state.puzzleSolved = false
 
   game.load(state.currentPuzzle.fen)
@@ -97,8 +103,11 @@ export function endDailyChallenge() {
   state.dailyCompleted = true
   state.lastDailyDate = getTodayString()
 
-  if (state.dailyScore === state.dailyPuzzles.length) {
+  // Bezchybná = všetky puzzle vyriešené a ani jeden zlý ťah (Refresh po chybe nepomôže).
+  const perfect = state.dailyScore === state.dailyPuzzles.length && state.dailyMistakes === 0
+  if (perfect) {
     state.perfectDailyCount++
+    addDiamonds(1)
   }
 
   updateDailyStreak()
@@ -109,6 +118,7 @@ export function endDailyChallenge() {
   document.getElementById('dailyInfo').style.display = 'none'
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('hintBtn').style.display = ''
   document.getElementById('dailyBtn').textContent = '✅ Výzva splnená!'
   document.getElementById('dailyBtn').disabled = true
 
@@ -129,7 +139,14 @@ export function endDailyChallenge() {
         <span class="stat-label">📅 Denný streak</span>
         <span class="stat-value">${state.dailyStreak} dní</span>
       </div>
+      <div class="stat-item">
+        <span class="stat-label">❌ Chyby</span>
+        <span class="stat-value">${state.dailyMistakes}</span>
+      </div>
     </div>
+    <p style="margin-top:14px; font-weight:bold;">
+      ${perfect ? '💎 Bezchybná výzva! Bonus +1 💎' : '💎 Bez jedinej chyby by si dostal bonusový diamant.'}
+    </p>
     <button data-action="exitDailyChallenge" style="margin-top:20px;">
       🎮 Späť na normálnu hru
     </button>
@@ -138,6 +155,7 @@ export function endDailyChallenge() {
 
 export function exitDailyChallenge() {
   state.dailyChallengeMode = false
+  document.getElementById('hintBtn').style.display = ''
   document.getElementById('stats').style.display = 'none'
   document.getElementById('dailyInfo').style.display = 'none'
   applyFilter()
@@ -148,9 +166,7 @@ export function updateDailyStreak() {
   const today = getTodayString()
   if (state.lastDailyStreakDate === today) return
 
-  const yesterday = new Date()
-  yesterday.setDate(yesterday.getDate() - 1)
-  const yesterdayStr = yesterday.toISOString().slice(0, 10)
+  const yesterdayStr = getYesterdayString()
 
   if (state.lastDailyStreakDate === yesterdayStr) {
     state.dailyStreak++

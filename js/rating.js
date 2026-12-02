@@ -13,9 +13,11 @@ export function displayPlayerRating() {
   document.getElementById('playerRating').innerHTML = '🏆 Rating: ' + state.playerRating
 }
 
-export function updatePlayerRating(won) {
+// gainFactor zmenšuje len zisk (napr. 0.5 po nápovede), stratu nikdy.
+export function updatePlayerRating(won, gainFactor = 1) {
   const puzzleRating = parseInt(state.currentPuzzle.rating)
-  const change = calcElo(state.playerRating, puzzleRating, won)
+  let change = calcElo(state.playerRating, puzzleRating, won)
+  if (change > 0) change = Math.round(change * gainFactor)
   state.playerRating = Math.max(0, state.playerRating + change)
   state.ratingHistory.push(state.playerRating)
   const sign = change >= 0 ? '+' : ''
