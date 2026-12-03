@@ -133,6 +133,10 @@ export const state = {
   treeOwned: JSON.parse(localStorage.getItem('treeOwned')) || {},     // { idOzdoby: kúpených kusov }
   treeSlots: JSON.parse(localStorage.getItem('treeSlots')) || {},     // { idMiesta: idOzdoby }
   treeToggles: JSON.parse(localStorage.getItem('treeToggles')) || {}, // { idEfektu: zapnutý? }
+  // ohňostroj — viď firework.js
+  fwOwned: JSON.parse(localStorage.getItem('fwOwned')) || {},     // { idRakety/doplnku: kúpených kusov }
+  fwSlots: JSON.parse(localStorage.getItem('fwSlots')) || {},     // { idOdpaliska: idRakety }
+  fwToggles: JSON.parse(localStorage.getItem('fwToggles')) || {}, // { idDoplnku: zapnutý? }
 
   // questy
   dailyQuestDate: localStorage.getItem('dailyQuestDate') || '',
@@ -180,6 +184,9 @@ export function saveAll() {
   localStorage.setItem('treeOwned', JSON.stringify(state.treeOwned))
   localStorage.setItem('treeSlots', JSON.stringify(state.treeSlots))
   localStorage.setItem('treeToggles', JSON.stringify(state.treeToggles))
+  localStorage.setItem('fwOwned', JSON.stringify(state.fwOwned))
+  localStorage.setItem('fwSlots', JSON.stringify(state.fwSlots))
+  localStorage.setItem('fwToggles', JSON.stringify(state.fwToggles))
   localStorage.setItem('bestStreak', state.bestStreak)
   localStorage.setItem('totalTime', state.totalTime)
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))
