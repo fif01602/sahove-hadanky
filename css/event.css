@@ -1,0 +1,247 @@
+/* LIMITOVANÝ EVENT — banner pod peňaženkou, okno eventu a minihra „Jazdec a darčeky“ */
+
+/* ---------- BANNER ---------- */
+#eventBanner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: -4px auto 14px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 10px, transparent 10px 20px),
+    linear-gradient(135deg, rgba(185, 28, 28, 0.55), rgba(21, 128, 61, 0.5));
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 0 16px rgba(248, 113, 113, 0.3);
+  animation: eventGlow 2.4s ease-in-out infinite;
+}
+#eventBanner[hidden] { display: none; }
+#eventBanner:hover {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 10px, transparent 10px 20px),
+    linear-gradient(135deg, rgba(185, 28, 28, 0.7), rgba(21, 128, 61, 0.65));
+  border-color: rgba(252, 165, 165, 0.9);
+}
+.event-banner-title { font-size: 16px; }
+.event-banner-info { font-size: 13px; font-weight: normal; opacity: 0.95; font-variant-numeric: tabular-nums; }
+
+@keyframes eventGlow {
+  0%, 100% { box-shadow: 0 0 12px rgba(248, 113, 113, 0.3); }
+  50%      { box-shadow: 0 0 22px rgba(74, 222, 128, 0.4); }
+}
+
+/* ---------- OKNO EVENTU ---------- */
+#eventBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 300;
+}
+#eventBackdrop.open { display: block; }
+
+#eventModal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(500px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 16px;
+  text-align: left;
+  z-index: 310;
+  background: linear-gradient(180deg, rgba(60, 14, 20, 0.97), rgba(14, 40, 26, 0.97));
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+#eventModal.open { display: block; animation: eventIn 0.2s ease-out; }
+
+@keyframes eventIn {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.event-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.event-title { font-size: 20px; font-weight: bold; }
+.event-subtitle { font-size: 12px; color: rgba(255, 255, 255, 0.65); margin-top: 2px; }
+.event-gifts {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  background: rgba(248, 113, 113, 0.22);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+}
+#eventModal .event-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+
+.event-tickets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.event-ticket-row { display: flex; gap: 4px; }
+.event-ticket { font-size: 20px; filter: grayscale(1); opacity: 0.3; transition: all 0.3s; }
+.event-ticket.full { filter: none; opacity: 1; }
+.event-ticket-next { font-size: 12px; color: rgba(255, 255, 255, 0.75); font-variant-numeric: tabular-nums; }
+
+.event-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+#eventModal .event-tab { padding: 8px; font-size: 14px; font-weight: bold; border-radius: 10px; }
+#eventModal .event-tab.active {
+  background: rgba(248, 113, 113, 0.35);
+  border-color: rgba(252, 165, 165, 0.85);
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.35);
+}
+
+/* ---------- MINIHRA ---------- */
+.mg-intro { text-align: center; padding: 8px 4px 4px; }
+.mg-intro-art { font-size: 40px; margin-bottom: 6px; font-family: 'Segoe UI Symbol', 'DejaVu Sans', sans-serif; }
+.mg-intro h3 { font-size: 20px; margin-bottom: 8px; }
+.mg-intro p { font-size: 14px; color: rgba(255, 255, 255, 0.85); margin-bottom: 8px; line-height: 1.45; }
+
+#eventModal .event-play {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 12px auto 0;
+  padding: 11px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.55), rgba(21, 128, 61, 0.55));
+  border-color: rgba(74, 222, 128, 0.85);
+}
+#eventModal .event-play span { font-weight: normal; opacity: 0.85; }
+#eventModal .event-play:disabled { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); font-size: 14px; }
+
+.mg-status {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mg-board-wrap { position: relative; max-width: 440px; margin: 0 auto; }
+.mg-board {
+  position: relative;
+  display: grid;
+  /* minmax(0, 1fr): všetky polia rovnako veľké, nech je v nich darček alebo nie */
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 3px solid #f4f8fb;
+  box-shadow: 0 0 0 3px #b3202e, 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.mg-cell { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+.mg-gift { font-size: clamp(16px, 5vw, 28px); line-height: 1; animation: giftBob 1.6s ease-in-out infinite; }
+.mg-cell.gift-taken .mg-gift { animation: giftPop 0.3s ease-out forwards; }
+
+/* políčka, kam môže jazdec skočiť */
+.mg-cell.target { cursor: pointer; }
+.mg-cell.target::after {
+  content: '';
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.75);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+  pointer-events: none;
+}
+.mg-cell.target:has(.mg-gift)::after {
+  width: 88%;
+  height: 88%;
+  background: transparent;
+  border: 3px solid rgba(34, 197, 94, 0.95);
+}
+.mg-cell.target:hover { filter: brightness(1.15); }
+
+.mg-knight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  height: 12.5%;
+  display: grid;
+  place-items: center;
+  font-family: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', serif;
+  font-size: clamp(26px, 8vw, 44px);
+  line-height: 1;
+  color: #111827;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 2px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  transition: transform 0.25s ease-out;
+  z-index: 2;
+}
+
+@keyframes giftBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes giftPop {
+  to { transform: scale(1.8); opacity: 0; }
+}
+
+/* výsledok hry cez šachovnicu */
+.mg-result {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(10, 14, 20, 0.78);
+  backdrop-filter: blur(2px);
+  animation: resultIn 0.3s ease-out;
+}
+@keyframes resultIn { from { opacity: 0; } to { opacity: 1; } }
+.mg-result-title { font-size: 22px; font-weight: bold; }
+.mg-result-gain { font-size: 34px; font-weight: bold; color: #fca5a5; text-shadow: 0 0 12px rgba(248, 113, 113, 0.7); }
+.mg-result-detail { font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- EVENTOVÝ OBCHOD ---------- */
+.event-shop-note { font-size: 13px; color: rgba(255, 255, 255, 0.75); margin-bottom: 10px; }
+.rarity-event { --rarity: #f87171; background: rgba(248, 113, 113, 0.08); }
+#eventModal .shop-btn.price.gifts,
+#shopModal .shop-btn.price.gifts { background: rgba(248, 113, 113, 0.22); border-color: rgba(248, 113, 113, 0.7); color: #fecaca; }
+
+.mg-board-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid #f4f8fb;
+  box-shadow: 0 0 0 2px #b3202e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #eventBanner, .mg-gift, #eventModal.open, .mg-result { animation: none; }
+  .mg-knight { transition: none; }
+}

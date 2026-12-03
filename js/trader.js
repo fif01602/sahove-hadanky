@@ -1,11 +1,13 @@
-// VÝMENNÍK — mince ↔ diamanty v pevnom kurze 1 💎 = 10 🪙 (oboma smermi)
+// VÝMENNÍK — kúpa 1 💎 za 15 🪙, predaj 1 💎 za 10 🪙
 // a ⚡ bonusové body → mince (5 ⚡ = 1 🪙, len týmto smerom).
 // Otvára sa klikom na peňaženku pod nadpisom.
 
 import { state, saveAll } from './state.js'
 import { exchangeBalances } from './coins.js'
 
-export const COINS_PER_DIAMOND = 10
+// Kúpa je drahšia ako predaj, takže na výmene tam a späť sa nedá zarobiť.
+export const DIAMOND_BUY_PRICE = 15  // 🪙 za 1 💎
+export const DIAMOND_SELL_PRICE = 10 // 🪙 za predaný 1 💎
 export const BONUS_PER_COIN = 5
 
 let direction = 'buy' // 'buy' = 🪙 → 💎, 'sell' = 💎 → 🪙, 'bonus' = ⚡ → 🪙
@@ -69,17 +71,16 @@ function closeTrader() {
 }
 
 function maxAmount() {
-  if (direction === 'buy') return Math.floor(state.coins / COINS_PER_DIAMOND)
+  if (direction === 'buy') return Math.floor(state.coins / DIAMOND_BUY_PRICE)
   if (direction === 'bonus') return Math.floor(state.bonusPoints / BONUS_PER_COIN)
   return state.diamonds
 }
 
 // Čo hráč zaplatí a čo dostane pri aktuálnom smere a množstve.
 function quote() {
-  const coins = amount * COINS_PER_DIAMOND
-  if (direction === 'buy') return { payAmount: coins, payIcon: '🪙', getAmount: amount, getIcon: '💎', have: state.coins }
+  if (direction === 'buy') return { payAmount: amount * DIAMOND_BUY_PRICE, payIcon: '🪙', getAmount: amount, getIcon: '💎', have: state.coins }
   if (direction === 'bonus') return { payAmount: amount * BONUS_PER_COIN, payIcon: '⚡', getAmount: amount, getIcon: '🪙', have: state.bonusPoints }
-  return { payAmount: amount, payIcon: '💎', getAmount: coins, getIcon: '🪙', have: state.diamonds }
+  return { payAmount: amount, payIcon: '💎', getAmount: amount * DIAMOND_SELL_PRICE, getIcon: '🪙', have: state.diamonds }
 }
 
 function confirmTrade() {
@@ -107,7 +108,7 @@ function renderTrader() {
     <div class="trader-head">
       <div>
         <div class="trader-title">⇄ Výmenník</div>
-        <div class="trader-rate">1 💎 = ${COINS_PER_DIAMOND} 🪙 · ${BONUS_PER_COIN} ⚡ = 1 🪙</div>
+        <div class="trader-rate">Kúpa 1 💎 = ${DIAMOND_BUY_PRICE} 🪙 · Predaj 1 💎 = ${DIAMOND_SELL_PRICE} 🪙 · ${BONUS_PER_COIN} ⚡ = 1 🪙</div>
       </div>
       <button class="trader-close" data-trade="close" title="Zavrieť">✕</button>
     </div>

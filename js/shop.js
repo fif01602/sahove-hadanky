@@ -16,6 +16,7 @@ export const RARITIES = {
   rare:      { name: 'Vzácne' },
   epic:      { name: 'Epické' },
   legendary: { name: 'Legendárne' },
+  event:     { name: 'Limitované' },
 }
 
 // currency: 'coins' | 'diamonds'; price 0 = predvolené (každý ho má)
@@ -83,6 +84,18 @@ const ITEMS = [
   { id: 'name_neon',    type: 'name', name: 'Neón',          value: 'name-neon',    price: 35,  currency: 'diamonds', rarity: 'epic' },
   { id: 'name_fire',    type: 'name', name: 'Oheň',          value: 'name-fire',    price: 50,  currency: 'diamonds', rarity: 'legendary' },
   { id: 'name_rainbow', type: 'name', name: 'Dúha',          value: 'name-rainbow', price: 80,  currency: 'diamonds', rarity: 'legendary' },
+
+  // LIMITOVANÉ (vianočný event) — kupujú sa za 🎁 len v okne eventu počas jeho trvania.
+  // V bežnom obchode sa ukážu iba vtedy, keď ich hráč už vlastní.
+  { id: 'icon_xmas_tree',    type: 'icon',  name: 'Stromček',  value: '🎄', price: 10, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_gift',    type: 'icon',  name: 'Darček',    value: '🎁', price: 10, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_cookie',  type: 'icon',  name: 'Medovník',  value: '🍪', price: 10, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_bell',    type: 'icon',  name: 'Zvonček',   value: '🔔', price: 12, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_snowman', type: 'icon',  name: 'Snehuliak', value: '⛄', price: 15, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_deer',    type: 'icon',  name: 'Sob',       value: '🦌', price: 20, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_star',    type: 'icon',  name: 'Hviezda',   value: '🌟', price: 25, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'icon_xmas_santa',   type: 'icon',  name: 'Mikuláš',   value: '🎅', price: 35, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 ]
 
 const TABS = [
@@ -96,22 +109,26 @@ const TABS = [
 const RARITY_ORDER = Object.keys(RARITIES)
 
 const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }
-const CURRENCY_ICON = { coins: '🪙', diamonds: '💎' }
+export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁' }
 
 let activeTab = 'icon'
 let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
 let message = ''
 
-const itemById = id => ITEMS.find(i => i.id === id)
-const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
-const balance = currency => (currency === 'coins' ? state.coins : state.diamonds)
+export const itemById = id => ITEMS.find(i => i.id === id)
+export const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
+const balance = currency => ({ coins: state.coins, diamonds: state.diamonds, gifts: state.giftCoins }[currency])
+
+export function getEventItems(eventId) {
+  return ITEMS.filter(i => i.event === eventId)
+}
 
 function escapeHtml(text) {
   return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
 
 // HTML avatara (ikona v rámčeku) — používa profil v lište aj obchod.
-function avatarHtml(iconId, frameId, size) {
+export function avatarHtml(iconId, frameId, size) {
   const icon = itemById(iconId) || itemById('icon_default')
   const frame = itemById(frameId) || itemById('frame_none')
   return `<span class="avatar avatar-${size} ${frame.value}"><span class="avatar-icon ${icon.cls || ''}">${icon.value}</span></span>`
@@ -284,7 +301,7 @@ function itemButtonHtml(item) {
 
 function itemsHtml(type) {
   return `<div class="shop-grid ${type === 'name' ? 'shop-grid-names' : ''}">` +
-    ITEMS.filter(i => i.type === type)
+    ITEMS.filter(i => i.type === type && (!i.event || isOwned(i)))
       .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity))
       .map(item => `
       <div class="shop-item rarity-${item.rarity} ${state[EQUIP_KEY[item.type]] === item.id ? 'is-equipped' : ''}">

@@ -2,17 +2,27 @@
 // theme.js (svetlý/tmavý/nočný režim celej stránky). Mená sú zámerne
 // odlišné od COLOR_THEMES/THEME_LABELS v theme.js a PUZZLE_THEMES
 // v puzzle-filters.js, aby sa identifikátory naprieč modulmi nekrížili.
-const BOARD_THEMES = ['classic', 'green', 'blue', 'wood']
+import { state } from './state.js'
+
+const BOARD_THEMES = ['classic', 'green', 'blue', 'wood', 'xmas']
 const BOARD_THEME_LABELS = {
   classic: '♟ Klasika',
   green:   '🟢 Zelená',
   blue:    '🔵 Modrá',
-  wood:    '🟤 Drevo'
+  wood:    '🟤 Drevo',
+  xmas:    '🎄 Vianočná'
+}
+// Skiny, ktoré treba kúpiť (id položky v obchode) — bez nej sa v cykle preskočia.
+const LOCKED_THEMES = { xmas: 'board_xmas' }
+
+function isUnlocked(theme) {
+  return !LOCKED_THEMES[theme] || state.ownedItems.includes(LOCKED_THEMES[theme])
 }
 
 export let currentBoardTheme = localStorage.getItem('boardTheme') || 'classic'
 
 export function applyBoardTheme(theme) {
+  if (!BOARD_THEMES.includes(theme) || !isUnlocked(theme)) theme = 'classic'
   const boardEl = document.getElementById('board')
   BOARD_THEMES.forEach(t => boardEl.classList.remove('board-theme-' + t))
   if (theme !== 'classic') boardEl.classList.add('board-theme-' + theme)
@@ -22,7 +32,8 @@ export function applyBoardTheme(theme) {
 }
 
 export function cycleBoardTheme() {
-  const next = BOARD_THEMES[(BOARD_THEMES.indexOf(currentBoardTheme) + 1) % BOARD_THEMES.length]
+  const available = BOARD_THEMES.filter(isUnlocked)
+  const next = available[(available.indexOf(currentBoardTheme) + 1) % available.length]
   applyBoardTheme(next)
 }
 

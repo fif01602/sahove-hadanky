@@ -23,6 +23,7 @@ import { initBoardInput } from './board-input.js'
 import { initDayStreak, toggleStreakPanel } from './day-streak.js'
 import { initTrader, toggleTrader } from './trader.js'
 import { initShop, openShop, closeShop } from './shop.js'
+import { initEvent, openEvent, closeEvent } from './event.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -65,6 +66,8 @@ const actions = {
   toggleTrader,
   openShop: el => openShop(el.dataset.tab),
   closeShop,
+  openEvent,
+  closeEvent,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -156,6 +159,7 @@ updateDiamondsDisplay()
 initDayStreak()
 initTrader()
 initShop()
+initEvent()
 
 fetch('puzzles.json')
   .then(response => response.json())

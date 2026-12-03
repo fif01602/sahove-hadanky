@@ -124,6 +124,16 @@ export const state = {
   equippedFrame: localStorage.getItem('equippedFrame') || 'frame_none',
   equippedNameStyle: localStorage.getItem('equippedNameStyle') || 'name_default',
 
+  // limitovaný event (minihra s jazdcom) — viď event.js
+  eventTickets: localStorage.getItem('eventTickets') === null ? 5 : parseInt(localStorage.getItem('eventTickets')),
+  eventTicketRefillAt: parseInt(localStorage.getItem('eventTicketRefillAt')) || 0, // kedy začalo dopĺňanie (ms), 0 = plno
+  giftCoins: parseInt(localStorage.getItem('giftCoins')) || 0,
+  eventGamesPlayed: parseInt(localStorage.getItem('eventGamesPlayed')) || 0,
+  // vianočný stromček — viď xmas-tree.js
+  treeOwned: JSON.parse(localStorage.getItem('treeOwned')) || {},     // { idOzdoby: kúpených kusov }
+  treeSlots: JSON.parse(localStorage.getItem('treeSlots')) || {},     // { idMiesta: idOzdoby }
+  treeToggles: JSON.parse(localStorage.getItem('treeToggles')) || {}, // { idEfektu: zapnutý? }
+
   // questy
   dailyQuestDate: localStorage.getItem('dailyQuestDate') || '',
   dailyQuests: JSON.parse(localStorage.getItem('dailyQuests')) || [],
@@ -163,6 +173,13 @@ export function saveAll() {
   localStorage.setItem('equippedIcon', state.equippedIcon)
   localStorage.setItem('equippedFrame', state.equippedFrame)
   localStorage.setItem('equippedNameStyle', state.equippedNameStyle)
+  localStorage.setItem('eventTickets', state.eventTickets)
+  localStorage.setItem('eventTicketRefillAt', state.eventTicketRefillAt)
+  localStorage.setItem('giftCoins', state.giftCoins)
+  localStorage.setItem('eventGamesPlayed', state.eventGamesPlayed)
+  localStorage.setItem('treeOwned', JSON.stringify(state.treeOwned))
+  localStorage.setItem('treeSlots', JSON.stringify(state.treeSlots))
+  localStorage.setItem('treeToggles', JSON.stringify(state.treeToggles))
   localStorage.setItem('bestStreak', state.bestStreak)
   localStorage.setItem('totalTime', state.totalTime)
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))

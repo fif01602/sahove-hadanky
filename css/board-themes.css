@@ -16,3 +16,24 @@
   color: #d8b989;
   background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 7px);
 }
+
+/* Vianočná (limitovaná z eventu) — zasnežené biele a sviatočné červené polia.
+   Triedy .xmas-light/.xmas-dark používa aj minihra v evente. */
+#board.board-theme-xmas .white-1e1d7,
+.xmas-light {
+  background-color: #f4f8fb;
+  color: #b3202e;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(186, 214, 235, 0.9) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 70% 65%, rgba(186, 214, 235, 0.9) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 45% 85%, rgba(186, 214, 235, 0.7) 0 1px, transparent 1.5px);
+}
+#board.board-theme-xmas .black-3c85d,
+.xmas-dark {
+  background-color: #b3202e;
+  color: #f4f8fb;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px),
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.5px);
+}
