@@ -1,4 +1,4 @@
-import { state, resetAll } from './state.js'
+import { state, resetAll, saveAll } from './state.js'
 import { getTodayString } from './utils.js'
 import { board } from './game-instance.js'
 import { setupBoard, resetPuzzle, resetStats, showHint, showSolution, nextPuzzle, flipBoard, applyFilter, loadRandomPuzzle, updateScore, updateStreak, updateTurn, updatePuzzleNumber } from './puzzle.js'
@@ -152,6 +152,20 @@ window.addEventListener('load', () => setTimeout(resizeBoard, 300))
 
 setupBoard()
 initBoardInput()
+
+// TESTOVACIE NASTAVENIA cez adresu — fungujú len lokálne (SPUSTIT.bat), nie na webe:
+//   http://localhost:53219/?preview=1&gifts=100
+//   preview=1 → ukáže Ohňostroj pred vydaním (preview=0 ho zase skryje)
+//   gifts=N   → nastaví počet darčekových mincí 🎁
+if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+  const params = new URLSearchParams(location.search)
+  if (params.get('preview') === '1') localStorage.setItem('fireworkPreview', '1')
+  if (params.get('preview') === '0') localStorage.removeItem('fireworkPreview')
+  if (params.has('gifts')) {
+    state.giftCoins = Math.max(0, parseInt(params.get('gifts'), 10) || 0)
+    saveAll()
+  }
+}
 
 // Peňaženka, séria dní, výmenník a profil/obchod nepotrebujú puzzle —
 // zobrazia sa hneď, nie až po načítaní veľkého puzzles.json.
