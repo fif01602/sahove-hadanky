@@ -24,6 +24,7 @@ import { initDayStreak, toggleStreakPanel } from './day-streak.js'
 import { initTrader, toggleTrader } from './trader.js'
 import { initShop, openShop, closeShop } from './shop.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
+import { initNextUpdate } from './next-update.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -160,6 +161,7 @@ initDayStreak()
 initTrader()
 initShop()
 initEvent()
+initNextUpdate()
 
 fetch('puzzles.json')
   .then(response => response.json())
