@@ -10,6 +10,8 @@ import { launchConfetti } from './confetti.js'
 import { getEventItems, itemById, isOwned, avatarHtml, renderProfile, CURRENCY_ICON } from './shop.js'
 import { applyBoardTheme } from './board-theme.js'
 import { treeTabHtml, handleTreeClick } from './xmas-tree.js'
+import { adventTabHtml, handleAdventClick, hasAdventWindowWaiting } from './advent.js'
+import { checkAchievements } from './achievements.js'
 
 export const EVENT = {
   id: 'xmas2026',
@@ -112,6 +114,7 @@ function renderBanner() {
   banner.innerHTML = `
     <span class="event-banner-title">${EVENT.name}</span>
     <span class="event-banner-info">🎟️ ${state.eventTickets}/${MAX_TICKETS} · 🎁 ${state.giftCoins} · ${daysLeftLabel()}</span>
+    ${hasAdventWindowWaiting() ? '<span class="event-banner-advent">📅 Okienko čaká!</span>' : ''}
   `
 }
 
@@ -136,9 +139,16 @@ export function closeEvent() {
 }
 
 function onModalClick(e) {
+  const adventEl = e.target.closest('[data-advent]')
+  if (adventEl) {
+    handleAdventClick(adventEl)
+    renderEvent()
+    return
+  }
   const treeEl = e.target.closest('[data-tree]')
   if (treeEl) {
     handleTreeClick(treeEl)
+    checkAchievements()
     renderEvent()
     return
   }
@@ -161,11 +171,19 @@ function renderEvent() {
     <div class="event-tabs">
       <button class="event-tab ${activeTab === 'game' ? 'active' : ''}" data-event="tab" data-tab="game">🎮 Hra</button>
       <button class="event-tab ${activeTab === 'tree' ? 'active' : ''}" data-event="tab" data-tab="tree">🎄 Stromček</button>
+      <button class="event-tab ${activeTab === 'advent' ? 'active' : ''} ${hasAdventWindowWaiting() ? 'has-dot' : ''}" data-event="tab" data-tab="advent">📅 Kalendár</button>
       <button class="event-tab ${activeTab === 'shop' ? 'active' : ''}" data-event="tab" data-tab="shop">🛍 Obchod</button>
     </div>
-    <div id="eventContent">${activeTab === 'game' ? gameHtml() : activeTab === 'tree' ? treeTabHtml() : shopHtml()}</div>
+    <div id="eventContent">${tabContentHtml()}</div>
   `
   renderHeader()
+}
+
+function tabContentHtml() {
+  if (activeTab === 'game') return gameHtml()
+  if (activeTab === 'tree') return treeTabHtml()
+  if (activeTab === 'advent') return adventTabHtml()
+  return shopHtml()
 }
 
 // Hlavička sa prekresľuje každú sekundu (odpočet), preto je zvlášť.
@@ -243,6 +261,7 @@ function startGame() {
 
 function addGiftCoins(amount) {
   state.giftCoins += amount
+  state.giftCoinsEarnedTotal += amount
   game.earned += amount
   saveAll()
 }
@@ -263,12 +282,15 @@ function moveKnight(sq) {
   if (game.collected === GIFTS_PER_GAME) {
     addGiftCoins(ALL_GIFTS_BONUS)
     game.over = true
+    state.eventPerfectGames++
+    saveAll()
     soundSolved()
     launchConfetti(2500)
   } else if (game.movesLeft === 0) {
     game.over = true
     if (game.collected > 0) soundAchievement()
   }
+  if (game.over) checkAchievements()
 
   // Jazdec sa presunie animáciou; šachovnicu prekreslíme až po nej.
   const knightEl = document.querySelector('.mg-knight')
@@ -412,6 +434,7 @@ function buyItem(id) {
   saveAll()
   soundAchievement()
   useItem(id)
+  checkAchievements()
 }
 
 function useItem(id) {
