@@ -129,6 +129,9 @@ export const state = {
   eventTicketRefillAt: parseInt(localStorage.getItem('eventTicketRefillAt')) || 0, // kedy začalo dopĺňanie (ms), 0 = plno
   giftCoins: parseInt(localStorage.getItem('giftCoins')) || 0,
   eventGamesPlayed: parseInt(localStorage.getItem('eventGamesPlayed')) || 0,
+  eventPerfectGames: parseInt(localStorage.getItem('eventPerfectGames')) || 0, // hry so všetkými 5 darčekmi
+  giftCoinsEarnedTotal: parseInt(localStorage.getItem('giftCoinsEarnedTotal')) || parseInt(localStorage.getItem('giftCoins')) || 0,
+  adventOpened: JSON.parse(localStorage.getItem('adventOpened')) || [], // otvorené okienka (čísla dní)
   // vianočný stromček — viď xmas-tree.js
   treeOwned: JSON.parse(localStorage.getItem('treeOwned')) || {},     // { idOzdoby: kúpených kusov }
   treeSlots: JSON.parse(localStorage.getItem('treeSlots')) || {},     // { idMiesta: idOzdoby }
@@ -181,6 +184,9 @@ export function saveAll() {
   localStorage.setItem('eventTicketRefillAt', state.eventTicketRefillAt)
   localStorage.setItem('giftCoins', state.giftCoins)
   localStorage.setItem('eventGamesPlayed', state.eventGamesPlayed)
+  localStorage.setItem('eventPerfectGames', state.eventPerfectGames)
+  localStorage.setItem('giftCoinsEarnedTotal', state.giftCoinsEarnedTotal)
+  localStorage.setItem('adventOpened', JSON.stringify(state.adventOpened))
   localStorage.setItem('treeOwned', JSON.stringify(state.treeOwned))
   localStorage.setItem('treeSlots', JSON.stringify(state.treeSlots))
   localStorage.setItem('treeToggles', JSON.stringify(state.treeToggles))

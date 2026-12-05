@@ -1,0 +1,102 @@
+/* ADVENTNÝ KALENDÁR — záložka v okne eventu */
+
+.advent-intro { font-size: 13px; color: rgba(255, 255, 255, 0.8); margin-bottom: 10px; text-align: center; }
+.advent-intro b { color: #fcd34d; }
+
+.advent-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.08) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.08) 0 2px, transparent 3px),
+    linear-gradient(160deg, #7f1d1d, #14532d);
+  background-size: 40px 40px, 56px 56px, auto;
+  border: 2px solid rgba(252, 211, 77, 0.55);
+}
+@media (max-width: 420px) {
+  .advent-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.advent-window {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-weight: bold;
+}
+.advent-window.big { grid-column: span 2; aspect-ratio: auto; }
+.advent-number { font-size: clamp(16px, 4.5vw, 22px); font-family: Georgia, serif; }
+.advent-day { position: absolute; top: 3px; left: 6px; font-size: 10px; opacity: 0.7; }
+.advent-reward { font-size: clamp(20px, 6vw, 28px); }
+
+/* ešte zatvorené (budúce dni) */
+.advent-window.locked { background: rgba(0, 0, 0, 0.25); color: rgba(255, 255, 255, 0.45); }
+.advent-lock { position: absolute; bottom: 3px; right: 4px; font-size: 10px; opacity: 0.6; }
+
+/* prepadnuté (zmeškané viac ako 2 dni) */
+.advent-window.missed {
+  background: repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.35) 0 5px, rgba(0, 0, 0, 0.2) 5px 10px);
+  color: rgba(255, 255, 255, 0.3);
+  border-style: dashed;
+}
+.advent-window.missed .advent-number { text-decoration: line-through; }
+.advent-missed { position: absolute; bottom: 2px; font-size: 8px; text-transform: uppercase; letter-spacing: 0.3px; color: rgba(255, 255, 255, 0.5); }
+
+/* dá sa otvoriť */
+#eventModal .advent-window.available {
+  padding: 0;
+  cursor: pointer;
+  color: #7f1d1d;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.25) 0 4px, transparent 4px 8px),
+    linear-gradient(135deg, #fde68a, #f59e0b);
+  border: 2px solid #fef3c7;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+}
+#eventModal .advent-window.available:hover { transform: scale(1.06); filter: brightness(1.08); }
+#eventModal .advent-window.available.today { animation: adventGlow 1.4s ease-in-out infinite; }
+
+/* už otvorené */
+.advent-window.opened {
+  background: rgba(255, 255, 255, 0.92);
+  color: #14532d;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 3px rgba(185, 28, 28, 0.15);
+}
+
+@keyframes adventGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.5); }
+  50%      { box-shadow: 0 0 22px rgba(253, 224, 71, 1); }
+}
+
+.advent-note { margin-top: 10px; font-size: 11px; color: rgba(255, 255, 255, 0.6); text-align: center; }
+
+/* bodka na záložke a štítok na banneri, keď čaká neotvorené okienko */
+#eventModal .event-tab.has-dot { position: relative; }
+#eventModal .event-tab.has-dot::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 6px #fbbf24;
+}
+.event-banner-advent {
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  background: rgba(253, 224, 71, 0.9);
+  color: #7f1d1d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #eventModal .advent-window.available.today { animation: none; }
+}

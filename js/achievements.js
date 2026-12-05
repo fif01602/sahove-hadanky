@@ -144,6 +144,19 @@ export const ACHIEVEMENTS = [
   { id: 'mate_50', label: '💀 Matový špecialista', desc: 'Vyriešil si 50 matových puzzle', level: 2, check: () => ['mateIn1', 'mateIn2', 'mateIn3'].reduce((sum, t) => sum + ((state.themeStats[t] && state.themeStats[t].solved) || 0), 0) >= 50 },
   { id: 'blunder_30', label: '🕵 Neomylný', desc: '30 správnych odpovedí v rade v Detektívovi blunderov', level: 4, check: () => state.blunderBestStreak >= 30 },
 
+  // vianočný event 2026 (dajú sa získať len počas eventu)
+  { id: 'ev_games_10',   label: '🎄 Lovec darčekov',     desc: 'Odohral si 10 hier Jazdec a darčeky',              level: 1, check: () => state.eventGamesPlayed >= 10 },
+  { id: 'ev_games_50',   label: '🎄 Vianočný jazdec',    desc: 'Odohral si 50 hier Jazdec a darčeky',              level: 3, check: () => state.eventGamesPlayed >= 50 },
+  { id: 'ev_perfect_1',  label: '🎁 Všetky darčeky',     desc: 'Zobral si všetkých 5 darčekov v jednej hre',       level: 1, check: () => state.eventPerfectGames >= 1 },
+  { id: 'ev_perfect_10', label: '🎁 Majster jazdec',     desc: '10-krát si zobral všetkých 5 darčekov',            level: 3, check: () => state.eventPerfectGames >= 10 },
+  { id: 'ev_gifts_100',  label: '🎁 Plný sáčok',         desc: 'Celkovo si získal 100 darčekových mincí',          level: 2, check: () => state.giftCoinsEarnedTotal >= 100 },
+  { id: 'ev_tree_10',    label: '🎄 Ozdobený stromček',  desc: 'Na stromčeku máš naraz 10 ozdôb',                  level: 1, check: () => Object.keys(state.treeSlots).filter(k => k.startsWith('o')).length >= 10 },
+  { id: 'ev_tree_full',  label: '🎄 Dokonalý stromček',  desc: 'Všetky miesta na stromčeku aj pod ním sú obsadené', level: 3, check: () => Object.keys(state.treeSlots).length >= 19 },
+  { id: 'ev_tree_fx',    label: '✨ Rozsvietený stromček', desc: 'Na stromčeku máš zapnuté všetky 3 efekty',       level: 2, check: () => ['fx_lights', 'fx_tinsel', 'fx_snow'].every(k => state.treeToggles[k]) },
+  { id: 'ev_icons_all',  label: '🎅 Vianočný zberateľ',  desc: 'Vlastníš všetkých 8 vianočných ikon z obchodu',    level: 3, check: () => ['tree', 'gift', 'cookie', 'bell', 'snowman', 'deer', 'star', 'santa'].every(k => state.ownedItems.includes('icon_xmas_' + k)) },
+  { id: 'ev_advent_10',  label: '📅 Adventník',          desc: 'Otvoril si 10 okienok adventného kalendára',      level: 2, check: () => state.adventOpened.length >= 10 },
+  { id: 'ev_advent_24',  label: '📅 Celý advent',        desc: 'Otvoril si všetkých 24 okienok adventného kalendára', level: 4, check: () => state.adventOpened.length >= 24 },
+
   { id: 'night_owl',   label: '🦉 Nočná sova',   desc: 'Vyriešil si puzzle medzi polnocou a 4:00',  level: 1, check: () => state.solvedAtNight },
   { id: 'early_bird',  label: '🐦 Ranné vtáča',  desc: 'Vyriešil si puzzle medzi 5:00 a 7:00',      level: 1, check: () => state.solvedAtDawn },
 ]
