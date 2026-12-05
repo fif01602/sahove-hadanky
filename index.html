@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/event.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
+  <link rel="stylesheet" href="css/profile.css">
   <link rel="stylesheet" href="css/firework.css">
   <link rel="stylesheet" href="css/board-themes.css">
   <link rel="stylesheet" href="css/themes-light.css">
@@ -33,7 +34,7 @@
     <button id="streakBtn" class="pending" data-action="toggleStreakPanel">
       <span class="streak-flame">🔥</span><span id="streakCount">0</span>
     </button>
-    <button id="profileBtn" data-action="openShop" title="Profil a obchod"></button>
+    <button id="profileBtn" data-action="openProfile" title="Môj profil"></button>
   </div>
   <div id="streakPanel" class="glass"></div>
   <button id="gamesMenuToggle" data-action="toggleGamesMenu">🎮 Hry</button>
@@ -108,6 +109,8 @@
     </div>
   </div>
 
+  <div id="profileBackdrop" data-action="closeProfile"></div>
+  <div id="profileModal" class="glass" role="dialog" aria-label="Môj profil"></div>
   <div id="shopBackdrop" data-action="closeShop"></div>
   <div id="shopModal" class="glass" role="dialog" aria-label="Obchod"></div>
   <div id="eventBackdrop" data-action="closeEvent"></div>
