@@ -136,7 +136,7 @@ export function avatarHtml(iconId, frameId, size) {
   return `<span class="avatar avatar-${size} ${frame.value}"><span class="avatar-icon ${icon.cls || ''}">${icon.value}</span></span>`
 }
 
-function nameHtml(styleId, text = state.profileName) {
+export function nameHtml(styleId, text = state.profileName) {
   const style = itemById(styleId) || itemById('name_default')
   return `<span class="profile-name ${style.value}">${escapeHtml(text)}</span>`
 }
@@ -212,6 +212,15 @@ function buy(id) {
   saveAll()
   soundAchievement()
   renderProfile()
+}
+
+// Pre stránku profilu: všetky položky daného typu (icon/frame/name) a nasadenie
+export function getItemsOfType(type) {
+  return ITEMS.filter(i => i.type === type)
+}
+
+export function equipItem(id) {
+  equip(id)
 }
 
 function equip(id) {

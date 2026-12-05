@@ -157,6 +157,23 @@ export function treeTabHtml() {
   `
 }
 
+// Stromček len na pozeranie (stránka profilu) — ozdoby nie sú klikateľné.
+export function hasDecoratedTree() {
+  return Object.keys(state.treeSlots).length > 0 || Object.values(state.treeToggles).some(Boolean)
+}
+
+export function treeViewHtml() {
+  return `
+    <div class="tree-stage tree-readonly">
+      ${treeSvg()}
+      ${state.treeToggles.fx_snow ? snowHtml() : ''}
+      ${SLOTS.filter(slot => state.treeSlots[slot.id]).map(slot => {
+        const d = decoById(state.treeSlots[slot.id])
+        return `<span class="tree-slot slot-${slot.kind} filled" style="left:${(slot.x / 300) * 100}%;top:${(slot.y / 360) * 100}%" title="${d.name}">${decoVisualHtml(d)}</span>`
+      }).join('')}
+    </div>`
+}
+
 function treeSvg() {
   const lights = state.treeToggles.fx_lights
     ? LIGHTS.map(([x, y], i) =>

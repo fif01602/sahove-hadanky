@@ -23,6 +23,7 @@ import { initBoardInput } from './board-input.js'
 import { initDayStreak, toggleStreakPanel } from './day-streak.js'
 import { initTrader, toggleTrader } from './trader.js'
 import { initShop, openShop, closeShop } from './shop.js'
+import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { initNextUpdate } from './next-update.js'
 
@@ -67,6 +68,8 @@ const actions = {
   toggleTrader,
   openShop: el => openShop(el.dataset.tab),
   closeShop,
+  openProfile,
+  closeProfile,
   openEvent,
   closeEvent,
   cycleTheme,
@@ -160,6 +163,7 @@ updateDiamondsDisplay()
 initDayStreak()
 initTrader()
 initShop()
+initProfile()
 initEvent()
 initNextUpdate()
 
