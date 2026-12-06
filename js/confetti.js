@@ -1,6 +1,8 @@
 import { currentTheme } from './theme.js'
+import { areAnimationsOn } from './settings.js'
 
 export function launchConfetti(duration) {
+  if (!areAnimationsOn()) return
   const canvas = document.getElementById('confetti-canvas')
   if (!canvas) return
   const ctx = canvas.getContext('2d')

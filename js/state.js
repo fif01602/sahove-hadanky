@@ -28,6 +28,9 @@ export const state = {
   dailyScore: 0,
   // zlé ťahy v aktuálnej dennej výzve (0 = bezchybná → bonusový diamant)
   dailyMistakes: 0,
+  dailyResults: [],          // výsledok každého puzzle vo výzve: '🟩' / '🟨' (chýbajúce = 🟥)
+  dailyPuzzleMistake: false, // bola chyba v aktuálnom puzzle výzvy?
+  lastDailyShare: JSON.parse(localStorage.getItem('lastDailyShare')) || null, // { date, grid, score, total, perfect }
   lastDailyDate: localStorage.getItem('lastDailyDate') || '',
   dailyCompleted: localStorage.getItem('dailyCompleted') === 'true',
   dailyStreak: parseInt(localStorage.getItem('dailyStreak')) || 0,
@@ -190,6 +193,7 @@ export function saveAll() {
   localStorage.setItem('totalTime', state.totalTime)
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))
   localStorage.setItem('lastDailyDate', state.lastDailyDate)
+  localStorage.setItem('lastDailyShare', JSON.stringify(state.lastDailyShare))
   localStorage.setItem('dailyCompleted', state.dailyCompleted)
   localStorage.setItem('ratingHistory', JSON.stringify(state.ratingHistory))
   localStorage.setItem('unlockedAchievements', JSON.stringify(state.unlockedAchievements))

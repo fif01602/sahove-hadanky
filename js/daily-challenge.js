@@ -5,6 +5,7 @@ import { removeHighlights, updateTurn, updateRating, startTimer, stopTimer, appl
 import { launchConfetti } from './confetti.js'
 import { updateQuestProgress } from './quests.js'
 import { addDiamonds } from './coins.js'
+import { hasSharableDaily } from './share.js'
 import { checkAchievements } from './achievements.js'
 import { updateFavoriteButton } from './favorites.js'
 
@@ -33,6 +34,7 @@ export function startDailyChallenge() {
   state.dailyIndex = 0
   state.dailyScore = 0
   state.dailyMistakes = 0
+  state.dailyResults = []
   state.lastDailyDate = today
 
   const seed = getTodaySeed()
@@ -78,6 +80,7 @@ export function loadDailyPuzzle() {
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
   state.hintTaken = false
+  state.dailyPuzzleMistake = false
   state.solutionShown = false
   state.puzzleSolved = false
 
@@ -110,6 +113,16 @@ export function endDailyChallenge() {
     addDiamonds(1)
   }
 
+  // Výsledok na zdieľanie — preskočené puzzle nemajú záznam, tie sú 🟥
+  const total = state.dailyPuzzles.length
+  state.lastDailyShare = {
+    date: getTodayString(),
+    grid: Array.from({ length: total }, (_, i) => state.dailyResults[i] || '🟥').join(''),
+    score: state.dailyScore,
+    total,
+    perfect,
+  }
+
   updateDailyStreak()
   updateQuestProgress('daily_completed')
   saveAll()
@@ -119,8 +132,7 @@ export function endDailyChallenge() {
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
   document.getElementById('hintBtn').style.display = ''
-  document.getElementById('dailyBtn').textContent = '✅ Výzva splnená!'
-  document.getElementById('dailyBtn').disabled = true
+  setDailyButtonShareMode()
 
   const statsEl = document.getElementById('stats')
   statsEl.style.display = 'block'
@@ -147,10 +159,26 @@ export function endDailyChallenge() {
     <p style="margin-top:14px; font-weight:bold;">
       ${perfect ? '💎 Bezchybná výzva! Bonus +1 💎' : '💎 Bez jedinej chyby by si dostal bonusový diamant.'}
     </p>
-    <button data-action="exitDailyChallenge" style="margin-top:20px;">
-      🎮 Späť na normálnu hru
-    </button>
+    <div class="share-grid">${state.lastDailyShare.grid}</div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="share-btn" data-action="shareDaily">📋 Zdieľať výsledok</button>
+      <button data-action="exitDailyChallenge">🎮 Späť na normálnu hru</button>
+    </div>
   `
+}
+
+// Po splnení výzvy sa tlačidlo dennej výzvy zmení na „zdieľaj výsledok“.
+export function setDailyButtonShareMode() {
+  const btn = document.getElementById('dailyBtn')
+  if (!hasSharableDaily()) {
+    // splnené ešte pred zavedením zdieľania — nie je čo zdieľať
+    btn.textContent = '✅ Výzva splnená!'
+    btn.disabled = true
+    return
+  }
+  btn.innerHTML = '✅ Výzva splnená · 📋 Zdieľať'
+  btn.disabled = false
+  btn.dataset.action = 'shareDaily'
 }
 
 export function exitDailyChallenge() {

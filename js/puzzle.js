@@ -15,7 +15,7 @@ import { awardPuzzleCoins } from './coins.js'
 import { recordStreakSolve } from './day-streak.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
-import { clearBoardSelection } from './board-input.js'
+import { clearBoardSelection, handleDrop, handleDragStart, handleSnapEnd } from './board-input.js'
 
 let timerInterval = null
 let autoNextTimeout = null
@@ -277,7 +277,10 @@ export function onDrop(source, target) {
     }
 
     recordThemeAttempt(state.currentPuzzle.theme, false)
-    if (state.dailyChallengeMode) state.dailyMistakes++
+    if (state.dailyChallengeMode) {
+      state.dailyMistakes++
+      state.dailyPuzzleMistake = true
+    }
     state.streak = 0
     updateStreak()
     updatePlayerRating(false)
@@ -397,6 +400,7 @@ export function onDrop(source, target) {
 
     } else {
       state.dailyScore++
+      state.dailyResults[state.dailyIndex] = state.dailyPuzzleMistake ? '🟨' : '🟩'
       const dailyCoins = awardPuzzleCoins()
       recordSolveFeats()
       recordStreakSolve()
@@ -478,5 +482,5 @@ export function onDragStart() {
 }
 
 export function setupBoard() {
-  initBoard(onDrop, onDragStart)
+  initBoard(handleDrop, handleDragStart, handleSnapEnd)
 }

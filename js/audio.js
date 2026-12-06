@@ -1,8 +1,11 @@
 // Zvukové efekty generované cez Web Audio API (žiadne zvukové súbory).
 
+import { isSoundOn } from './settings.js'
+
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)()
 
 function playTone(frequency, duration, type = 'sine', volume = 0.3) {
+  if (!isSoundOn()) return
   const oscillator = audioCtx.createOscillator()
   const gainNode = audioCtx.createGain()
   oscillator.connect(gainNode)
