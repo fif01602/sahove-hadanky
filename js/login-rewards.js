@@ -1,4 +1,4 @@
-// DENNÁ ODMENA ZA PRIHLÁSENIE — 7-dňový kolotoč odmien (od 25. 12. 2026,
+// DENNÁ ODMENA ZA PRIHLÁSENIE — 7-dňový kolotoč odmien (od 24. 12. 2026,
 // keď skončí adventný kalendár). Raz za deň sa dá vyzdvihnúť ďalšia odmena;
 // po 7. dni sa začína znova od 1. Vynechaný deň kolotoč neresetuje.
 //
@@ -11,7 +11,7 @@ import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { MAX_FREEZERS, refreshStreakUi } from './day-streak.js'
 
-const START_DATE = '2026-12-25'
+const START_DATE = '2026-12-24'
 const FREEZER_FALLBACK_COINS = 50
 
 const REWARDS = [
