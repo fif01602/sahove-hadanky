@@ -1,0 +1,151 @@
+/* EXPLORING MASTERS — výber partie (okno) a panel s prehrávaním pod šachovnicou */
+
+#mastersBtn {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(99, 102, 241, 0.3));
+  border-color: rgba(125, 211, 252, 0.6);
+  font-weight: bold;
+}
+
+/* ---------- okno s výberom ---------- */
+#mastersBackdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 300; }
+#mastersBackdrop.open { display: block; }
+
+#mastersModal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 18px;
+  text-align: left;
+  z-index: 310;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(30, 27, 75, 0.97));
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+#mastersModal.open { display: block; animation: shopIn 0.2s ease-out; }
+
+.ms-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ms-title { font-size: 20px; font-weight: bold; flex: 1; }
+#mastersModal .ms-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+.ms-intro { font-size: 13px; color: rgba(255, 255, 255, 0.75); margin-bottom: 10px; line-height: 1.45; }
+.ms-total { font-weight: bold; margin-bottom: 10px; color: #fcd34d; }
+.ms-soon { margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.5); text-align: center; }
+
+.ms-masters, .ms-games { display: flex; flex-direction: column; gap: 8px; }
+.ms-master-block { border-radius: 14px; }
+.ms-master-block.open { padding: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(125, 211, 252, 0.35); }
+.ms-master-block.open .ms-games { margin-top: 4px; padding-left: 10px; border-left: 2px solid rgba(125, 211, 252, 0.4); }
+.ms-bio { font-size: 12px; color: rgba(255, 255, 255, 0.7); margin: 8px 4px; line-height: 1.45; }
+.ms-total span { font-weight: normal; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+.ms-master-locked {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.2);
+  opacity: 0.7;
+}
+.ms-master-locked .ms-master-icon { font-size: 26px; }
+.ms-chevron { font-size: 11px; margin-left: 4px; color: rgba(255, 255, 255, 0.6); }
+body.light .ms-bio, body.light .ms-chevron { color: #4c3d9e; }
+#mastersModal .ms-master, #mastersModal .ms-game {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 12px;
+  white-space: normal;
+}
+.ms-master-icon { grid-row: span 2; font-size: 34px; }
+#mastersModal .ms-master { grid-template-columns: auto 1fr auto; align-items: center; }
+.ms-master-name { font-size: 16px; font-weight: bold; }
+.ms-master-sub { grid-column: 2; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+.ms-master-stars { grid-row: 1 / span 2; grid-column: 3; font-weight: bold; color: #fcd34d; }
+.ms-game-title { font-weight: bold; font-size: 14px; }
+.ms-game-stars { grid-row: 1 / span 3; grid-column: 2; align-self: center; font-size: 16px; letter-spacing: 1px; }
+.ms-game-sub, .ms-game-info { grid-column: 1; font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+#mastersModal .ms-game.done { border-color: rgba(252, 211, 77, 0.45); }
+.ms-star-empty { color: rgba(255, 255, 255, 0.3); }
+
+/* ---------- panel pod šachovnicou ---------- */
+/* pod šachovnicou (úzke obrazovky) */
+#mastersInfo { display: none; margin: 12px auto 0; text-align: left; }
+/* počas rozboru partie nepotrebujeme lištu postupu puzzle */
+body.masters-active #progressWrapper { display: none; }
+
+/* široké obrazovky: panel vpravo vedľa šachovnice, rovnako vysoký ako ona */
+@media (min-width: 1000px) {
+  #board-wrapper #mastersInfo {
+    position: absolute;
+    top: 0;
+    left: calc(100% + 24px);
+    width: min(400px, calc(50vw - 300px));
+    max-height: 100%;
+    margin: 0;
+    overflow-y: auto;
+  }
+  #board-wrapper #mastersInfo .ms-moves { max-height: 260px; }
+}
+.ms-game-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.ms-game-head span { font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+
+.ms-comment {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  background: rgba(255, 255, 255, 0.06);
+  border-left: 3px solid rgba(125, 211, 252, 0.7);
+  margin-bottom: 8px;
+}
+.ms-comment.stop { border-left-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+.ms-tries { font-size: 13px; margin-bottom: 8px; }
+
+.ms-controls { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+#mastersInfo .ms-controls button { padding: 6px 12px; font-size: 15px; border-radius: 10px; }
+#mastersInfo .ms-controls button.on { background: rgba(125, 211, 252, 0.35); border-color: rgba(125, 211, 252, 0.8); }
+.ms-progress { margin-left: auto; font-size: 12px; color: rgba(255, 255, 255, 0.6); font-variant-numeric: tabular-nums; }
+
+.ms-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  align-items: center;
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.ms-num { color: rgba(255, 255, 255, 0.45); margin-left: 4px; }
+#mastersInfo .ms-ply { padding: 1px 5px; font-size: 13px; border-radius: 6px; background: none; border: 1px solid transparent; box-shadow: none; }
+#mastersInfo .ms-ply:hover { transform: none; background: rgba(255, 255, 255, 0.1); }
+#mastersInfo .ms-ply.current { background: rgba(125, 211, 252, 0.3); border-color: rgba(125, 211, 252, 0.7); }
+#mastersInfo .ms-ply.ms-stop-ok { color: #6ee7b7; font-weight: bold; }
+#mastersInfo .ms-ply.ms-stop-miss { color: #fca5a5; font-weight: bold; }
+/* ťah, pri ktorom sa majster pomýlil — podčiarknutý vlnovkou */
+#mastersInfo .ms-ply.ms-stop-mistake { text-decoration: underline wavy rgba(251, 191, 36, 0.8); text-underline-offset: 3px; }
+.ms-next { color: #fcd34d; font-weight: bold; }
+.ms-actions { justify-content: flex-start; }
+#mastersInfo .ms-actions button { padding: 6px 12px; font-size: 13px; }
+
+/* SVETLÁ TÉMA */
+body.light #mastersModal { background: rgba(255, 255, 255, 0.97); color: #1e1b4b; }
+body.light .ms-intro, body.light .ms-master-sub, body.light .ms-game-sub,
+body.light .ms-game-info, body.light .ms-game-head span, body.light .ms-progress { color: #4c3d9e; }
+body.light .ms-total { color: #b45309; }
+body.light .ms-moves { background: rgba(99, 66, 245, 0.06); }
+body.light .ms-num { color: #6b5fb5; }
+body.light #mastersInfo .ms-ply.ms-stop-ok { color: #047857; }
+body.light #mastersInfo .ms-ply.ms-stop-miss { color: #b91c1c; }
+body.light .ms-next { color: #b45309; }

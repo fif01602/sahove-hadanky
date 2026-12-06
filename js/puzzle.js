@@ -14,6 +14,7 @@ import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
+import { handleMastersMove, mastersCanMove } from './masters.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
 import { clearBoardSelection, handleDrop, handleDragStart, handleSnapEnd } from './board-input.js'
@@ -155,7 +156,7 @@ export function showTheme() {
 }
 
 export function showHint() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode || state.mastersMode) return
   state.hintUsedThisPuzzle = true
   state.hintTaken = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
@@ -169,7 +170,7 @@ export function showHint() {
 }
 
 export function showSolution() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode || state.mastersMode) return
   stopTimer()
   state.solutionShown = true
   state.streak = 0
@@ -238,6 +239,7 @@ export function loadRandomPuzzle() {
 
 export function onDrop(source, target) {
   if (state.aiMode) return handleAiPlayerMove(source, target)
+  if (state.mastersMode) return handleMastersMove(source, target)
 
   const move = game.move({
     from: source,
@@ -465,7 +467,7 @@ export function resetPuzzle() {
 }
 
 export function nextPuzzle() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode || state.mastersMode) return
   clearTimeout(autoNextTimeout)
   if (state.dailyChallengeMode) {
     state.dailyIndex++
@@ -489,6 +491,7 @@ export function onDragStart() {
   // V móde Detektív blunderov sa ťahy len prehrávajú/posudzujú, nedajú sa ťahať.
   if (state.blunderMode) return false
   if (state.aiMode) return isPlayerMoveAllowed()
+  if (state.mastersMode) return mastersCanMove()
   return true
 }
 

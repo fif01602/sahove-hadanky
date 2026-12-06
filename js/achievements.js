@@ -3,6 +3,7 @@ import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
 import { addDiamonds } from './coins.js'
+import { MASTERS } from './masters-data.js'
 
 const TRACKED_THEME_COUNT = Object.keys(PUZZLE_THEMES).filter(t => t !== 'all').length
 
@@ -38,6 +39,17 @@ function backfillAchievementDiamonds() {
 }
 
 // Achievementy s poľom `title` odomykajú aj titul, ktorý sa dá nosiť pod menom (profil).
+// Exploring Masters: pre každého majstra achievement „⭐⭐⭐ vo všetkých jeho partiách“
+// s titulom (napr. „Kasparovov žiak“) — vytvára sa automaticky z masters-data.js.
+const MASTER_ACHIEVEMENTS = MASTERS.map(m => ({
+  id: 'masters_' + m.id + '_3stars',
+  label: m.icon + ' ' + m.pupilTitle,
+  desc: 'Získal si ⭐⭐⭐ vo všetkých partiách: ' + m.name,
+  title: m.pupilTitle,
+  level: 5,
+  check: () => m.games.every(g => state.mastersProgress[g.id] && state.mastersProgress[g.id].stars === 3),
+}))
+
 export const ACHIEVEMENTS = [
   { id: 'solved_10',   label: '🧩 Začiatočník',    desc: 'Vyriešil si 10 puzzle',    title: 'Začiatočník', level: 1, check: () => state.solvedPuzzleIds.length >= 10 },
   { id: 'solved_50',   label: '🧩 Nadšenec',       desc: 'Vyriešil si 50 puzzle',    level: 2, check: () => state.solvedPuzzleIds.length >= 50 },
@@ -144,6 +156,11 @@ export const ACHIEVEMENTS = [
   { id: 'solve_2500', label: '🏔 Vrchol', desc: 'Vyriešil si puzzle s ratingom 2500+', level: 4, check: () => state.hardestSolvedRating >= 2500 },
   { id: 'mate_50', label: '💀 Matový špecialista', desc: 'Vyriešil si 50 matových puzzle', level: 2, check: () => ['mateIn1', 'mateIn2', 'mateIn3'].reduce((sum, t) => sum + ((state.themeStats[t] && state.themeStats[t].solved) || 0), 0) >= 50 },
   { id: 'blunder_30', label: '🕵 Neomylný', desc: '30 správnych odpovedí v rade v Detektívovi blunderov', level: 4, check: () => state.blunderBestStreak >= 30 },
+
+  // Exploring Masters
+  { id: 'masters_1',  label: '♟ Prvý rozbor',       desc: 'Dohral si prvú partiu majstra',                       level: 1, check: () => state.mastersGamesCompleted >= 1 },
+  { id: 'masters_10', label: '♟ Študent histórie',  desc: 'Dohral si 10 partií majstrov',                         level: 3, check: () => state.mastersGamesCompleted >= 10 },
+  ...MASTER_ACHIEVEMENTS,
 
   // puzzle týždňa (boss)
   { id: 'boss_1',  label: '👑 Premožiteľ bossa', desc: 'Vyriešil si puzzle týždňa',        title: 'Premožiteľ bossa', level: 3, check: () => state.bossSolvedTotal >= 1 },

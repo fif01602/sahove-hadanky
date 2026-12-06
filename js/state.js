@@ -31,6 +31,11 @@ export const state = {
 
   // puzzle týždňa (boss) — viď boss.js
   bossMode: false,
+
+  // Exploring Masters — viď masters.js
+  mastersMode: false,
+  mastersProgress: JSON.parse(localStorage.getItem('mastersProgress')) || {}, // { idPartie: { completed, stars } }
+  mastersGamesCompleted: parseInt(localStorage.getItem('mastersGamesCompleted')) || 0,
   bossWeek: localStorage.getItem('bossWeek') || '',
   bossAttemptsLeft: localStorage.getItem('bossAttemptsLeft') === null ? 3 : parseInt(localStorage.getItem('bossAttemptsLeft')),
   bossSolvedWeek: localStorage.getItem('bossSolvedWeek') || '',
@@ -209,6 +214,8 @@ export function saveAll() {
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))
   localStorage.setItem('lastDailyDate', state.lastDailyDate)
   localStorage.setItem('bossWeek', state.bossWeek)
+  localStorage.setItem('mastersProgress', JSON.stringify(state.mastersProgress))
+  localStorage.setItem('mastersGamesCompleted', state.mastersGamesCompleted)
   localStorage.setItem('bossAttemptsLeft', state.bossAttemptsLeft)
   localStorage.setItem('bossSolvedWeek', state.bossSolvedWeek)
   localStorage.setItem('bossSolvedTotal', state.bossSolvedTotal)

@@ -61,7 +61,7 @@ export function updateBossButton() {
 }
 
 export function startBoss() {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode || state.mastersMode) return
   syncWeek()
   if (solvedThisWeek() || state.bossAttemptsLeft <= 0) return
   const puzzle = pickWeeklyPuzzle()

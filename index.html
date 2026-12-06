@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
   <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/masters.css">
   <link rel="stylesheet" href="css/board-themes.css">
   <link rel="stylesheet" href="css/themes-light.css">
   <link rel="stylesheet" href="css/themes-night.css">
@@ -109,6 +110,8 @@
     </div>
   </div>
 
+  <div id="mastersBackdrop" data-action="closeMastersPicker"></div>
+  <div id="mastersModal" class="glass" role="dialog" aria-label="Exploring Masters"></div>
   <div id="profileBackdrop" data-action="closeProfile"></div>
   <div id="profileModal" class="glass" role="dialog" aria-label="Môj profil"></div>
   <div id="shopBackdrop" data-action="closeShop"></div>
@@ -153,6 +156,9 @@
       <button id="bossBtn" data-action="startBoss">
         👑 Puzzle týždňa
       </button>
+      <button id="mastersBtn" data-action="openMastersPicker" style="display:none;">
+        ♟ Exploring Masters
+      </button>
     </div>
   </div>
 
@@ -194,6 +200,8 @@
   <div id="board-wrapper">
     <div id="turnIndicator" title="Na ťahu"></div>
     <div id="board"></div>
+    <!-- Exploring Masters: panel vedľa šachovnice (na úzkych obrazovkách pod ňou) -->
+    <div id="mastersInfo" class="glass"></div>
   </div>
 
   <div id="aiInfo" class="glass" style="margin: 12px auto;">
