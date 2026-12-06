@@ -13,6 +13,7 @@ import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
 import { recordStreakSolve } from './day-streak.js'
+import { bossWrongMove, bossSolved } from './boss.js'
 import { recordThemeAttempt, loadTrainingPuzzle, updateTrainingInfo } from './training.js'
 import { handleAiPlayerMove, isPlayerMoveAllowed } from './vs-computer.js'
 import { clearBoardSelection, handleDrop, handleDragStart, handleSnapEnd } from './board-input.js'
@@ -154,7 +155,7 @@ export function showTheme() {
 }
 
 export function showHint() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode) return
   state.hintUsedThisPuzzle = true
   state.hintTaken = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
@@ -168,7 +169,7 @@ export function showHint() {
 }
 
 export function showSolution() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode) return
   stopTimer()
   state.solutionShown = true
   state.streak = 0
@@ -277,6 +278,10 @@ export function onDrop(source, target) {
     }
 
     recordThemeAttempt(state.currentPuzzle.theme, false)
+    if (state.bossMode) {
+      bossWrongMove() // puzzle týždňa: zlý ťah = stratený pokus, rating sa nemení
+      return
+    }
     if (state.dailyChallengeMode) {
       state.dailyMistakes++
       state.dailyPuzzleMistake = true
@@ -331,6 +336,12 @@ export function onDrop(source, target) {
     const solveHour = new Date().getHours()
     if (solveHour >= 0 && solveHour < 4) state.solvedAtNight = true
     if (solveHour >= 5 && solveHour < 7) state.solvedAtDawn = true
+
+    if (state.bossMode) {
+      bossSolved()
+      saveAll()
+      return
+    }
 
     if (!state.dailyChallengeMode) {
       state.score++
@@ -454,7 +465,7 @@ export function resetPuzzle() {
 }
 
 export function nextPuzzle() {
-  if (state.puzzleRushMode || state.blunderMode || state.aiMode) return
+  if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode) return
   clearTimeout(autoNextTimeout)
   if (state.dailyChallengeMode) {
     state.dailyIndex++

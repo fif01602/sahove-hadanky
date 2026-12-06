@@ -80,6 +80,49 @@
 }
 #profileModal .pf-link:hover { transform: none; color: #ddd6fe; }
 
+/* silné a slabé témy */
+.pf-themes { display: flex; flex-direction: column; gap: 5px; }
+.pf-theme { display: grid; grid-template-columns: 130px 1fr 64px; align-items: center; gap: 8px; font-size: 12px; }
+.pf-theme-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-theme-bar { height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.pf-theme-bar span { display: block; height: 100%; border-radius: 99px; }
+.pf-theme-bar .good { background: linear-gradient(90deg, #34d399, #10b981); }
+.pf-theme-bar .mid  { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
+.pf-theme-bar .bad  { background: linear-gradient(90deg, #f87171, #ef4444); }
+.pf-theme-value { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+.pf-theme-value small { display: block; font-size: 10px; font-weight: normal; color: rgba(255, 255, 255, 0.5); }
+.pf-empty { font-size: 12px; color: rgba(255, 255, 255, 0.55); margin-top: 6px; }
+#profileModal .pf-train { margin-top: 8px; padding: 6px 12px; font-size: 13px; font-weight: bold; border-radius: 10px; }
+@media (max-width: 420px) {
+  .pf-theme { grid-template-columns: 100px 1fr 56px; }
+}
+body.light .pf-theme-value small, body.light .pf-empty { color: #4c3d9e; }
+
+/* tituly */
+.pf-head-info .profile-title { font-size: 12px; margin-top: 2px; }
+.pf-titles { display: flex; flex-wrap: wrap; gap: 6px; }
+#profileModal .pf-title-chip {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+}
+#profileModal .pf-title-chip.equipped { border: 2px solid #34d399; background: rgba(52, 211, 153, 0.15); }
+.pf-title-chip.locked {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.35);
+  cursor: help;
+}
+
 /* zbierka */
 .pf-collection { margin-bottom: 10px; }
 .pf-collection-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }

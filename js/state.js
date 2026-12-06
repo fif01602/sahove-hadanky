@@ -28,6 +28,13 @@ export const state = {
   dailyScore: 0,
   // zlé ťahy v aktuálnej dennej výzve (0 = bezchybná → bonusový diamant)
   dailyMistakes: 0,
+
+  // puzzle týždňa (boss) — viď boss.js
+  bossMode: false,
+  bossWeek: localStorage.getItem('bossWeek') || '',
+  bossAttemptsLeft: localStorage.getItem('bossAttemptsLeft') === null ? 3 : parseInt(localStorage.getItem('bossAttemptsLeft')),
+  bossSolvedWeek: localStorage.getItem('bossSolvedWeek') || '',
+  bossSolvedTotal: parseInt(localStorage.getItem('bossSolvedTotal')) || 0,
   dailyResults: [],          // výsledok každého puzzle vo výzve: '🟩' / '🟨' (chýbajúce = 🟥)
   dailyPuzzleMistake: false, // bola chyba v aktuálnom puzzle výzvy?
   lastDailyShare: JSON.parse(localStorage.getItem('lastDailyShare')) || null, // { date, grid, score, total, perfect }
@@ -126,6 +133,11 @@ export const state = {
   equippedIcon: localStorage.getItem('equippedIcon') || 'icon_default',
   equippedFrame: localStorage.getItem('equippedFrame') || 'frame_none',
   equippedNameStyle: localStorage.getItem('equippedNameStyle') || 'name_default',
+  equippedTitle: localStorage.getItem('equippedTitle') || '', // id achievementu s titulom, '' = bez titulu
+
+  // denná odmena za prihlásenie — viď login-rewards.js
+  loginDay: parseInt(localStorage.getItem('loginDay')) || 0,      // ktorý deň kolotoča (0–6) je na rade
+  loginLastClaim: localStorage.getItem('loginLastClaim') || '',
 
   // limitovaný event (minihra s jazdcom) — viď event.js
   eventTickets: localStorage.getItem('eventTickets') === null ? 5 : parseInt(localStorage.getItem('eventTickets')),
@@ -183,6 +195,9 @@ export function saveAll() {
   localStorage.setItem('equippedIcon', state.equippedIcon)
   localStorage.setItem('equippedFrame', state.equippedFrame)
   localStorage.setItem('equippedNameStyle', state.equippedNameStyle)
+  localStorage.setItem('equippedTitle', state.equippedTitle)
+  localStorage.setItem('loginDay', state.loginDay)
+  localStorage.setItem('loginLastClaim', state.loginLastClaim)
   localStorage.setItem('eventTickets', state.eventTickets)
   localStorage.setItem('eventTicketRefillAt', state.eventTicketRefillAt)
   localStorage.setItem('giftCoins', state.giftCoins)
@@ -200,6 +215,10 @@ export function saveAll() {
   localStorage.setItem('totalTime', state.totalTime)
   localStorage.setItem('solvedPuzzleIds', JSON.stringify(state.solvedPuzzleIds))
   localStorage.setItem('lastDailyDate', state.lastDailyDate)
+  localStorage.setItem('bossWeek', state.bossWeek)
+  localStorage.setItem('bossAttemptsLeft', state.bossAttemptsLeft)
+  localStorage.setItem('bossSolvedWeek', state.bossSolvedWeek)
+  localStorage.setItem('bossSolvedTotal', state.bossSolvedTotal)
   localStorage.setItem('lastDailyShare', JSON.stringify(state.lastDailyShare))
   localStorage.setItem('dailyCompleted', state.dailyCompleted)
   localStorage.setItem('ratingHistory', JSON.stringify(state.ratingHistory))

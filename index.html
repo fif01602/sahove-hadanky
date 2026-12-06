@@ -57,6 +57,7 @@
 
   <button id="eventBanner" data-action="openEvent" hidden></button>
   <div id="nextUpdate" hidden></div>
+  <button id="loginReward" data-action="claimLoginReward" hidden></button>
 
   <div id="menuBackdrop" data-action="toggleMenu"></div>
   <div id="menuPanel" class="glass">
@@ -150,6 +151,9 @@
       <button id="aiBtn" data-action="startAiMode">
         🤖 Hráč vs Počítač
       </button>
+      <button id="bossBtn" data-action="startBoss">
+        👑 Puzzle týždňa
+      </button>
     </div>
   </div>
 
@@ -160,6 +164,11 @@
   <div id="dailyInfo" class="glass" style="margin-bottom:12px;">
     <div id="dailyLabel"></div>
     <div id="dailyProgress"></div>
+  </div>
+
+  <div id="bossInfo" class="glass" style="margin-bottom:12px;">
+    <div id="bossLabel"></div>
+    <button data-action="exitBoss" style="margin-top:8px;">🚪 Ukončiť</button>
   </div>
 
   <div id="trainingInfo" class="glass" style="margin-bottom:12px;">

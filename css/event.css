@@ -85,6 +85,42 @@ body.light .next-update-name { background-image: linear-gradient(90deg, #6d28d9,
 body.light .nu-part { background: rgba(255, 255, 255, 0.6); color: #4c3d9e; }
 body.light .nu-part b { color: #1e1b4b; }
 
+/* ---------- DENNÁ ODMENA ZA PRIHLÁSENIE (login-rewards.js) ---------- */
+#loginReward {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: -6px auto 14px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(52, 211, 153, 0.7);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(59, 130, 246, 0.3));
+  color: #fff;
+  font-weight: bold;
+  animation: eventGlow 2.4s ease-in-out infinite;
+}
+#loginReward[hidden] { display: none; }
+#loginReward:hover { border-color: rgba(110, 231, 183, 1); filter: brightness(1.1); }
+.lr-title { font-size: 15px; }
+.lr-days { display: inline-flex; gap: 3px; }
+.lr-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.6);
+}
+.lr-dot.done { background: rgba(52, 211, 153, 0.85); color: #064e3b; }
+.lr-dot.now { background: #fcd34d; color: #78350f; box-shadow: 0 0 8px #fcd34d; }
+.lr-claim { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
+
 /* ---------- OKNO EVENTU ---------- */
 #eventBackdrop {
   display: none;

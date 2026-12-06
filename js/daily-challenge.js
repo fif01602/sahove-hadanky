@@ -20,6 +20,7 @@ const DAY_RANGES = {
 }
 
 export function startDailyChallenge() {
+  if (state.bossMode) return
   const today = getTodayString()
   const dayOfWeek = new Date().getDay()
   const range = DAY_RANGES[dayOfWeek]
