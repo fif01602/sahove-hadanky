@@ -1,8 +1,9 @@
-// Ovládanie ťahov klikaním namiesto ťahania: klik na figúrku zvýrazní
-// políčko a vyznačí bodkami všetky legálne ciele, klik na bodku (alebo
-// inam) sa pokúsi o ťah. Doska sama osebe (chessboard.js) nemá vstavané
-// "klik na políčko" — vyžíva sa preto rovnaká logika overenia ťahu
-// (onDrop), akú predtým volalo ťahanie, len teraz ju voláme priamo.
+// Ovládanie ťahov — ťahaním aj klikaním:
+//  - potiahnutie figúrky na iné políčko = ťah (chessboard.js zavolá handleDrop)
+//  - klik na vlastnú figúrku ju vyberie a bodkami ukáže legálne ciele; chessboard.js
+//    taký klik berie ako „potiahnutie na to isté políčko“, preto ho rieši handleDrop
+//  - klik na cieľ (prázdne políčko alebo súperovu figúrku) = ťah (handleBoardClick)
+// Overenie ťahu je v oboch prípadoch rovnaké — puzzle.js onDrop.
 import { game, board } from './game-instance.js'
 import { onDrop, onDragStart } from './puzzle.js'
 
@@ -63,6 +64,38 @@ function handleBoardClick(e) {
     squareEl.classList.add('square-selected')
     showDotsFor(square)
   }
+}
+
+// chessboard.js: začiatok ťahania. Ťahať sa dá len figúrky strany na ťahu
+// a len keď to aktuálny režim dovolí (napr. nie v Detektívovi blunderov).
+export function handleDragStart(source, piece) {
+  if (onDragStart() === false) return false
+  return piece.charAt(0) === game.turn()
+}
+
+// chessboard.js: pustenie figúrky.
+export function handleDrop(source, target) {
+  // Pustená na to isté políčko = klik na figúrku → výber (alebo zrušenie výberu)
+  if (target === source) {
+    const wasSelected = selectedSquare === source
+    clearBoardSelection()
+    if (!wasSelected) {
+      selectedSquare = source
+      const squareEl = document.querySelector('.square-' + source)
+      if (squareEl) squareEl.classList.add('square-selected')
+      showDotsFor(source)
+    }
+    return 'snapback'
+  }
+  clearBoardSelection()
+  if (target === 'offboard') return 'snapback'
+  return onDrop(source, target)
+}
+
+// chessboard.js: po dokončení animácie — zosúladí dosku so skutočným stavom hry
+// (rošáda, premena, braní mimochodom, vrátenie zlého ťahu, ťah súpera...).
+export function handleSnapEnd() {
+  board.position(game.fen(), false)
 }
 
 export function initBoardInput() {

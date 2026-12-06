@@ -10,7 +10,9 @@ import { toggleAchievements, checkAchievements } from './achievements.js'
 import { toggleQuests, initQuests } from './quests.js'
 import { toggleHistory, replayPuzzle } from './history.js'
 import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } from './favorites.js'
-import { startDailyChallenge, exitDailyChallenge } from './daily-challenge.js'
+import { startDailyChallenge, exitDailyChallenge, setDailyButtonShareMode } from './daily-challenge.js'
+import { shareDailyResult } from './share.js'
+import { initSettings, toggleSound, toggleAnimations } from './settings.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
@@ -64,6 +66,9 @@ const toggleGamesMenu = makeSidebarToggle('gamesMenuPanel', 'gamesMenuBackdrop')
 const actions = {
   toggleMenu,
   toggleGamesMenu,
+  shareDaily: el => shareDailyResult(el),
+  toggleSound,
+  toggleAnimations,
   toggleStreakPanel,
   toggleTrader,
   openShop: el => openShop(el.dataset.tab),
@@ -118,7 +123,8 @@ document.addEventListener('click', e => {
   // Klik na položku VNÚTRI bočného panela (nie na jeho vlastné tlačidlo)
   // panel zatvorí, aby neprekážal nad tým, čo práve otvoril.
   for (const s of SIDEBARS) {
-    if (el.dataset.action !== s.action && el.closest('#' + s.panel)) {
+    // data-keep-open = prepínače (napr. zvuk), po ktorých má panel ostať otvorený
+    if (el.dataset.action !== s.action && !('keepOpen' in el.dataset) && el.closest('#' + s.panel)) {
       document.getElementById(s.panel).style.display = 'none'
       document.getElementById(s.backdrop).style.display = 'none'
     }
@@ -142,6 +148,7 @@ document.addEventListener('keydown', e => {
 // TÉMA (svetlá/tmavá/nočná) sa nastavuje hneď, nezávisle od načítania puzzlov
 initTheme()
 initBoardTheme()
+initSettings()
 
 function resizeBoard() {
   const wrapper = document.getElementById('board-wrapper')
@@ -188,8 +195,7 @@ fetch('puzzles.json')
 
     const today = getTodayString()
     if (state.dailyCompleted && state.lastDailyDate === today) {
-      document.getElementById('dailyBtn').textContent = '✅ Výzva splnená!'
-      document.getElementById('dailyBtn').disabled = true
+      setDailyButtonShareMode()
     }
 
     initDifficultyButtons()

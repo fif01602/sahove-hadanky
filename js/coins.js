@@ -1,5 +1,6 @@
 import { state } from './state.js'
 import { updateBonusPoints } from './stats-ui.js'
+import { areAnimationsOn } from './settings.js'
 
 // Odmena v minciach podľa ratingu puzzle: 0–1000 → 1, 1001–2000 → 2, 2001+ → 3.
 export function getCoinReward(puzzleRating) {
@@ -72,6 +73,9 @@ function showWalletGain(walletId, amount, icon) {
   wallet.classList.remove('bump')
   void wallet.offsetWidth // reštart animácie, ak prišli odmeny tesne po sebe
   wallet.classList.add('bump')
+
+  // Bez animácií by sa „+N“ nikdy neodstránilo (maže sa na animationend)
+  if (!areAnimationsOn()) return
 
   const gain = document.createElement('span')
   gain.className = 'wallet-gain'

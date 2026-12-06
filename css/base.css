@@ -184,3 +184,21 @@ h1 {
 }
 
 #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; }
+
+/* NASTAVENIA: vypnuté animácie (trieda z settings.js) */
+body.no-animations *,
+body.no-animations *::before,
+body.no-animations *::after {
+  animation: none !important;
+  transition: none !important;
+}
+/* vyletujúce „+N 🪙“ sa maže až po skončení animácie — bez nej ho rovno skryjeme */
+body.no-animations .wallet-gain { display: none; }
+
+/* ZDIEĽANIE VÝSLEDKU DENNEJ VÝZVY */
+.share-grid { margin-top: 12px; font-size: 28px; letter-spacing: 4px; }
+.share-btn {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.4), rgba(16, 185, 129, 0.35)) !important;
+  border-color: rgba(52, 211, 153, 0.75) !important;
+  font-weight: bold;
+}
