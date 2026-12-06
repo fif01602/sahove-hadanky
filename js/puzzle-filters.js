@@ -28,7 +28,7 @@ export const PUZZLE_THEMES = {
 }
 
 export function setDifficulty(key) {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode || state.bossMode) return
 
   state.currentDifficulty = key
   saveAll()
@@ -52,7 +52,7 @@ export function initDifficultyButtons() {
 }
 
 export function setThemeFilter(key) {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.aiMode || state.bossMode) return
 
   state.currentThemeFilter = key
   saveAll()

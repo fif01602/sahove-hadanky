@@ -2,10 +2,13 @@
 // achievementy, zbierku kozmetiky (klikom sa dá nasadiť) a vianočný stromček,
 // ktorý tak ostane viditeľný aj po skončení eventu.
 
-import { state } from './state.js'
-import { ACHIEVEMENTS, ACHIEVEMENT_LEVELS, renderAchievements } from './achievements.js'
-import { avatarHtml, nameHtml, getItemsOfType, isOwned, equipItem, openShop, RARITIES } from './shop.js'
+import { state, saveAll } from './state.js'
+import { ACHIEVEMENTS, ACHIEVEMENT_LEVELS, renderAchievements, getTitles } from './achievements.js'
+import { avatarHtml, nameHtml, titleHtml, getItemsOfType, isOwned, equipItem, openShop, renderProfile, RARITIES } from './shop.js'
 import { treeViewHtml, hasDecoratedTree } from './xmas-tree.js'
+import { PUZZLE_THEMES } from './puzzle-filters.js'
+
+const MIN_THEME_ATTEMPTS = 3 // menej pokusov = málo dát na hodnotenie
 
 const COLLECTIONS = [
   { type: 'icon',  label: '😀 Ikony',   key: 'equippedIcon' },
@@ -24,6 +27,12 @@ export function initProfile() {
     else if (action === 'shop') { closeProfile(); openShop() }
     else if (action === 'achievements') { closeProfile(); showAchievementsPanel() }
     else if (action === 'equip') { equipItem(el.dataset.id); renderProfilePage() }
+    else if (action === 'title') {
+      state.equippedTitle = el.dataset.id
+      saveAll()
+      renderProfile()
+      renderProfilePage()
+    }
   })
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeProfile()
@@ -76,6 +85,7 @@ function renderProfilePage() {
       ${avatarHtml(state.equippedIcon, state.equippedFrame, 'lg')}
       <div class="pf-head-info">
         ${nameHtml(state.equippedNameStyle)}
+        ${titleHtml()}
         <div class="pf-head-sub">🏆 ${state.playerRating} · 🔥 ${daysLabel(state.dayStreak)} · 🧩 ${state.solvedPuzzleIds.length} puzzle</div>
       </div>
       <button class="pf-close" data-profile="close" title="Zavrieť">✕</button>
@@ -100,7 +110,9 @@ function renderProfilePage() {
       ${statHtml('💎', 'Zarobené diamanty', state.diamondsEarnedTotal, 'teraz ' + state.diamonds)}
     </div>
 
+    ${themesHtml()}
     ${achievementsHtml()}
+    ${titlesHtml()}
     ${collectionsHtml()}
     ${treeHtml()}
   `
@@ -120,6 +132,57 @@ function achievementsHtml() {
     <div class="pf-levels">${levels}</div>
     <button class="pf-link" data-profile="achievements">Zobraziť všetky achievementy →</button>
   `
+}
+
+// Úspešnosť podľa taktických tém (dáta zbiera training.js pri každom puzzle)
+function themesHtml() {
+  const rows = Object.keys(PUZZLE_THEMES)
+    .filter(t => t !== 'all')
+    .map(t => {
+      const s = state.themeStats[t] || { attempts: 0, solved: 0 }
+      return { theme: t, label: PUZZLE_THEMES[t], ...s, rate: s.attempts ? s.solved / s.attempts : 0 }
+    })
+  const rated = rows.filter(r => r.attempts >= MIN_THEME_ATTEMPTS).sort((a, b) => b.rate - a.rate)
+  const unrated = rows.filter(r => r.attempts < MIN_THEME_ATTEMPTS)
+  if (rated.length === 0) {
+    return `
+      <h3 class="pf-section">🎯 Silné a slabé témy</h3>
+      <p class="pf-empty">Vyrieš ešte pár puzzle — po ${MIN_THEME_ATTEMPTS} pokusoch v téme sa tu ukáže, ako ti ide.</p>`
+  }
+  const bar = r => {
+    const pct = Math.round(r.rate * 100)
+    const cls = pct >= 70 ? 'good' : pct >= 40 ? 'mid' : 'bad'
+    return `
+      <div class="pf-theme">
+        <span class="pf-theme-label">${r.label}</span>
+        <span class="pf-theme-bar"><span class="${cls}" style="width:${pct}%"></span></span>
+        <span class="pf-theme-value">${pct} %<small>${r.solved}/${r.attempts}</small></span>
+      </div>`
+  }
+  return `
+    <h3 class="pf-section">🎯 Silné a slabé témy <span>od najlepšej</span></h3>
+    <div class="pf-themes">${rated.map(bar).join('')}</div>
+    ${unrated.length ? `<p class="pf-empty">Málo dát: ${unrated.map(r => r.label).join(', ')}</p>` : ''}
+    <button class="pf-train" data-action="startTraining" data-profile="close">🎯 Trénuj slabé miesta</button>
+  `
+}
+
+function titlesHtml() {
+  const titles = getTitles()
+  const unlocked = titles.filter(t => state.unlockedAchievements.includes(t.id))
+  return `
+    <h3 class="pf-section">🏷 Tituly <span>${unlocked.length} / ${titles.length} · získavajú sa za achievementy</span></h3>
+    <div class="pf-titles">
+      <button class="pf-title-chip ${state.equippedTitle ? '' : 'equipped'}" data-profile="title" data-id="">Bez titulu</button>
+      ${titles.map(t => {
+        const have = state.unlockedAchievements.includes(t.id)
+        if (!have) {
+          return `<span class="pf-title-chip locked" title="Získaš za achievement „${t.label}“: ${t.desc}">🔒 ${t.title}</span>`
+        }
+        return `<button class="pf-title-chip title-level-${t.level} ${state.equippedTitle === t.id ? 'equipped' : ''}"
+                        data-profile="title" data-id="${t.id}" title="Za achievement „${t.label}“">${t.title}</button>`
+      }).join('')}
+    </div>`
 }
 
 function collectionsHtml() {

@@ -92,7 +92,7 @@ function updateMaterialDisplay() {
 }
 
 export function startAiMode() {
-  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode) return
+  if (state.dailyChallengeMode || state.puzzleRushMode || state.trainingMode || state.blunderMode || state.bossMode) return
 
   state.aiMode = true
 

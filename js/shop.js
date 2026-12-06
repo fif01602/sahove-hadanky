@@ -3,6 +3,7 @@
 // zobrazia na profile hore vľavo pri Menu.
 
 import { state, saveAll } from './state.js'
+import { titleById } from './achievements.js'
 import { spend } from './coins.js'
 import { soundAchievement } from './audio.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
@@ -142,9 +143,17 @@ export function nameHtml(styleId, text = state.profileName) {
 }
 
 // PROFIL V HORNEJ LIŠTE
+// Nasadený titul (len ak je jeho achievement odomknutý), inak ''
+export function titleHtml() {
+  const t = titleById(state.equippedTitle)
+  if (!t || !state.unlockedAchievements.includes(t.id)) return ''
+  return `<span class="profile-title title-level-${t.level}">${t.title}</span>`
+}
+
 export function renderProfile() {
   document.getElementById('profileBtn').innerHTML =
-    avatarHtml(state.equippedIcon, state.equippedFrame, 'sm') + nameHtml(state.equippedNameStyle)
+    avatarHtml(state.equippedIcon, state.equippedFrame, 'sm') +
+    `<span class="profile-text">${nameHtml(state.equippedNameStyle)}${titleHtml()}</span>`
 }
 
 export function initShop() {

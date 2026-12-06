@@ -292,3 +292,27 @@ body.light .name-neon { color: #0891b2; }
 /* ---------- NOČNÁ TÉMA ---------- */
 body.night .avatar-icon { background: #2b1d0a; }
 body.night #shopModal { background: rgba(25, 18, 8, 0.97); border-color: rgba(255, 160, 30, 0.3); }
+
+/* ---------- TITUL POD MENOM ---------- */
+#profileBtn .profile-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; line-height: 1.15; }
+.profile-title {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+.title-level-1 { color: #f0b27a; }
+.title-level-2 { color: #e5e7eb; }
+.title-level-3 { color: #fcd34d; }
+.title-level-4 { color: #a5f3fc; }
+.title-level-5 { color: #f0abfc; text-shadow: 0 0 8px rgba(232, 121, 249, 0.6); }
+@media (max-width: 480px) {
+  #profileBtn .profile-text { display: none; }
+}
+body.light .title-level-1 { color: #9a5b1e; }
+body.light .title-level-2 { color: #475569; }
+body.light .title-level-3 { color: #92400e; }
+body.light .title-level-4 { color: #0e7490; }
+body.light .title-level-5 { color: #a21caf; text-shadow: none; }

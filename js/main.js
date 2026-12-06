@@ -13,6 +13,8 @@ import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } fr
 import { startDailyChallenge, exitDailyChallenge, setDailyButtonShareMode } from './daily-challenge.js'
 import { shareDailyResult } from './share.js'
 import { initSettings, toggleSound, toggleAnimations } from './settings.js'
+import { startBoss, exitBoss, updateBossButton } from './boss.js'
+import { initLoginRewards, claimLoginReward } from './login-rewards.js'
 import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
@@ -69,6 +71,9 @@ const actions = {
   shareDaily: el => shareDailyResult(el),
   toggleSound,
   toggleAnimations,
+  startBoss,
+  exitBoss,
+  claimLoginReward,
   toggleStreakPanel,
   toggleTrader,
   openShop: el => openShop(el.dataset.tab),
@@ -171,6 +176,8 @@ initDayStreak()
 initTrader()
 initShop()
 initProfile()
+updateBossButton()
+initLoginRewards()
 initEvent()
 initNextUpdate()
 
