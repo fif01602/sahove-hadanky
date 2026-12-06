@@ -1,5 +1,5 @@
 // OHŇOSTROJ — mini update eventu (záložka v okne eventu), odomkne sa
-// 25. 12. 2026 o 20:00. Rakety (výbuchy) a doplnky sa kupujú za 🎁, rakety
+// 24. 12. 2026 o 20:00. Rakety (výbuchy) a doplnky sa kupujú za 🎁, rakety
 // sa ukladajú na odpaľovacie miesta a tlačidlom sa odpáli vlastná show.
 //
 // Náhľad pred vydaním: localStorage.setItem('fireworkPreview', '1')
@@ -7,7 +7,7 @@
 import { state, saveAll } from './state.js'
 import { soundCorrect, soundAchievement } from './audio.js'
 
-export const FIREWORK_RELEASE = '2026-12-25T20:00:00' // miestny čas
+export const FIREWORK_RELEASE = '2026-12-24T20:00:00' // miestny čas
 
 export function isFireworkReleased() {
   return Date.now() >= new Date(FIREWORK_RELEASE).getTime() || localStorage.getItem('fireworkPreview') === '1'
