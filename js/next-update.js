@@ -3,7 +3,7 @@
 
 const UPDATES = [
   {
-    date: '2026-12-25T20:00:00', // 25. 12. 2026 o 20:00, miestny čas
+    date: '2026-12-24T20:00:00', // 24. 12. 2026 o 20:00, miestny čas
     label: '🎆 Mini update',
     name: 'Ohňostroj',
     note: 'Ozdob si vlastný ohňostroj za 🎁 · termín sa môže posunúť',
