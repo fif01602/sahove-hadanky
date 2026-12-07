@@ -111,6 +111,18 @@ function renderProfilePage() {
       ${statHtml('💎', 'Zarobené diamanty', state.diamondsEarnedTotal, 'teraz ' + state.diamonds)}
     </div>
 
+    <h3 class="pf-section">🏅 Osobné rekordy</h3>
+    <div class="pf-stats">
+      ${statHtml('⏱', 'Najrýchlejšie puzzle', state.fastestSolve ? state.fastestSolve + ' s' : '–', 'bez chyby a nápovedy')}
+      ${statHtml('📅', 'Najviac puzzle za deň', state.recordDaySolved || '–')}
+      ${statHtml('🏔', 'Najťažšie vyriešené', state.hardestSolvedRating || '–', 'rating puzzle')}
+      ${statHtml('🏆', 'Najvyšší rating', bestRating)}
+      ${statHtml('⚡', 'Puzzle v rade', state.bestStreak)}
+      ${statHtml('🔥', 'Najdlhšia séria dní', daysLabel(state.bestDayStreak))}
+      ${statHtml('⚡', 'Puzzle Rush', state.rushBestScore, 'puzzle za 3 min')}
+      ${statHtml('🛡', 'Prežitie', state.survivalBestScore, 'puzzle s 3 životmi')}
+    </div>
+
     ${themesHtml()}
     ${achievementsHtml()}
     ${titlesHtml()}

@@ -12,6 +12,7 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, s
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
+import { recordSolveTime } from './day-stats.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
 import { handleMastersMove, mastersCanMove } from './masters.js'
@@ -366,6 +367,7 @@ export function onDrop(source, target) {
         updateTotalSolved()
         if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) coinsEarned = awardPuzzleCoins()
       }
+      if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) recordSolveTime(state.timer)
 
       recordSolveFeats()
       recordStreakSolve()

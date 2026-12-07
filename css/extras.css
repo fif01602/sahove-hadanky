@@ -1,0 +1,53 @@
+/* TIP DŇA a TÝŽDENNÝ SÚHRN */
+
+#tipCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(640px, calc(100% - 24px));
+  margin: -4px auto 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  background: rgba(250, 204, 21, 0.1);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+}
+#tipCard[hidden] { display: none; }
+.tip-icon { font-size: 20px; }
+.tip-text { flex: 1; }
+#tipCard .tip-close { padding: 2px 8px; font-size: 12px; border-radius: 8px; }
+body.light #tipCard { background: rgba(250, 204, 21, 0.18); color: #422006; }
+
+.ws-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.ws-modal {
+  width: min(420px, calc(100vw - 24px));
+  padding: 20px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.97), rgba(15, 23, 42, 0.97));
+  animation: shopIn 0.25s ease-out;
+}
+.ws-title { font-size: 22px; font-weight: bold; }
+.ws-sub { font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-bottom: 14px; }
+.ws-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ws-item { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.ws-item span { font-size: 12px; color: rgba(255, 255, 255, 0.65); }
+.ws-item b { font-size: 20px; }
+.ws-wide { grid-column: 1 / -1; }
+.ws-up { font-size: 13px; color: #6ee7b7; }
+.ws-down { font-size: 13px; color: #fca5a5; }
+.ws-same { font-size: 13px; color: rgba(255, 255, 255, 0.5); }
+.ws-note { font-size: 12px; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px; }
+.ws-modal .ws-close { padding: 10px 18px; font-weight: bold; border-radius: 12px; }
+body.light .ws-modal { background: rgba(255, 255, 255, 0.98); color: #1e1b4b; }
+body.light .ws-item { background: rgba(99, 66, 245, 0.07); }
+body.light .ws-item span, body.light .ws-sub, body.light .ws-note { color: #4c3d9e; }

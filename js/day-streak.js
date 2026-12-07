@@ -6,6 +6,7 @@ import { state, saveAll } from './state.js'
 import { getTodayString, getYesterdayString } from './utils.js'
 import { showAchievementPopup } from './popup.js'
 import { soundAchievement } from './audio.js'
+import { recordDay } from './day-stats.js'
 
 export const MAX_FREEZERS = 3
 const HISTORY_DAYS = 60
@@ -62,6 +63,7 @@ export function initDayStreak() {
 // Volať po každom správne vyriešenom puzzle (normálny režim, tréning,
 // denná výzva, Rush). Za deň sa séria zvýši len raz.
 export function recordStreakSolve() {
+  recordDay({ solved: 1 }) // štatistika dňa (týždenný súhrn, rekordy) — ráta sa každé vyriešené
   if (state.hintTaken || state.solutionShown) return
   const today = getTodayString()
   if (state.lastStreakDay === today) return

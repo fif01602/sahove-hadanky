@@ -12,7 +12,9 @@ import { toggleHistory, replayPuzzle } from './history.js'
 import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } from './favorites.js'
 import { startDailyChallenge, exitDailyChallenge, setDailyButtonShareMode } from './daily-challenge.js'
 import { shareDailyResult } from './share.js'
-import { initSettings, toggleSound, toggleAnimations } from './settings.js'
+import { initSettings, toggleSound, toggleAnimations, toggleTips } from './settings.js'
+import { initTipOfDay } from './tips.js'
+import { initWeeklySummary } from './day-stats.js'
 import { startBoss, exitBoss, updateBossButton } from './boss.js'
 import { initLoginRewards, claimLoginReward } from './login-rewards.js'
 import { initMasters, openMastersPicker, closeMastersPicker } from './masters.js'
@@ -73,6 +75,7 @@ const actions = {
   shareDaily: el => shareDailyResult(el),
   toggleSound,
   toggleAnimations,
+  toggleTips,
   startBoss,
   exitBoss,
   claimLoginReward,
@@ -203,6 +206,8 @@ initMasters()
 initMastersEvent()
 initEvent()
 initNextUpdate()
+initTipOfDay()
+initWeeklySummary()
 
 fetch('puzzles.json')
   .then(response => response.json())

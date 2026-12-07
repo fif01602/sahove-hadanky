@@ -158,6 +158,14 @@ export const state = {
   equippedNameStyle: localStorage.getItem('equippedNameStyle') || 'name_default',
   equippedTitle: localStorage.getItem('equippedTitle') || '', // id achievementu s titulom, '' = bez titulu
   equippedPieces: localStorage.getItem('equippedPieces') || 'pieces_classic',
+  equippedSound: localStorage.getItem('equippedSound') || 'sound_classic',
+  dayStats: JSON.parse(localStorage.getItem('dayStats')) || {},              // { 'YYYY-MM-DD': { s: puzzle, c: mince, r: rating } }
+  recordDaySolved: parseInt(localStorage.getItem('recordDaySolved')) || 0,   // najviac puzzle za jeden deň
+  recordDayPopupDate: localStorage.getItem('recordDayPopupDate') || '',
+  fastestSolve: parseInt(localStorage.getItem('fastestSolve')) || 0,         // s, 0 = zatiaľ žiadne
+  weeklySummaryWeek: localStorage.getItem('weeklySummaryWeek') || '',       // týždeň, v ktorom sa už ukázal súhrn
+  tipClosedDate: localStorage.getItem('tipClosedDate') || '',
+  equippedEffect: localStorage.getItem('equippedEffect') || 'effect_confetti',
 
   // denná odmena za prihlásenie — viď login-rewards.js
   loginDay: parseInt(localStorage.getItem('loginDay')) || 0,      // ktorý deň kolotoča (0–6) je na rade
@@ -221,6 +229,14 @@ export function saveAll() {
   localStorage.setItem('equippedNameStyle', state.equippedNameStyle)
   localStorage.setItem('equippedTitle', state.equippedTitle)
   localStorage.setItem('equippedPieces', state.equippedPieces)
+  localStorage.setItem('equippedSound', state.equippedSound)
+  localStorage.setItem('dayStats', JSON.stringify(state.dayStats))
+  localStorage.setItem('recordDaySolved', state.recordDaySolved)
+  localStorage.setItem('recordDayPopupDate', state.recordDayPopupDate)
+  localStorage.setItem('fastestSolve', state.fastestSolve)
+  localStorage.setItem('weeklySummaryWeek', state.weeklySummaryWeek)
+  localStorage.setItem('tipClosedDate', state.tipClosedDate)
+  localStorage.setItem('equippedEffect', state.equippedEffect)
   localStorage.setItem('loginDay', state.loginDay)
   localStorage.setItem('loginLastClaim', state.loginLastClaim)
   localStorage.setItem('eventTickets', state.eventTickets)

@@ -1,6 +1,7 @@
 import { state } from './state.js'
 import { updateBonusPoints } from './stats-ui.js'
 import { areAnimationsOn } from './settings.js'
+import { recordDay } from './day-stats.js'
 
 // Odmena v minciach podľa ratingu puzzle: 0–1000 → 1, 1001–2000 → 2, 2001+ → 3.
 export function getCoinReward(puzzleRating) {
@@ -20,6 +21,7 @@ export function awardPuzzleCoins() {
 export function addCoins(amount) {
   state.coins += amount
   state.coinsEarnedTotal += amount
+  recordDay({ coins: amount })
   // Uložiť hneď — Puzzle Rush volá saveAll() až na konci kola.
   localStorage.setItem('coins', state.coins)
   localStorage.setItem('coinsEarnedTotal', state.coinsEarnedTotal)

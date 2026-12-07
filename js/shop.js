@@ -5,7 +5,8 @@
 import { state, saveAll } from './state.js'
 import { titleById } from './achievements.js'
 import { spend } from './coins.js'
-import { soundAchievement } from './audio.js'
+import { soundAchievement, previewSoundPack } from './audio.js'
+import { previewEffect } from './confetti.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
 import { setPieceSet, pieceImageUrl } from './game-instance.js'
 import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
@@ -130,6 +131,20 @@ const ITEMS = [
   { id: 'board_lava',    type: 'board', name: 'Láva',     value: 'lava',    price: 20,  currency: 'diamonds', rarity: 'epic' },
   { id: 'board_galaxy',  type: 'board', name: 'Galaxia',  value: 'galaxy',  price: 30,  currency: 'diamonds', rarity: 'legendary' },
 
+  // ZVUKOVÉ BALÍČKY — tóny pri ťahoch a výhrach (js/audio.js)
+  { id: 'sound_classic', type: 'sound', name: 'Klasické',  value: 'classic', emoji: '🔔', price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'sound_wood',    type: 'sound', name: 'Drevené',   value: 'wood',    emoji: '🪵', price: 120, currency: 'coins',    rarity: 'common' },
+  { id: 'sound_retro',   type: 'sound', name: 'Retro 8-bit', value: 'retro', emoji: '👾', price: 200, currency: 'coins',    rarity: 'rare' },
+  { id: 'sound_magic',   type: 'sound', name: 'Kúzelné',   value: 'magic',   emoji: '🪄', price: 15,  currency: 'diamonds', rarity: 'epic' },
+
+  // EFEKTY VÝHRY — namiesto konfiet pri vyriešení (js/confetti.js)
+  { id: 'effect_confetti',  type: 'effect', name: 'Konfety',    value: 'confetti',  emoji: '🎊', price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'effect_stars',     type: 'effect', name: 'Hviezdy',    value: 'stars',     emoji: '⭐', price: 150, currency: 'coins',    rarity: 'common' },
+  { id: 'effect_hearts',    type: 'effect', name: 'Srdiečka',   value: 'hearts',    emoji: '💖', price: 200, currency: 'coins',    rarity: 'common' },
+  { id: 'effect_snow',      type: 'effect', name: 'Sneženie',   value: 'snow',      emoji: '❄️', price: 250, currency: 'coins',    rarity: 'rare' },
+  { id: 'effect_coins',     type: 'effect', name: 'Dážď mincí', value: 'coins',     emoji: '🪙', price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'effect_fireworks', type: 'effect', name: 'Ohňostroj',  value: 'fireworks', emoji: '🎆', price: 30,  currency: 'diamonds', rarity: 'legendary' },
+
   // SADY FIGÚROK — vlastné obrázky figúrok (img/chesspieces/<value>/, vyrobené skriptom make_pieces.py)
   { id: 'pieces_classic', type: 'pieces', name: 'Klasické',         value: 'classic', price: 0,   currency: 'coins',    rarity: 'free' },
   { id: 'pieces_wood',    type: 'pieces', name: 'Drevené',          value: 'wood',    price: 150, currency: 'coins',    rarity: 'common' },
@@ -145,13 +160,15 @@ const TABS = [
   { id: 'name',    label: '✨ Mená' },
   { id: 'pieces',  label: '♟ Figúrky' },
   { id: 'board',   label: '🏁 Šachovnice' },
+  { id: 'sound',   label: '🔊 Zvuky' },
+  { id: 'effect',  label: '🎉 Efekty' },
   { id: 'freezer', label: '❄️ Zmrazovače' },
 ]
 
 // Poradie v obchode: od základných po legendárne (v rámci vzácnosti podľa ITEMS).
 const RARITY_ORDER = Object.keys(RARITIES)
 
-const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle', pieces: 'equippedPieces' }
+const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle', pieces: 'equippedPieces', sound: 'equippedSound', effect: 'equippedEffect' }
 export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆' }
 
 let activeTab = 'icon'
@@ -225,6 +242,12 @@ export function initShop() {
     else if (action === 'buy') buy(id)
     else if (action === 'equip') equip(id)
     else if (action === 'buyFreezer') buyFreezer()
+    else if (action === 'preview') {
+      const item = itemById(id)
+      if (item.type === 'sound') previewSoundPack(item.value)
+      else previewEffect(item.value)
+      return
+    }
     else if (action === 'saveName') saveName()
     renderShop()
   })
@@ -361,6 +384,10 @@ function itemPreviewHtml(item) {
   if (item.type === 'frame') return avatarHtml(state.equippedIcon, item.id, 'md')
   if (item.type === 'pieces') return piecesPreviewHtml(item)
   if (item.type === 'board') return boardPreviewHtml(item)
+  if (item.type === 'sound' || item.type === 'effect') {
+    return `<span class="fx-preview"><span class="fx-emoji">${item.emoji}</span>
+      <button class="fx-play" data-shop="preview" data-id="${item.id}" title="Vyskúšať">▶ Ukážka</button></span>`
+  }
   return nameHtml(item.id, state.profileName)
 }
 
