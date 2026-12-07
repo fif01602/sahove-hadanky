@@ -545,6 +545,11 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 61,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 65,
       "type": "mistake",
       "note": "lepší bol ťah Rc5.",
@@ -558,6 +563,11 @@ export const MASTERS = [
       "ply": 71,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 79,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -755,6 +765,11 @@ export const MASTERS = [
     "stops": [
      {
       "ply": 60,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 72,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
@@ -2429,9 +2444,19 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 12,
+      "type": "find",
+      "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
       "ply": 40,
       "type": "find",
       "note": "otvorenie stredu, aby sa zapojili všetky biele figúry."
+     },
+     {
+      "ply": 42,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 54,
@@ -2994,7 +3019,17 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 119,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 123,
+      "type": "find",
+      "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 129,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
      },
@@ -3132,9 +3167,19 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 27,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 47,
       "type": "find",
       "note": "pevná obrana — po g6 je čierny kráľ v bezpečí a útok bieleho sa zastaví."
+     },
+     {
+      "ply": 49,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 53,
@@ -5173,6 +5218,11 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 16,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 20,
       "type": "find",
       "note": "pešiak sa ženie dopredu a otvára cestu k čiernemu kráľovi."
@@ -5186,6 +5236,11 @@ export const MASTERS = [
       "ply": 38,
       "type": "find",
       "note": "po obeti veže príde ďalší úder — čierny sa už neubráni."
+     },
+     {
+      "ply": 40,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -5334,6 +5389,11 @@ export const MASTERS = [
       "ply": 52,
       "type": "find",
       "note": "pešiak h ide do útoku a rozbíja úkryt kráľa."
+     },
+     {
+      "ply": 54,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 58,
@@ -6495,6 +6555,11 @@ export const MASTERS = [
       "note": "Fischer uvoľní stred a otvorí hru pre svoje figúry."
      },
      {
+      "ply": 40,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 50,
       "type": "find",
       "note": "pešiak f otvára stĺpec pre veže proti čiernemu kráľovi."
@@ -6508,6 +6573,11 @@ export const MASTERS = [
       "ply": 74,
       "type": "find",
       "note": "veža vezme obrancu a útok je rozhodnutý."
+     },
+     {
+      "ply": 78,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -8394,7 +8464,17 @@ export const MASTERS = [
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
      },
      {
+      "ply": 58,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 62,
+      "type": "find",
+      "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 66,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
      }
@@ -8560,6 +8640,11 @@ export const MASTERS = [
      "Qe3+"
     ],
     "stops": [
+     {
+      "ply": 50,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
      {
       "ply": 54,
       "type": "find",
@@ -9293,6 +9378,21 @@ export const MASTERS = [
        "c6b4"
       ],
       "best": "Nb4"
+     },
+     {
+      "ply": 99,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 115,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 135,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -9508,6 +9608,11 @@ export const MASTERS = [
        "h4h5"
       ],
       "best": "h5+"
+     },
+     {
+      "ply": 90,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 94,
@@ -10090,9 +10195,19 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 36,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 40,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 52,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 56,
@@ -10218,9 +10333,19 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 32,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 36,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 40,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -10409,6 +10534,11 @@ export const MASTERS = [
      },
      {
       "ply": 59,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 79,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
@@ -11665,6 +11795,21 @@ export const MASTERS = [
       "ply": 28,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 32,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 44,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 56,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
     ]
    },
@@ -12212,7 +12357,17 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 24,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 28,
+      "type": "find",
+      "note": "tento ťah vedie k matu!"
+     },
+     {
+      "ply": 32,
       "type": "find",
       "note": "tento ťah vedie k matu!"
      }
@@ -13282,6 +13437,11 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 22,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 28,
       "type": "mistake",
       "note": "lepší bol ťah Qc6.",
@@ -13289,6 +13449,11 @@ export const MASTERS = [
        "c2c6"
       ],
       "best": "Qc6"
+     },
+     {
+      "ply": 68,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 72,
@@ -14018,6 +14183,11 @@ export const MASTERS = [
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
      },
      {
+      "ply": 48,
+      "type": "find",
+      "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
       "ply": 52,
       "type": "mistake",
       "note": "lepší bol ťah Rxe4.",
@@ -14025,6 +14195,11 @@ export const MASTERS = [
        "e1e4"
       ],
       "best": "Rxe4"
+     },
+     {
+      "ply": 56,
+      "type": "find",
+      "note": "tento ťah vedie k matu!"
      }
     ]
    },
@@ -14734,6 +14909,11 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 36,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 40,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
@@ -15114,7 +15294,17 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 24,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 46,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 58,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
@@ -17720,6 +17910,16 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 19,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 31,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 61,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
@@ -18098,9 +18298,19 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 40,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 50,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
+     },
+     {
+      "ply": 56,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      },
      {
       "ply": 62,
@@ -18463,6 +18673,11 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 28,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 32,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
@@ -18576,12 +18791,22 @@ export const MASTERS = [
     ],
     "stops": [
      {
+      "ply": 31,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
       "ply": 35,
       "type": "find",
       "note": "jediný ťah, ktorý vyhráva — všetko ostatné púšťa výhodu."
      },
      {
       "ply": 41,
+      "type": "find",
+      "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
+     },
+     {
+      "ply": 45,
       "type": "find",
       "note": "najsilnejší ťah v pozícii, výrazne lepší ako ostatné."
      }
