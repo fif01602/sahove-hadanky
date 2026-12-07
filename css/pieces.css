@@ -3,3 +3,8 @@
 .pieces-preview { display: inline-flex; gap: 1px; }
 .pieces-preview img { width: 26px; height: 26px; }
 .pf-item .pieces-preview img { width: 18px; height: 18px; }
+
+/* zvukové balíčky a efekty výhry — ikonka a tlačidlo ukážky */
+.fx-preview { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.fx-emoji { font-size: 30px; line-height: 1; }
+#shopModal .fx-play { padding: 2px 8px; font-size: 11px; border-radius: 8px; }
