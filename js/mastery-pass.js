@@ -20,12 +20,12 @@ export const MASTERY_REWARDS = [
   ...extraLevels(),
 ]
 
-// Úrovne 10 – 32 (pre ďalších majstrov): mince a diamanty, každá 5. úroveň exkluzívna vec
+// Úrovne 10 – 35 (pre ďalších majstrov): mince a diamanty, každá 5. úroveň exkluzívna vec
 function extraLevels() {
-  const special = { 10: ['board_mastery'], 15: ['pieces_mastery'], 20: ['effect_crowns'], 25: ['name_legend'], 32: ['icon_legend'] }
+  const special = { 10: ['board_mastery'], 15: ['pieces_mastery'], 20: ['effect_crowns'], 25: ['name_legend'], 35: ['icon_legend'] }
   const out = []
-  for (let lvl = 10; lvl <= 32; lvl++) {
-    if (special[lvl]) out.push({ diamonds: lvl === 32 ? 100 : 20, items: special[lvl] })
+  for (let lvl = 10; lvl <= 35; lvl++) {
+    if (special[lvl]) out.push({ diamonds: lvl === 35 ? 100 : 20, items: special[lvl] })
     else if (lvl % 2) out.push({ diamonds: 10 + Math.floor(lvl / 4) })
     else out.push({ coins: 150 + lvl * 10 })
   }
