@@ -15,6 +15,7 @@ export const state = {
   // Platia pre celé puzzle a Refresh ich nezruší (vynulujú sa až pri ďalšom puzzle):
   // nápoveda → bez mincí a polovičný zisk ratingu; riešenie → bez mincí a bez ratingu
   hintTaken: false,
+  mistakeTaken: false, // zlý ťah v aktuálnom puzzle → za vyriešenie už nie sú mince (prežije Refresh)
   solutionShown: false,
 
   // filtre

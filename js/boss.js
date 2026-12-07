@@ -73,6 +73,7 @@ export function startBoss() {
   state.puzzleSolved = false
   state.hintUsedThisPuzzle = false
   state.hintTaken = false
+  state.mistakeTaken = false
   state.solutionShown = false
 
   game.load(puzzle.fen)

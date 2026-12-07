@@ -77,6 +77,7 @@ export function playFavorite(index) {
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
   state.hintTaken = false
+  state.mistakeTaken = false
   state.solutionShown = false
   state.puzzleSolved = false
 
