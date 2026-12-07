@@ -4,7 +4,7 @@
 
 import { state, saveAll } from './state.js'
 import { ACHIEVEMENTS, ACHIEVEMENT_LEVELS, renderAchievements, getTitles } from './achievements.js'
-import { avatarHtml, nameHtml, titleHtml, getItemsOfType, isOwned, equipItem, openShop, renderProfile, RARITIES } from './shop.js'
+import { avatarHtml, nameHtml, titleHtml, getItemsOfType, isOwned, equipItem, openShop, renderProfile, RARITIES, piecesPreviewHtml } from './shop.js'
 import { treeViewHtml, hasDecoratedTree } from './xmas-tree.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
 
@@ -14,6 +14,7 @@ const COLLECTIONS = [
   { type: 'icon',  label: '😀 Ikony',   key: 'equippedIcon' },
   { type: 'frame', label: '⭕ Rámčeky', key: 'equippedFrame' },
   { type: 'name',  label: '✨ Mená',    key: 'equippedNameStyle' },
+  { type: 'pieces', label: '♟ Figúrky', key: 'equippedPieces' },
 ]
 const RARITY_ORDER = Object.keys(RARITIES)
 
@@ -202,6 +203,7 @@ function collectionsHtml() {
                       data-profile="equip" data-id="${item.id}" title="${item.name} (${RARITIES[item.rarity].name})">
                 ${c.type === 'icon' ? avatarHtml(item.id, 'frame_none', 'sm')
                   : c.type === 'frame' ? avatarHtml(state.equippedIcon, item.id, 'sm')
+                  : c.type === 'pieces' ? piecesPreviewHtml(item)
                   : nameHtml(item.id, item.name)}
               </button>`).join('')}
           </div>

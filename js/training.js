@@ -53,6 +53,7 @@ export function startTraining() {
   document.getElementById('trainingInfo').style.display = 'block'
   document.getElementById('dailyBtn').style.display = 'none'
   document.getElementById('rushBtn').style.display = 'none'
+  document.getElementById('survivalBtn').style.display = 'none'
   document.getElementById('trainingBtn').style.display = 'none'
 
   document.getElementById('stats').style.display = 'none'
@@ -115,6 +116,7 @@ export function exitTraining() {
   document.getElementById('trainingInfo').style.display = 'none'
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('survivalBtn').style.display = 'inline-block'
   document.getElementById('trainingBtn').style.display = 'inline-block'
   saveAll()
   applyFilter()

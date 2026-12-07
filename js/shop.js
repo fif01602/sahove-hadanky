@@ -7,6 +7,8 @@ import { titleById } from './achievements.js'
 import { spend } from './coins.js'
 import { soundAchievement } from './audio.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
+import { setPieceSet, pieceImageUrl } from './game-instance.js'
+import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
 
 const FREEZER_PRICE = 50 // 🪙
 const NAME_MAX_LENGTH = 16
@@ -99,19 +101,41 @@ const ITEMS = [
   // Exkluzívna — len z 24. okienka adventného kalendára, nepredáva sa (price: null)
   { id: 'icon_advent_angel', type: 'icon',  name: 'Anjel',     value: '👼', price: null, currency: 'gifts', rarity: 'event', event: 'advent2026' },
   { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+
+  // ŠACHOVNICE — prvé štyri sú zadarmo, ostatné sa kupujú (farby v css/board-themes.css)
+  { id: 'board_classic', type: 'board', name: 'Klasika',  value: 'classic', price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'board_green',   type: 'board', name: 'Zelená',   value: 'green',   price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'board_blue',    type: 'board', name: 'Modrá',    value: 'blue',    price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'board_wood',    type: 'board', name: 'Drevo',    value: 'wood',    price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'board_pink',    type: 'board', name: 'Ružová',   value: 'pink',    price: 150, currency: 'coins',    rarity: 'common' },
+  { id: 'board_ocean',   type: 'board', name: 'Oceán',    value: 'ocean',   price: 200, currency: 'coins',    rarity: 'common' },
+  { id: 'board_marble',  type: 'board', name: 'Mramor',   value: 'marble',  price: 300, currency: 'coins',    rarity: 'rare' },
+  { id: 'board_night',   type: 'board', name: 'Nočná',    value: 'night',   price: 350, currency: 'coins',    rarity: 'rare' },
+  { id: 'board_lava',    type: 'board', name: 'Láva',     value: 'lava',    price: 20,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'board_galaxy',  type: 'board', name: 'Galaxia',  value: 'galaxy',  price: 30,  currency: 'diamonds', rarity: 'legendary' },
+
+  // SADY FIGÚROK — vlastné obrázky figúrok (img/chesspieces/<value>/, vyrobené skriptom make_pieces.py)
+  { id: 'pieces_classic', type: 'pieces', name: 'Klasické',         value: 'classic', price: 0,   currency: 'coins',    rarity: 'free' },
+  { id: 'pieces_wood',    type: 'pieces', name: 'Drevené',          value: 'wood',    price: 150, currency: 'coins',    rarity: 'common' },
+  { id: 'pieces_ice',     type: 'pieces', name: 'Ľadové',           value: 'ice',     price: 250, currency: 'coins',    rarity: 'rare' },
+  { id: 'pieces_gold',    type: 'pieces', name: 'Zlato a striebro', value: 'gold',    price: 400, currency: 'coins',    rarity: 'rare' },
+  { id: 'pieces_neon',    type: 'pieces', name: 'Neónové',          value: 'neon',    price: 15,  currency: 'diamonds', rarity: 'epic' },
+  { id: 'pieces_gem',     type: 'pieces', name: 'Smaragd a rubín',  value: 'gem',     price: 25,  currency: 'diamonds', rarity: 'legendary' },
 ]
 
 const TABS = [
   { id: 'icon',    label: '😀 Ikony' },
   { id: 'frame',   label: '⭕ Rámčeky' },
   { id: 'name',    label: '✨ Mená' },
+  { id: 'pieces',  label: '♟ Figúrky' },
+  { id: 'board',   label: '🏁 Šachovnice' },
   { id: 'freezer', label: '❄️ Zmrazovače' },
 ]
 
 // Poradie v obchode: od základných po legendárne (v rámci vzácnosti podľa ITEMS).
 const RARITY_ORDER = Object.keys(RARITIES)
 
-const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }
+const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle', pieces: 'equippedPieces' }
 export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁' }
 
 let activeTab = 'icon'
@@ -121,6 +145,18 @@ let message = ''
 export const itemById = id => ITEMS.find(i => i.id === id)
 export const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
 const balance = currency => ({ coins: state.coins, diamonds: state.diamonds, gifts: state.giftCoins }[currency])
+
+// Sada figúrok na šachovnici (obrázky v img/chesspieces/<sada>/, viď game-instance.js)
+export function applyPieceSet() {
+  const item = itemById(state.equippedPieces) || itemById('pieces_classic')
+  setPieceSet(item.value)
+}
+
+export function piecesPreviewHtml(item) {
+  return '<span class="pieces-preview">' +
+    ['wK', 'wN', 'bQ', 'bN'].map(p => `<img src="${pieceImageUrl(p, item.value)}" alt="">`).join('') +
+    '</span>'
+}
 
 export function getEventItems(eventId) {
   return ITEMS.filter(i => i.event === eventId)
@@ -158,6 +194,7 @@ export function renderProfile() {
 
 export function initShop() {
   renderProfile()
+  applyPieceSet()
   const modal = document.getElementById('shopModal')
 
   modal.addEventListener('click', e => {
@@ -215,12 +252,14 @@ function buy(id) {
   }
   spend(item.currency, item.price)
   state.ownedItems.push(item.id)
-  state[EQUIP_KEY[item.type]] = item.id // kúpená vec sa rovno nasadí
+  if (item.type === 'board') applyBoardTheme(item.value)
+  else state[EQUIP_KEY[item.type]] = item.id // kúpená vec sa rovno nasadí
   pendingBuyId = null
   message = '🎉 Kúpené: ' + item.name + '!'
   saveAll()
   soundAchievement()
   renderProfile()
+  applyPieceSet()
 }
 
 // Pre stránku profilu: všetky položky daného typu (icon/frame/name) a nasadenie
@@ -235,11 +274,13 @@ export function equipItem(id) {
 function equip(id) {
   const item = itemById(id)
   if (!item || !isOwned(item)) return
-  state[EQUIP_KEY[item.type]] = item.id
+  if (item.type === 'board') applyBoardTheme(item.value)
+  else state[EQUIP_KEY[item.type]] = item.id
   pendingBuyId = null
   message = ''
   saveAll()
   renderProfile()
+  applyPieceSet()
 }
 
 function buyFreezer() {
@@ -301,11 +342,21 @@ function renderShop() {
 function itemPreviewHtml(item) {
   if (item.type === 'icon') return avatarHtml(item.id, state.equippedFrame, 'md')
   if (item.type === 'frame') return avatarHtml(state.equippedIcon, item.id, 'md')
+  if (item.type === 'pieces') return piecesPreviewHtml(item)
+  if (item.type === 'board') return boardPreviewHtml(item)
   return nameHtml(item.id, state.profileName)
 }
 
+const isEquipped = item => item.type === 'board' ? currentBoardTheme === item.value : state[EQUIP_KEY[item.type]] === item.id
+
+// Náhľad šachovnice 4×4 (triedy .bt-<téma> .bt-l / .bt-d v css/board-themes.css)
+function boardPreviewHtml(item) {
+  return `<span class="board-preview bt-${item.value}">` + Array.from({ length: 16 }, (_, i) =>
+    `<span class="${(Math.floor(i / 4) + i) % 2 === 0 ? 'bt-l' : 'bt-d'}"></span>`).join('') + '</span>'
+}
+
 function itemButtonHtml(item) {
-  const equipped = state[EQUIP_KEY[item.type]] === item.id
+  const equipped = isEquipped(item)
   if (equipped) return `<button class="shop-btn equipped" disabled>✓ Používaš</button>`
   if (isOwned(item)) return `<button class="shop-btn equip" data-shop="equip" data-id="${item.id}">Použiť</button>`
 
@@ -324,7 +375,7 @@ function itemsHtml(type) {
     ITEMS.filter(i => i.type === type && (!i.event || isOwned(i)))
       .sort((a, b) => RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity))
       .map(item => `
-      <div class="shop-item rarity-${item.rarity} ${state[EQUIP_KEY[item.type]] === item.id ? 'is-equipped' : ''}">
+      <div class="shop-item rarity-${item.rarity} ${isEquipped(item) ? 'is-equipped' : ''}">
         <div class="shop-item-preview">${itemPreviewHtml(item)}</div>
         <div class="shop-item-name">${item.name}</div>
         <div class="shop-item-rarity">${RARITIES[item.rarity].name}</div>

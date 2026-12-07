@@ -4,16 +4,25 @@
 // v puzzle-filters.js, aby sa identifikátory naprieč modulmi nekrížili.
 import { state } from './state.js'
 
-const BOARD_THEMES = ['classic', 'green', 'blue', 'wood', 'xmas']
+const BOARD_THEMES = ['classic', 'green', 'blue', 'wood', 'pink', 'ocean', 'marble', 'night', 'lava', 'galaxy', 'xmas']
 const BOARD_THEME_LABELS = {
   classic: '♟ Klasika',
   green:   '🟢 Zelená',
   blue:    '🔵 Modrá',
   wood:    '🟤 Drevo',
+  pink:    '🌸 Ružová',
+  ocean:   '🌊 Oceán',
+  marble:  '🏛 Mramor',
+  night:   '🌙 Nočná',
+  lava:    '🌋 Láva',
+  galaxy:  '🌌 Galaxia',
   xmas:    '🎄 Vianočná'
 }
 // Skiny, ktoré treba kúpiť (id položky v obchode) — bez nej sa v cykle preskočia.
-const LOCKED_THEMES = { xmas: 'board_xmas' }
+const LOCKED_THEMES = {
+  pink: 'board_pink', ocean: 'board_ocean', marble: 'board_marble', night: 'board_night',
+  lava: 'board_lava', galaxy: 'board_galaxy', xmas: 'board_xmas',
+}
 
 function isUnlocked(theme) {
   return !LOCKED_THEMES[theme] || state.ownedItems.includes(LOCKED_THEMES[theme])

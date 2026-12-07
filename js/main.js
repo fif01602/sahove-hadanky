@@ -15,7 +15,7 @@ import { shareDailyResult } from './share.js'
 import { initSettings, toggleSound, toggleAnimations } from './settings.js'
 import { startBoss, exitBoss, updateBossButton } from './boss.js'
 import { initLoginRewards, claimLoginReward } from './login-rewards.js'
-import { startPuzzleRush, exitPuzzleRush } from './puzzle-rush.js'
+import { startPuzzleRush, exitPuzzleRush, startSurvival } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
 import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty } from './vs-computer.js'
@@ -86,8 +86,9 @@ const actions = {
   cycleBoardTheme,
   startDailyChallenge,
   exitDailyChallenge,
-  startPuzzleRush,
+  startPuzzleRush: () => startPuzzleRush(),
   exitPuzzleRush,
+  startSurvival,
   startTraining,
   exitTraining,
   startBlunderMode,

@@ -218,3 +218,5 @@ body.light #bossLabel { color: #b45309; }
   box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
   font-weight: bold;
 }
+
+.survival-record { font-weight: bold; color: #fcd34d; margin: 4px 0 8px; }

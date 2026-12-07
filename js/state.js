@@ -49,6 +49,8 @@ export const state = {
   rushLives: 3,
   rushTimeLeft: 180,
   rushBestScore: parseInt(localStorage.getItem('rushBestScore')) || 0,
+  rushVariant: 'rush', // 'rush' | 'survival' (režim Prežitie používa logiku Rushu)
+  survivalBestScore: parseInt(localStorage.getItem('survivalBestScore')) || 0,
 
   // tréning na slabé miesta
   trainingMode: false,
@@ -134,6 +136,7 @@ export const state = {
   equippedFrame: localStorage.getItem('equippedFrame') || 'frame_none',
   equippedNameStyle: localStorage.getItem('equippedNameStyle') || 'name_default',
   equippedTitle: localStorage.getItem('equippedTitle') || '', // id achievementu s titulom, '' = bez titulu
+  equippedPieces: localStorage.getItem('equippedPieces') || 'pieces_classic',
 
   // denná odmena za prihlásenie — viď login-rewards.js
   loginDay: parseInt(localStorage.getItem('loginDay')) || 0,      // ktorý deň kolotoča (0–6) je na rade
@@ -196,6 +199,7 @@ export function saveAll() {
   localStorage.setItem('equippedFrame', state.equippedFrame)
   localStorage.setItem('equippedNameStyle', state.equippedNameStyle)
   localStorage.setItem('equippedTitle', state.equippedTitle)
+  localStorage.setItem('equippedPieces', state.equippedPieces)
   localStorage.setItem('loginDay', state.loginDay)
   localStorage.setItem('loginLastClaim', state.loginLastClaim)
   localStorage.setItem('eventTickets', state.eventTickets)
@@ -241,6 +245,7 @@ export function saveAll() {
   localStorage.setItem('themeStats', JSON.stringify(state.themeStats))
   localStorage.setItem('difficulty', state.currentDifficulty)
   localStorage.setItem('rushBestScore', state.rushBestScore)
+  localStorage.setItem('survivalBestScore', state.survivalBestScore)
   localStorage.setItem('blunderBestStreak', state.blunderBestStreak)
   localStorage.setItem('themeFilter', state.currentThemeFilter)
   localStorage.setItem('dailyQuestDate', state.dailyQuestDate)

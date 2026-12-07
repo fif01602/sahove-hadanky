@@ -1,0 +1,5 @@
+Šachové figúrky
+- wikipedia/ (klasické): Wikimedia Commons, Colin M.L. Burnett, CC BY-SA 3.0
+- wood/, ice/, gold/, neon/, gem/: prefarbené figúrky "cburnett" (Colin M.L. Burnett,
+  CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/), upravené pre túto hru.
+  Tieto upravené verzie sú šírené pod rovnakou licenciou CC BY-SA 3.0.

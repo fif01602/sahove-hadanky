@@ -316,7 +316,7 @@ export function onDrop(source, target) {
       state.rushScore++
       const rushCoins = awardPuzzleCoins()
       recordStreakSolve()
-      updateQuestProgress('rush_solve')
+      if (state.rushVariant !== 'survival') updateQuestProgress('rush_solve')
       soundSolved()
       updateRushDisplay()
       document.getElementById('status').innerHTML = '✅ +1 (' + state.rushScore + ') 🪙 +' + rushCoins

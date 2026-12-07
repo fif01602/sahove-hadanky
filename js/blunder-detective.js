@@ -29,6 +29,7 @@ export function startBlunderMode() {
   document.getElementById('normalActions').style.display = 'none'
   document.getElementById('dailyBtn').style.display = 'none'
   document.getElementById('rushBtn').style.display = 'none'
+  document.getElementById('survivalBtn').style.display = 'none'
   document.getElementById('trainingBtn').style.display = 'none'
   document.getElementById('blunderBtn').style.display = 'none'
 
@@ -130,6 +131,7 @@ export function exitBlunderMode() {
   document.getElementById('normalActions').style.display = 'flex'
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('survivalBtn').style.display = 'inline-block'
   document.getElementById('trainingBtn').style.display = 'inline-block'
   document.getElementById('blunderBtn').style.display = 'inline-block'
 
