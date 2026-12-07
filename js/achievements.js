@@ -103,6 +103,9 @@ export const ACHIEVEMENTS = [
   { id: 'daily_perfect_10', label: '📅 Perfekcionista',   desc: '10-krát denná výzva bez jedinej chyby',    level: 4, check: () => state.perfectDailyCount >= 10 },
 
   { id: 'rush_flawless', label: '🛡 Nezraniteľný', desc: 'Dokončil si Puzzle Rush bez straty života', level: 3, check: () => state.flawlessRushCount >= 1 },
+  { id: 'survival_10', label: '🛡 Prežil som', desc: 'V režime Prežitie si vyriešil 10 puzzle', level: 1, check: () => state.survivalBestScore >= 10 },
+  { id: 'survival_25', label: '🛡 Húževnatý', desc: 'V režime Prežitie si vyriešil 25 puzzle', level: 3, check: () => state.survivalBestScore >= 25 },
+  { id: 'survival_50', label: '🛡 Nezlomný', desc: 'V režime Prežitie si vyriešil 50 puzzle', title: 'Nezlomný', level: 5, check: () => state.survivalBestScore >= 50 },
 
   { id: 'blunder_5',  label: '🕵 Detektív',          desc: '5 správnych odpovedí v rade v Detektívovi blunderov',  level: 1, check: () => state.blunderBestStreak >= 5 },
   { id: 'blunder_15', label: '🕵 Majster detektív',  desc: '15 správnych odpovedí v rade v Detektívovi blunderov', title: 'Detektív', level: 3, check: () => state.blunderBestStreak >= 15 },

@@ -1,17 +1,22 @@
-/* Klasika (predvolené farby chessboard.js) nepotrebuje override. */
+/* Klasika (predvolené farby chessboard.js) nepotrebuje override — len náhľad v obchode. */
+.bt-classic .bt-l { background-color: #f0d9b5; }
+.bt-classic .bt-d { background-color: #b58863; }
 
-#board.board-theme-green .white-1e1d7 { background-color: #eeeed2; color: #769656; }
-#board.board-theme-green .black-3c85d { background-color: #769656; color: #eeeed2; }
+/* náhľad šachovnice 4×4 v obchode */
+.board-preview { display: grid; grid-template-columns: repeat(4, 1fr); width: 56px; height: 56px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 
-#board.board-theme-blue .white-1e1d7 { background-color: #dee3e6; color: #4b7399; }
-#board.board-theme-blue .black-3c85d { background-color: #4b7399; color: #dee3e6; }
+#board.board-theme-green .white-1e1d7, .bt-green .bt-l { background-color: #eeeed2; color: #769656; }
+#board.board-theme-green .black-3c85d, .bt-green .bt-d { background-color: #769656; color: #eeeed2; }
 
-#board.board-theme-wood .white-1e1d7 {
+#board.board-theme-blue .white-1e1d7, .bt-blue .bt-l { background-color: #dee3e6; color: #4b7399; }
+#board.board-theme-blue .black-3c85d, .bt-blue .bt-d { background-color: #4b7399; color: #dee3e6; }
+
+#board.board-theme-wood .white-1e1d7, .bt-wood .bt-l {
   background-color: #d8b989;
   color: #7a4c22;
   background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 2px, transparent 2px, transparent 7px);
 }
-#board.board-theme-wood .black-3c85d {
+#board.board-theme-wood .black-3c85d, .bt-wood .bt-d {
   background-color: #8a5a2f;
   color: #d8b989;
   background-image: repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0px, rgba(0,0,0,0.12) 2px, transparent 2px, transparent 7px);
@@ -20,7 +25,7 @@
 /* Vianočná (limitovaná z eventu) — zasnežené biele a sviatočné červené polia.
    Triedy .xmas-light/.xmas-dark používa aj minihra v evente. */
 #board.board-theme-xmas .white-1e1d7,
-.xmas-light {
+.xmas-light, .bt-xmas .bt-l {
   background-color: #f4f8fb;
   color: #b3202e;
   background-image:
@@ -29,11 +34,87 @@
     radial-gradient(circle at 45% 85%, rgba(186, 214, 235, 0.7) 0 1px, transparent 1.5px);
 }
 #board.board-theme-xmas .black-3c85d,
-.xmas-dark {
+.xmas-dark, .bt-xmas .bt-d {
   background-color: #b3202e;
   color: #f4f8fb;
   background-image:
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px),
     radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55) 0 1.2px, transparent 1.8px),
     radial-gradient(circle at 75% 70%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.5px);
+}
+
+/* ---------- ŠACHOVNICE Z OBCHODU ---------- */
+
+/* Ružová */
+#board.board-theme-pink .white-1e1d7, .bt-pink .bt-l { background-color: #fdeef3; color: #d9668c; }
+#board.board-theme-pink .black-3c85d, .bt-pink .bt-d { background-color: #e993b0; color: #fdeef3; }
+
+/* Oceán — jemné vlnky */
+#board.board-theme-ocean .white-1e1d7, .bt-ocean .bt-l {
+  background-color: #d4f0f7;
+  color: #1f6f95;
+  background-image: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.6), transparent 60%);
+}
+#board.board-theme-ocean .black-3c85d, .bt-ocean .bt-d {
+  background-color: #2f86ad;
+  color: #d4f0f7;
+  background-image: repeating-linear-gradient(160deg, rgba(255, 255, 255, 0.07) 0 3px, transparent 3px 10px);
+}
+
+/* Mramor — žilky */
+#board.board-theme-marble .white-1e1d7, .bt-marble .bt-l {
+  background-color: #eeebe5;
+  color: #6b6760;
+  background-image:
+    linear-gradient(115deg, transparent 40%, rgba(120, 115, 105, 0.18) 42%, transparent 45%),
+    linear-gradient(35deg, transparent 62%, rgba(120, 115, 105, 0.14) 64%, transparent 66%),
+    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.7), transparent 55%);
+}
+#board.board-theme-marble .black-3c85d, .bt-marble .bt-d {
+  background-color: #8d8a84;
+  color: #eeebe5;
+  background-image:
+    linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.22) 37%, transparent 40%),
+    linear-gradient(55deg, transparent 60%, rgba(40, 38, 35, 0.25) 62%, transparent 65%);
+}
+
+/* Nočná — tmavomodrá s hviezdičkami */
+#board.board-theme-night .white-1e1d7, .bt-night .bt-l { background-color: #5d6b9a; color: #1c2244; }
+#board.board-theme-night .black-3c85d, .bt-night .bt-d {
+  background-color: #313b70;
+  color: #8f9bd0;
+  background-image:
+    radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.5px);
+}
+
+/* Láva — žeravé tmavé polia */
+#board.board-theme-lava .white-1e1d7, .bt-lava .bt-l {
+  background-color: #f6c28b;
+  color: #7a1d0c;
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 236, 179, 0.7), transparent 70%);
+}
+#board.board-theme-lava .black-3c85d, .bt-lava .bt-d {
+  background-color: #5a1a0d;
+  color: #f6c28b;
+  background-image:
+    linear-gradient(130deg, transparent 30%, rgba(249, 115, 22, 0.75) 33%, rgba(239, 68, 68, 0.5) 36%, transparent 40%),
+    linear-gradient(40deg, transparent 58%, rgba(251, 146, 60, 0.55) 61%, transparent 65%);
+}
+
+/* Galaxia — fialový vesmír s hviezdami */
+#board.board-theme-galaxy .white-1e1d7, .bt-galaxy .bt-l {
+  background-color: #c4b5fd;
+  color: #3b1d78;
+  background-image: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), transparent 60%);
+}
+#board.board-theme-galaxy .black-3c85d, .bt-galaxy .bt-d {
+  background-color: #43207a;
+  color: #c4b5fd;
+  background-image:
+    radial-gradient(circle at 20% 25%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 65% 60%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 80% 20%, rgba(244, 114, 182, 0.8) 0 0.8px, transparent 1.4px),
+    radial-gradient(ellipse at 40% 80%, rgba(236, 72, 153, 0.35), transparent 60%),
+    radial-gradient(ellipse at 70% 30%, rgba(99, 102, 241, 0.45), transparent 65%);
 }

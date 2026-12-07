@@ -125,13 +125,13 @@
 
 /* turnajová šachovnica — svetlý mramor a tmavé orechové drevo */
 #board.board-theme-tournament .white-1e1d7,
-.tour-light {
+.tour-light, .bt-tournament .bt-l {
   background-color: #efe6d4;
   color: #6b4423;
   background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.04) 60%, rgba(255, 255, 255, 0.2));
 }
 #board.board-theme-tournament .black-3c85d,
-.tour-dark {
+.tour-dark, .bt-tournament .bt-d {
   background-color: #6b4423;
   color: #efe6d4;
   background-image: repeating-linear-gradient(100deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 9px);

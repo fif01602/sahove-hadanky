@@ -1,0 +1,5 @@
+/* SADY FIGÚROK z obchodu — náhľad v obchode a v profile.
+   Samotné figúrky sú obrázky v img/chesspieces/<sada>/ (viď js/game-instance.js). */
+.pieces-preview { display: inline-flex; gap: 1px; }
+.pieces-preview img { width: 26px; height: 26px; }
+.pf-item .pieces-preview img { width: 18px; height: 18px; }

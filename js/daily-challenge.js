@@ -58,6 +58,7 @@ export function startDailyChallenge() {
 
   document.getElementById('dailyBtn').style.display = 'none'
   document.getElementById('rushBtn').style.display = 'none'
+  document.getElementById('survivalBtn').style.display = 'none'
   // V dennej výzve nie je nápoveda ani zobrazenie riešenia.
   document.getElementById('hintBtn').style.display = 'none'
   document.getElementById('dailyInfo').style.display = 'block'
@@ -134,6 +135,7 @@ export function endDailyChallenge() {
   document.getElementById('dailyInfo').style.display = 'none'
   document.getElementById('dailyBtn').style.display = 'inline-block'
   document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('survivalBtn').style.display = 'inline-block'
   document.getElementById('hintBtn').style.display = ''
   setDailyButtonShareMode()
 

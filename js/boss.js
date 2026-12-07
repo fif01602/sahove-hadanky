@@ -82,7 +82,7 @@ export function startBoss() {
   removeHighlights()
 
   document.getElementById('bossInfo').style.display = 'block'
-  ;['dailyBtn', 'rushBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'hintBtn'].forEach(id => {
+  ;['dailyBtn', 'rushBtn', 'survivalBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'hintBtn'].forEach(id => {
     const el = document.getElementById(id)
     if (el) el.style.display = 'none'
   })
@@ -147,7 +147,7 @@ export function exitBoss() {
   state.bossMode = false
   stopTimer()
   document.getElementById('bossInfo').style.display = 'none'
-  ;['dailyBtn', 'rushBtn', 'trainingBtn', 'blunderBtn', 'aiBtn'].forEach(id => {
+  ;['dailyBtn', 'rushBtn', 'survivalBtn', 'trainingBtn', 'blunderBtn', 'aiBtn'].forEach(id => {
     const el = document.getElementById(id)
     if (el) el.style.display = 'inline-block'
   })

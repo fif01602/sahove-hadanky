@@ -216,7 +216,7 @@ function startGame(id) {
   document.getElementById('mastersInfo').style.display = 'block'
   document.body.classList.add('masters-active')
   ;['normalActions'].forEach(id => { document.getElementById(id).style.display = 'none' })
-  ;['dailyBtn', 'rushBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'bossBtn', 'mastersBtn'].forEach(id => {
+  ;['dailyBtn', 'rushBtn', 'survivalBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'bossBtn', 'mastersBtn'].forEach(id => {
     const el = document.getElementById(id)
     if (el) el.style.display = 'none'
   })
@@ -422,7 +422,7 @@ export function exitMastersGame() {
   document.getElementById('mastersInfo').style.display = 'none'
   document.body.classList.remove('masters-active')
   document.getElementById('normalActions').style.display = 'flex'
-  ;['dailyBtn', 'rushBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'bossBtn'].forEach(id => {
+  ;['dailyBtn', 'rushBtn', 'survivalBtn', 'trainingBtn', 'blunderBtn', 'aiBtn', 'bossBtn'].forEach(id => {
     const el = document.getElementById(id)
     if (el) el.style.display = 'inline-block'
   })
