@@ -218,6 +218,7 @@ export function loadRandomPuzzle() {
   state.currentMoveIndex = 0
   state.hintUsedThisPuzzle = false
   state.hintTaken = false
+  state.mistakeTaken = false
   state.solutionShown = false
 
   game.load(state.currentPuzzle.fen)
@@ -280,6 +281,7 @@ export function onDrop(source, target) {
     }
 
     recordThemeAttempt(state.currentPuzzle.theme, false)
+    state.mistakeTaken = true
     if (state.bossMode) {
       bossWrongMove() // puzzle týždňa: zlý ťah = stratený pokus, rating sa nemení
       return
@@ -356,12 +358,13 @@ export function onDrop(source, target) {
 
       state.totalTime += state.timer
 
-      // Mince len za prvé vyriešenie, aby sa nedali farmiť cez Refresh/históriu.
+      // Mince len za prvé vyriešenie (nedajú sa farmiť cez Refresh/históriu)
+      // a len bez chyby, nápovedy či zobrazeného riešenia.
       let coinsEarned = 0
       if (!state.solvedPuzzleIds.includes(state.currentPuzzle.fen)) {
         state.solvedPuzzleIds.push(state.currentPuzzle.fen)
         updateTotalSolved()
-        if (!state.hintTaken && !state.solutionShown) coinsEarned = awardPuzzleCoins()
+        if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) coinsEarned = awardPuzzleCoins()
       }
 
       recordSolveFeats()
@@ -390,7 +393,8 @@ export function onDrop(source, target) {
       else if (bonus === 2) bonusText = ' ⚡ Rýchlo! +2 body'
       else if (bonus === 1) bonusText = ' ⚡ +1 bod'
 
-      const coinsText = coinsEarned > 0 ? ' 🪙 +' + coinsEarned + (coinsEarned === 1 ? ' minca' : ' mince') : ''
+      const coinsText = coinsEarned > 0 ? ' 🪙 +' + coinsEarned + (coinsEarned === 1 ? ' minca' : ' mince')
+        : state.mistakeTaken ? ' · po chybe bez mincí' : ''
 
       document.getElementById('status').innerHTML =
         '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + ' <em>(ďalšia úloha o 5s...)</em>'
@@ -414,7 +418,7 @@ export function onDrop(source, target) {
     } else {
       state.dailyScore++
       state.dailyResults[state.dailyIndex] = state.dailyPuzzleMistake ? '🟨' : '🟩'
-      const dailyCoins = awardPuzzleCoins()
+      const dailyCoins = state.dailyPuzzleMistake ? 0 : awardPuzzleCoins() // po chybe bez mincí
       recordSolveFeats()
       recordStreakSolve()
       updateQuestProgress('solve')
@@ -422,7 +426,7 @@ export function onDrop(source, target) {
       soundSolved()
       updatePlayerRating(true)
       document.getElementById('status').innerHTML =
-        '✅ Správne! (' + state.dailyScore + '/' + state.dailyPuzzles.length + ') 🪙 +' + dailyCoins
+        '✅ Správne! (' + state.dailyScore + '/' + state.dailyPuzzles.length + ')' + (dailyCoins ? ' 🪙 +' + dailyCoins : ' · po chybe bez mincí')
 
       setTimeout(() => {
         state.dailyIndex++
