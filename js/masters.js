@@ -5,6 +5,7 @@
 // Za zastavenia 🪙, za partiu 1–3 ⭐.
 //
 // Vydanie 6. 1. 2027 o 20:00. Náhľad lokálne: localhost:53219/index.html?masters=1
+// (&unlock=1 odomkne všetkých majstrov na skúšanie)
 
 import { state, saveAll } from './state.js'
 import { game, board } from './game-instance.js'
@@ -44,6 +45,10 @@ export function isMastersReleased() {
     const p = new URLSearchParams(location.search).get('masters')
     if (p === '1') localStorage.setItem('mastersPreview', '1')
     if (p === '0') localStorage.removeItem('mastersPreview')
+    // ?unlock=1 → odomkne všetkých majstrov na skúšanie (unlock=0 vráti zámky)
+    const u = new URLSearchParams(location.search).get('unlock')
+    if (u === '1') localStorage.setItem('mastersUnlockAll', '1')
+    if (u === '0') localStorage.removeItem('mastersUnlockAll')
   }
   return Date.now() >= new Date(MASTERS_RELEASE).getTime() || localStorage.getItem('mastersPreview') === '1'
 }
@@ -132,7 +137,9 @@ export function totalMasterStars() {
 }
 
 // unlockStars v dátach majstra = koľko ⭐ (spolu) treba na jeho odomknutie
-const isUnlocked = m => totalMasterStars() >= (m.unlockStars || 0)
+const unlockAllForTesting = () =>
+  (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && localStorage.getItem('mastersUnlockAll') === '1'
+const isUnlocked = m => unlockAllForTesting() || totalMasterStars() >= (m.unlockStars || 0)
 const starsHtml = n => '⭐'.repeat(n) + '<span class="ms-star-empty">' + '☆'.repeat(3 - n) + '</span>'
 
 let pickerTab = 'masters'

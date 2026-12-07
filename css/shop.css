@@ -332,3 +332,14 @@ body.light .title-level-5 { color: #a21caf; text-shadow: none; }
   background-size: 200% auto;
   animation: nameShift 3s linear infinite;
 }
+
+/* Legenda (len z 🎓 Mastery passu) — zlato prechádzajúce do smaragdu */
+.name-legend {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(100deg, #fbbf24 0%, #fef3c7 25%, #34d399 50%, #fef3c7 75%, #fbbf24 100%);
+  background-size: 200% auto;
+  animation: nameShift 2.5s linear infinite;
+  text-shadow: none;
+}

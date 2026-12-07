@@ -117,6 +117,11 @@ const ITEMS = [
   { id: 'icon_mastery_crown',  type: 'icon',  name: 'Koruna majstrov',    value: '👑', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
   { id: 'name_mastery',        type: 'name',  name: 'Smaragdové meno',    value: 'name-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
   { id: 'icon_mastery_temple', type: 'icon',  name: 'Sieň slávy',         value: '🏛', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'board_mastery',       type: 'board', name: 'Majstrovská šachovnica', value: 'mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'pieces_mastery',      type: 'pieces', name: 'Majstrovské figúrky', value: 'mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'effect_crowns',       type: 'effect', name: 'Dážď korún',        value: 'crowns', emoji: '👑', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'name_legend',         type: 'name',  name: 'Legenda',            value: 'name-legend', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'icon_legend',         type: 'icon',  name: 'Legenda šachu',      value: '🌟', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
   { id: 'icon_trophy',      type: 'icon',  name: 'Trofej',            value: '🏆', price: null, currency: 'trophies', rarity: 'event', event: 'pass2027' },
 
   // ŠACHOVNICE — prvé štyri sú zadarmo, ostatné sa kupujú (farby v css/board-themes.css)

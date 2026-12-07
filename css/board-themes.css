@@ -118,3 +118,15 @@
     radial-gradient(ellipse at 40% 80%, rgba(236, 72, 153, 0.35), transparent 60%),
     radial-gradient(ellipse at 70% 30%, rgba(99, 102, 241, 0.45), transparent 65%);
 }
+
+/* Majstrovská (len z 🎓 Mastery passu) — smaragd a zlato */
+#board.board-theme-mastery .white-1e1d7, .bt-mastery .bt-l {
+  background-color: #f3e2a9;
+  color: #065f46;
+  background-image: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), transparent 60%);
+}
+#board.board-theme-mastery .black-3c85d, .bt-mastery .bt-d {
+  background-color: #0f766e;
+  color: #f3e2a9;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 45%, rgba(0, 0, 0, 0.15));
+}
