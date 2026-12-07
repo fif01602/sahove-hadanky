@@ -13,8 +13,12 @@ import { addCoins } from './coins.js'
 import { checkAchievements } from './achievements.js'
 import { soundCorrect, soundWrong, soundSolved } from './audio.js'
 import { launchConfetti } from './confetti.js'
+import { showAchievementPopup } from './popup.js'
+import { claimMasteryRewards, masteryPassHtml } from './mastery-pass.js'
 import { clearBoardSelection } from './board-input.js'
 import { MASTERS } from './masters-data.js'
+import { WEEKLY_GAMES } from './weekly-games-data.js'
+import { addPassStars, trackEventTask, weeklyGameFinished, openMastersEvent } from './masters-event.js'
 
 export const MASTERS_RELEASE = '2027-01-06T20:00:00'
 const MAX_TRIES = 3
@@ -46,10 +50,12 @@ export function isMastersReleased() {
 
 export function initMasters() {
   document.getElementById('mastersBtn').style.display = isMastersReleased() ? '' : 'none'
+  claimMasteryRewards() // dorovná odmeny, ak by sa niekedy nepripísali
   document.getElementById('mastersModal').addEventListener('click', e => {
     const el = e.target.closest('[data-masters]')
     if (!el) return
     if (el.dataset.masters === 'close') closeMastersPicker()
+    else if (el.dataset.masters === 'tab') { pickerTab = el.dataset.tab; renderPicker() }
     else if (el.dataset.masters === 'master') {
       if (!isUnlocked(MASTERS.find(m => m.id === el.dataset.id))) return
       // klik na majstra rozbalí/zbalí zoznam jeho partií
@@ -68,7 +74,13 @@ export function initMasters() {
     else if (a === 'auto') toggleAuto()
     else if (a === 'ply') { stopAuto(); goTo(parseInt(el.dataset.ply, 10)) }
     else if (a === 'replay') startGame(current.id)
-    else if (a === 'list') { expandedId = master.id; exitMastersGame(); openMastersPicker() }
+    else if (a === 'list') {
+      const weekly = !master.id
+      if (!weekly) expandedId = master.id
+      exitMastersGame()
+      if (weekly) openMastersEvent()
+      else openMastersPicker()
+    }
     else if (a === 'exit') exitMastersGame()
   })
   // šípky ← → na prehrávanie
@@ -96,6 +108,24 @@ export function closeMastersPicker() {
 
 const progress = id => state.mastersProgress[id] || { stars: 0, completed: false }
 
+// 🎓 Mastery bod: za majstra, v ktorého partiách máš spolu aspoň MASTERY_STARS ⭐
+// (z 30 možných). Body sa zatiaľ len zbierajú — využije ich veľké Mastery neskôr.
+const MASTERY_STARS = 25
+const masterStars = m => m.games.reduce((s, g) => s + progress(g.id).stars, 0)
+
+function checkMastery(m) {
+  if (!m || !m.id || state.masteryClaimed.includes(m.id) || masterStars(m) < MASTERY_STARS) return
+  state.masteryClaimed.push(m.id)
+  saveAll()
+  const got = claimMasteryRewards()
+  launchConfetti(3000)
+  showAchievementPopup({
+    title: '🎓 Mastery bod! · úroveň ' + state.masteryClaimed.length,
+    label: m.icon + ' ' + m.name,
+    desc: got.length ? 'Odmena: ' + got.join(', ') : 'Získal si ' + MASTERY_STARS + '+ ⭐ v partiách tohto majstra',
+  })
+}
+
 // Hviezdičky zo všetkých partií všetkých majstrov — nimi sa odomykajú ďalší majstri
 export function totalMasterStars() {
   return MASTERS.reduce((sum, m) => sum + m.games.reduce((s, g) => s + progress(g.id).stars, 0), 0)
@@ -105,13 +135,26 @@ export function totalMasterStars() {
 const isUnlocked = m => totalMasterStars() >= (m.unlockStars || 0)
 const starsHtml = n => '⭐'.repeat(n) + '<span class="ms-star-empty">' + '☆'.repeat(3 - n) + '</span>'
 
+let pickerTab = 'masters'
+
 function renderPicker() {
   const modal = document.getElementById('mastersModal')
-  modal.innerHTML = `
+  const tabs = `
+    <div class="ms-tabs">
+      <button class="ms-tab ${pickerTab === 'masters' ? 'active' : ''}" data-masters="tab" data-tab="masters">♟ Majstri</button>
+      <button class="ms-tab ${pickerTab === 'mastery' ? 'active' : ''}" data-masters="tab" data-tab="mastery">🎓 Mastery pass</button>
+    </div>`
+  const head = `
     <div class="ms-head"><div class="ms-title">♟ Exploring Masters</div>
-      <button class="ms-close" data-masters="close">✕</button></div>
+      <button class="ms-close" data-masters="close">✕</button></div>${tabs}`
+  if (pickerTab === 'mastery') {
+    modal.innerHTML = head + masteryPassHtml(MASTERS.length)
+    return
+  }
+  modal.innerHTML = head + `
     <p class="ms-intro">Prehraj si partie veľkých majstrov a na kľúčových miestach skús nájsť ich ťah. Klikni na majstra a vyber si partiu.</p>
     <div class="ms-total">Tvoje hviezdičky: ⭐ ${totalMasterStars()} <span>— odomykajú ďalších majstrov</span></div>
+    <div class="ms-total ms-mastery-total">🎓 Mastery body: ${state.masteryClaimed.length} <span>— získaš ich za ${MASTERY_STARS}+ ⭐ v partiách jedného majstra</span></div>
     <div class="ms-masters">${MASTERS.map(masterHtml).join('')}</div>
     <p class="ms-soon">Ďalší majstri pribudnú čoskoro…</p>`
 }
@@ -128,14 +171,15 @@ function masterHtml(m) {
         </div>
       </div>`
   }
-  const stars = m.games.reduce((s, g) => s + progress(g.id).stars, 0)
+  const stars = masterStars(m)
+  const mastered = state.masteryClaimed.includes(m.id)
   const open = expandedId === m.id
   return `
     <div class="ms-master-block ${open ? 'open' : ''}">
       <button class="ms-master" data-masters="master" data-id="${m.id}">
         <span class="ms-master-icon">${m.icon}</span>
         <span class="ms-master-name">${m.name}</span>
-        <span class="ms-master-sub">${m.years} · ${m.games.length} partií</span>
+        <span class="ms-master-sub">${m.years} · ${m.games.length} partií · ${mastered ? '<b class="ms-mastery on">🎓 Mastery</b>' : `<span class="ms-mastery">🎓 pri ${MASTERY_STARS} ⭐</span>`}</span>
         <span class="ms-master-stars">⭐ ${stars} / ${m.games.length * 3} <span class="ms-chevron">${open ? '▲' : '▼'}</span></span>
       </button>
       ${open ? `
@@ -158,6 +202,9 @@ function startGame(id) {
     const g = m.games.find(g => g.id === id)
     if (g) { master = m; current = g }
   }
+  // partia týždňa (event Majstri šachu) — nepatrí žiadnemu majstrovi zo zoznamu
+  const w = WEEKLY_GAMES.find(g => g.id === id)
+  if (w) { master = { id: null, short: w.short }; current = w }
   closeMastersPicker()
   stopAuto()
   state.mastersMode = true
@@ -344,8 +391,11 @@ function finishGame() {
     if (coins) addCoins(coins)
   }
   state.mastersProgress[current.id] = { completed: true, stars: Math.max(prev.stars, stars) }
+  // do passu eventu idú len nové ⭐ (zlepšenie rekordu partie)
+  const newStars = Math.max(0, stars - prev.stars)
   state.mastersGamesCompleted = Object.values(state.mastersProgress).filter(p => p.completed).length
   saveAll()
+  checkMastery(master)
   soundSolved()
   if (stars === 3) launchConfetti(3000)
   const found = Object.values(results).filter(t => t > 0).length
@@ -354,6 +404,14 @@ function finishGame() {
     (prev.stars > stars ? ` · tvoj rekord ostáva ${'⭐'.repeat(prev.stars)}` : '')
   renderInfo()
   checkAchievements()
+  trackEventTask('master_game')
+  if (!master.id) weeklyGameFinished(current.id, !prev.completed, newStars)
+  else if (newStars) addPassStars(newStars, 'Partia majstra')
+}
+
+// Partia týždňa sa spúšťa z okna eventu
+export function startWeeklyGame(id) {
+  if (WEEKLY_GAMES.some(g => g.id === id)) startGame(id)
 }
 
 export function exitMastersGame() {
@@ -408,7 +466,7 @@ function renderInfo() {
     <div class="ms-moves">${list}</div>
     <div class="btn-row ms-actions">
       ${finished ? '<button data-mctl="replay">🔄 Hrať znova</button>' : ''}
-      <button data-mctl="list">📚 Výber partií</button>
+      <button data-mctl="list">${master.id ? '📚 Výber partií' : '🏛 Späť do eventu'}</button>
       <button data-mctl="exit">🚪 Ukončiť</button>
     </div>
   `

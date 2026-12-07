@@ -1,0 +1,72 @@
+// 🎓 MASTERY PASS — malý pass v Exploring Masters. Úroveň = počet 🎓 mastery bodov
+// (1 bod za majstra, v ktorého partiách máš aspoň 25 ⭐ — viď checkMastery v masters.js).
+// Odmeny sa pripíšu automaticky hneď po získaní bodu. Ďalšie úrovne pribúdajú
+// s ďalšími majstrami (MASTERY_REWARDS treba rozšíriť, keď pribudne majster).
+
+import { state, saveAll } from './state.js'
+import { addCoins, addDiamonds } from './coins.js'
+import { itemById, renderProfile } from './shop.js'
+
+export const MASTERY_REWARDS = [
+  { coins: 50, diamonds: 5 },
+  { items: ['icon_mastery_knight'] },
+  { diamonds: 15, items: ['frame_mastery'] },
+  { coins: 100, diamonds: 10 },
+  { diamonds: 25, items: ['icon_mastery_crown'] },
+  { coins: 150, diamonds: 15 },
+  { items: ['name_mastery'] },
+  { coins: 200, diamonds: 20 },
+  { diamonds: 50, items: ['icon_mastery_temple'] },
+]
+
+export function rewardLabel(r) {
+  const parts = []
+  if (r.coins) parts.push(r.coins + ' 🪙')
+  if (r.diamonds) parts.push(r.diamonds + ' 💎')
+  ;(r.items || []).forEach(id => {
+    const it = itemById(id)
+    const kind = { frame: '🖼 rámik', name: '✒️ štýl mena' }[it.type] || it.value
+    parts.push(kind + ' „' + it.name + '“')
+  })
+  return parts.join(' + ')
+}
+
+// Pripíše odmeny všetkých dosiahnutých a ešte nepripísaných úrovní; vráti ich popisy
+export function claimMasteryRewards() {
+  const level = Math.min(state.masteryClaimed.length, MASTERY_REWARDS.length)
+  const got = []
+  while (state.masteryRewardsClaimed < level) {
+    const r = MASTERY_REWARDS[state.masteryRewardsClaimed]
+    state.masteryRewardsClaimed++
+    if (r.coins) addCoins(r.coins)
+    if (r.diamonds) addDiamonds(r.diamonds)
+    ;(r.items || []).forEach(id => { if (!state.ownedItems.includes(id)) state.ownedItems.push(id) })
+    got.push(rewardLabel(r))
+  }
+  if (got.length) {
+    saveAll()
+    renderProfile()
+  }
+  return got
+}
+
+export function masteryPassHtml(mastersCount) {
+  const points = state.masteryClaimed.length
+  const rows = MASTERY_REWARDS.map((r, i) => {
+    const lvl = i + 1
+    const reached = points >= lvl
+    const exists = lvl <= mastersCount
+    return `
+      <div class="mp-row ${reached ? 'reached' : ''} ${!reached && points + 1 === lvl ? 'next' : ''}">
+        <span class="mp-lvl">🎓 ${lvl}</span>
+        <span class="mp-reward">${rewardLabel(r)}</span>
+        <span class="mp-state">${reached ? '✅' : exists ? '🔒' : '⏳'}</span>
+      </div>`
+  }).join('')
+  return `
+    <p class="ms-intro">Za každého majstra, v ktorého partiách získaš aspoň <b>25 ⭐</b>, dostaneš <b>🎓 mastery bod</b>.
+      Každý bod odomkne ďalšiu úroveň passu — odmena sa pripíše hneď. Predmety z passu sa nedajú kúpiť v obchode.</p>
+    <div class="ms-total ms-mastery-total">🎓 Mastery body: ${points}</div>
+    <div class="mp-rows">${rows}</div>
+    <p class="ms-soon">⏳ = úroveň sa odomkne, keď pribudne ďalší majster</p>`
+}

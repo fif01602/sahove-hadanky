@@ -179,7 +179,7 @@ function titlesHtml() {
         if (!have) {
           return `<span class="pf-title-chip locked" title="Získaš za achievement „${t.label}“: ${t.desc}">🔒 ${t.title}</span>`
         }
-        return `<button class="pf-title-chip title-level-${t.level} ${state.equippedTitle === t.id ? 'equipped' : ''}"
+        return `<button class="pf-title-chip ${t.titleStyle ? 'title-' + t.titleStyle : 'title-level-' + t.level} ${state.equippedTitle === t.id ? 'equipped' : ''}"
                         data-profile="title" data-id="${t.id}" title="Za achievement „${t.label}“">${t.title}</button>`
       }).join('')}
     </div>`

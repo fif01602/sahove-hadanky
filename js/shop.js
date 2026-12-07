@@ -99,6 +99,22 @@ const ITEMS = [
   // Exkluzívna — len z 24. okienka adventného kalendára, nepredáva sa (price: null)
   { id: 'icon_advent_angel', type: 'icon',  name: 'Anjel',     value: '👼', price: null, currency: 'gifts', rarity: 'event', event: 'advent2026' },
   { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+
+  // LIMITOVANÉ (event Majstri šachu 2027) — za 🏆 trofeje v okne eventu
+  { id: 'icon_m_kasparov',  type: 'icon',  name: 'Kasparov',          value: '♚︎', cls: 'piece piece-gold', price: 12, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  { id: 'icon_m_fischer',   type: 'icon',  name: 'Fischer',           value: '♔︎', cls: 'piece piece-gold', price: 14, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  { id: 'icon_m_carlsen',   type: 'icon',  name: 'Carlsen',           value: '♛︎', cls: 'piece piece-gold', price: 17, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  { id: 'frame_laurel',     type: 'frame', name: 'Vavrínový veniec',  value: 'frame-laurel',     price: 24, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  { id: 'name_master_gold', type: 'name',  name: 'Zlato majstrov',    value: 'name-master-gold', price: 30, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  { id: 'board_tournament', type: 'board', name: 'Turnajová šachovnica', value: 'tournament', price: 45, currency: 'trophies', rarity: 'event', event: 'masters2027' },
+  // odmena z 50. úrovne passu (bezplatná linka) — nepredáva sa
+  // MASTERY PASS (Exploring Masters) — len z passu za 🎓 mastery body, nepredávajú sa
+  { id: 'icon_mastery_knight', type: 'icon',  name: 'Majstrovský jazdec', value: '♞︎', cls: 'piece piece-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'frame_mastery',       type: 'frame', name: 'Majstrovský',        value: 'frame-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'icon_mastery_crown',  type: 'icon',  name: 'Koruna majstrov',    value: '👑', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'name_mastery',        type: 'name',  name: 'Smaragdové meno',    value: 'name-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'icon_mastery_temple', type: 'icon',  name: 'Sieň slávy',         value: '🏛', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
+  { id: 'icon_trophy',      type: 'icon',  name: 'Trofej',            value: '🏆', price: null, currency: 'trophies', rarity: 'event', event: 'pass2027' },
 ]
 
 const TABS = [
@@ -112,7 +128,7 @@ const TABS = [
 const RARITY_ORDER = Object.keys(RARITIES)
 
 const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }
-export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁' }
+export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆' }
 
 let activeTab = 'icon'
 let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
@@ -120,7 +136,7 @@ let message = ''
 
 export const itemById = id => ITEMS.find(i => i.id === id)
 export const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
-const balance = currency => ({ coins: state.coins, diamonds: state.diamonds, gifts: state.giftCoins }[currency])
+const balance = currency => ({ coins: state.coins, diamonds: state.diamonds, gifts: state.giftCoins, trophies: state.trophies }[currency])
 
 export function getEventItems(eventId) {
   return ITEMS.filter(i => i.event === eventId)
@@ -147,7 +163,8 @@ export function nameHtml(styleId, text = state.profileName) {
 export function titleHtml() {
   const t = titleById(state.equippedTitle)
   if (!t || !state.unlockedAchievements.includes(t.id)) return ''
-  return `<span class="profile-title title-level-${t.level}">${t.title}</span>`
+  // titleStyle (napr. 'rainbow' pre titul Majster z passu) má prednosť pred farbou úrovne
+  return `<span class="profile-title ${t.titleStyle ? 'title-' + t.titleStyle : 'title-level-' + t.level}">${t.title}</span>`
 }
 
 export function renderProfile() {

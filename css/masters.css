@@ -149,3 +149,22 @@ body.light .ms-num { color: #6b5fb5; }
 body.light #mastersInfo .ms-ply.ms-stop-ok { color: #047857; }
 body.light #mastersInfo .ms-ply.ms-stop-miss { color: #b91c1c; }
 body.light .ms-next { color: #b45309; }
+
+/* 🎓 mastery */
+.ms-mastery { color: rgba(255, 255, 255, 0.5); }
+.ms-mastery.on { color: #a7f3d0; }
+.ms-mastery-total { color: #a7f3d0; }
+body.light .ms-mastery { color: #6b5fb5; }
+body.light .ms-mastery.on, body.light .ms-mastery-total { color: #047857; }
+
+/* záložky v okne + 🎓 mastery pass */
+.ms-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+#mastersModal .ms-tab { padding: 7px; font-weight: bold; border-radius: 10px; }
+#mastersModal .ms-tab.active { background: rgba(125, 211, 252, 0.3); border-color: rgba(125, 211, 252, 0.8); }
+.mp-rows { display: flex; flex-direction: column; gap: 6px; }
+.mp-row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); font-size: 14px; }
+.mp-row.reached { background: rgba(52, 211, 153, 0.12); border-color: rgba(110, 231, 183, 0.5); }
+.mp-row.next { border-color: rgba(252, 211, 77, 0.8); }
+.mp-lvl { font-weight: bold; color: #a7f3d0; }
+body.light .mp-row { background: rgba(99, 66, 245, 0.05); }
+body.light .mp-lvl { color: #047857; }

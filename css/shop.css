@@ -316,3 +316,19 @@ body.light .title-level-2 { color: #475569; }
 body.light .title-level-3 { color: #92400e; }
 body.light .title-level-4 { color: #0e7490; }
 body.light .title-level-5 { color: #a21caf; text-shadow: none; }
+
+/* 🎓 mastery pass — exkluzívny rámik a ikona */
+.frame-mastery { box-shadow: 0 0 0 var(--ring) #10b981, 0 0 0 calc(var(--ring) * 2) #fbbf24, 0 0 14px rgba(16, 185, 129, 0.7); }
+.avatar .avatar-icon.piece-mastery {
+  background: radial-gradient(circle at 50% 40%, #064e3b, #022c22);
+  color: #34d399;
+  text-shadow: 0 0 6px rgba(52, 211, 153, 0.9), 0 0 14px rgba(16, 185, 129, 0.6);
+}
+.name-mastery {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(100deg, #047857 0%, #34d399 35%, #ecfdf5 50%, #34d399 65%, #047857 100%);
+  background-size: 200% auto;
+  animation: nameShift 3s linear infinite;
+}

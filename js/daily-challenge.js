@@ -6,6 +6,7 @@ import { launchConfetti } from './confetti.js'
 import { updateQuestProgress } from './quests.js'
 import { addDiamonds } from './coins.js'
 import { hasSharableDaily } from './share.js'
+import { passDailyChallenge } from './masters-event.js'
 import { checkAchievements } from './achievements.js'
 import { updateFavoriteButton } from './favorites.js'
 
@@ -125,6 +126,7 @@ export function endDailyChallenge() {
   }
 
   updateDailyStreak()
+  passDailyChallenge(perfect)
   updateQuestProgress('daily_completed')
   saveAll()
   launchConfetti(5000)

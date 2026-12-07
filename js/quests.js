@@ -4,6 +4,7 @@ import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { addCoins } from './coins.js'
 import { checkAchievements } from './achievements.js'
+import { trackEventTask } from './masters-event.js'
 
 const DAILY_QUEST_POOL = [
   { id: 'd_solve3',   label: '🧩 Vyrieš 3 puzzle',                       type: 'solve',           target: 3,  reward: 5, difficulty: 'easy' },
@@ -93,6 +94,7 @@ function checkPerfectDay() {
 }
 
 export function updateQuestProgress(type, amount = 1) {
+  trackEventTask(type, amount) // týždenné úlohy eventu Majstri šachu
   ;[state.dailyQuests, state.weeklyQuests].forEach(list => {
     list.forEach(q => {
       if (q.type !== type || q.completed) return

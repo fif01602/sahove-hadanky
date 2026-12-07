@@ -35,7 +35,22 @@ export const state = {
   // Exploring Masters — viď masters.js
   mastersMode: false,
   mastersProgress: JSON.parse(localStorage.getItem('mastersProgress')) || {}, // { idPartie: { completed, stars } }
+  masteryClaimed: JSON.parse(localStorage.getItem('masteryClaimed')) || [],    // id majstrov, za ktorých už je 🎓 mastery bod
+  masteryRewardsClaimed: parseInt(localStorage.getItem('masteryRewardsClaimed')) || 0, // pripísané úrovne mastery passu
   mastersGamesCompleted: parseInt(localStorage.getItem('mastersGamesCompleted')) || 0,
+
+  // event Majstri šachu (pass) — viď masters-event.js
+  passStars: parseInt(localStorage.getItem('passStars')) || 0,               // všetky ⭐ získané počas eventu
+  passStarsTraded: parseInt(localStorage.getItem('passStarsTraded')) || 0,   // ⭐ vymenené za 🏆 (len nad 200)
+  passPremium: localStorage.getItem('passPremium') === 'true',
+  passFreeClaimed: parseInt(localStorage.getItem('passFreeClaimed')) || 0,   // posledná pripísaná úroveň (bezplatná)
+  passPremiumClaimed: parseInt(localStorage.getItem('passPremiumClaimed')) || 0,
+  trophies: parseInt(localStorage.getItem('trophies')) || 0,
+  eventDailyDate: localStorage.getItem('eventDailyDate') || '',
+  eventDailyTasks: JSON.parse(localStorage.getItem('eventDailyTasks')) || [], // denné eventové úlohy
+  eventTasksWeek: localStorage.getItem('eventTasksWeek') || '',
+  eventTasks: JSON.parse(localStorage.getItem('eventTasks')) || [],         // [{ id, progress, done }]
+  passDailyCreditDate: localStorage.getItem('passDailyCreditDate') || '',   // dátum, za ktorý už denná výzva dala ⭐
   bossWeek: localStorage.getItem('bossWeek') || '',
   bossAttemptsLeft: localStorage.getItem('bossAttemptsLeft') === null ? 3 : parseInt(localStorage.getItem('bossAttemptsLeft')),
   bossSolvedWeek: localStorage.getItem('bossSolvedWeek') || '',
@@ -215,7 +230,20 @@ export function saveAll() {
   localStorage.setItem('lastDailyDate', state.lastDailyDate)
   localStorage.setItem('bossWeek', state.bossWeek)
   localStorage.setItem('mastersProgress', JSON.stringify(state.mastersProgress))
+  localStorage.setItem('masteryClaimed', JSON.stringify(state.masteryClaimed))
+  localStorage.setItem('masteryRewardsClaimed', state.masteryRewardsClaimed)
   localStorage.setItem('mastersGamesCompleted', state.mastersGamesCompleted)
+  localStorage.setItem('passStars', state.passStars)
+  localStorage.setItem('passStarsTraded', state.passStarsTraded)
+  localStorage.setItem('passPremium', state.passPremium)
+  localStorage.setItem('passFreeClaimed', state.passFreeClaimed)
+  localStorage.setItem('passPremiumClaimed', state.passPremiumClaimed)
+  localStorage.setItem('trophies', state.trophies)
+  localStorage.setItem('eventDailyDate', state.eventDailyDate)
+  localStorage.setItem('eventDailyTasks', JSON.stringify(state.eventDailyTasks))
+  localStorage.setItem('eventTasksWeek', state.eventTasksWeek)
+  localStorage.setItem('eventTasks', JSON.stringify(state.eventTasks))
+  localStorage.setItem('passDailyCreditDate', state.passDailyCreditDate)
   localStorage.setItem('bossAttemptsLeft', state.bossAttemptsLeft)
   localStorage.setItem('bossSolvedWeek', state.bossSolvedWeek)
   localStorage.setItem('bossSolvedTotal', state.bossSolvedTotal)

@@ -12,6 +12,7 @@ import { recordStreakSolve } from './day-streak.js'
 import { checkAchievements } from './achievements.js'
 import { soundAchievement } from './audio.js'
 import { launchConfetti } from './confetti.js'
+import { addPassStars, trackEventTask } from './masters-event.js'
 
 const MIN_RATING = 2300
 const MAX_ATTEMPTS = 3
@@ -137,6 +138,8 @@ export function bossSolved() {
     `👑 Porazil si puzzle týždňa! +${REWARD_DIAMONDS} 💎 +${REWARD_COINS} 🪙`
   document.getElementById('refreshBtn').style.display = 'none'
   checkAchievements()
+  trackEventTask('boss_solved')
+  addPassStars(3, 'Puzzle týždňa')
 }
 
 export function exitBoss() {
