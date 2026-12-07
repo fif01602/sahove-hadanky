@@ -185,7 +185,7 @@ body.light .nu-part b { color: #1e1b4b; }
 .event-ticket.full { filter: none; opacity: 1; }
 .event-ticket-next { font-size: 12px; color: rgba(255, 255, 255, 0.75); font-variant-numeric: tabular-nums; }
 
-.event-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.event-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin-bottom: 12px; }
 #eventModal .event-tab { padding: 8px; font-size: 14px; font-weight: bold; border-radius: 10px; }
 #eventModal .event-tab.active {
   background: rgba(248, 113, 113, 0.35);

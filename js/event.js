@@ -12,6 +12,7 @@ import { applyBoardTheme } from './board-theme.js'
 import { treeTabHtml, handleTreeClick } from './xmas-tree.js'
 import { adventTabHtml, handleAdventClick, hasAdventWindowWaiting } from './advent.js'
 import { checkAchievements } from './achievements.js'
+import { fireworkTabHtml, handleFireworkClick, afterFireworkRender, isFireworkReleased } from './firework.js'
 
 export const EVENT = {
   id: 'xmas2026',
@@ -139,6 +140,12 @@ export function closeEvent() {
 }
 
 function onModalClick(e) {
+  const fwEl = e.target.closest('[data-fw]')
+  if (fwEl) {
+    const launch = handleFireworkClick(fwEl) === 'launch'
+    renderEvent(launch)
+    return
+  }
   const adventEl = e.target.closest('[data-advent]')
   if (adventEl) {
     handleAdventClick(adventEl)
@@ -164,7 +171,9 @@ function onModalClick(e) {
   renderEvent()
 }
 
-function renderEvent() {
+function renderEvent(launchFirework = false) {
+  // Ohňostroj je mini update — záložka sa ukáže až od jeho vydania.
+  if (activeTab === 'firework' && !isFireworkReleased()) activeTab = 'game'
   const modal = document.getElementById('eventModal')
   modal.innerHTML = `
     <div id="eventHeader"></div>
@@ -172,17 +181,20 @@ function renderEvent() {
       <button class="event-tab ${activeTab === 'game' ? 'active' : ''}" data-event="tab" data-tab="game">🎮 Hra</button>
       <button class="event-tab ${activeTab === 'tree' ? 'active' : ''}" data-event="tab" data-tab="tree">🎄 Stromček</button>
       <button class="event-tab ${activeTab === 'advent' ? 'active' : ''} ${hasAdventWindowWaiting() ? 'has-dot' : ''}" data-event="tab" data-tab="advent">📅 Kalendár</button>
+      ${isFireworkReleased() ? `<button class="event-tab ${activeTab === 'firework' ? 'active' : ''}" data-event="tab" data-tab="firework">🎆 Ohňostroj</button>` : ''}
       <button class="event-tab ${activeTab === 'shop' ? 'active' : ''}" data-event="tab" data-tab="shop">🛍 Obchod</button>
     </div>
     <div id="eventContent">${tabContentHtml()}</div>
   `
   renderHeader()
+  if (activeTab === 'firework') afterFireworkRender(launchFirework)
 }
 
 function tabContentHtml() {
   if (activeTab === 'game') return gameHtml()
   if (activeTab === 'tree') return treeTabHtml()
   if (activeTab === 'advent') return adventTabHtml()
+  if (activeTab === 'firework') return fireworkTabHtml()
   return shopHtml()
 }
 
