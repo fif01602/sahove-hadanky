@@ -8,7 +8,7 @@ import { addCoins, addDiamonds } from './coins.js'
 import { itemById, renderProfile } from './shop.js'
 
 // posledná úroveň passu (= počet majstrov)
-const LAST_LEVEL = 42
+const LAST_LEVEL = 59
 
 export const MASTERY_REWARDS = [
   { coins: 50, diamonds: 5 },
@@ -23,7 +23,7 @@ export const MASTERY_REWARDS = [
   ...extraLevels(),
 ]
 
-// Úrovne 10 – 42 (pre ďalších majstrov): mince a diamanty, každá 5. úroveň exkluzívna vec,
+// Úrovne 10 – 59 (pre ďalších majstrov): mince a diamanty, každá 5. úroveň exkluzívna vec,
 // posledná úroveň = ikona Legenda + 100 💎
 function extraLevels() {
   const special = { 10: ['board_mastery'], 15: ['pieces_mastery'], 20: ['effect_crowns'], 25: ['name_legend'], [LAST_LEVEL]: ['icon_legend'] }
