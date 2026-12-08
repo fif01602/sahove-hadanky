@@ -12,7 +12,9 @@ import { toggleHistory, replayPuzzle } from './history.js'
 import { toggleFavorite, toggleFavoritesPanel, playFavorite, removeFavorite } from './favorites.js'
 import { startDailyChallenge, exitDailyChallenge, setDailyButtonShareMode } from './daily-challenge.js'
 import { shareDailyResult } from './share.js'
-import { initSettings, toggleSound, toggleAnimations, toggleTips } from './settings.js'
+import { initSettings, toggleSound, toggleAnimations, toggleTips, toggleCoords } from './settings.js'
+import { initEndgames, openEndgames, closeEndgames } from './endgame.js'
+import { initCoordTrainer, openCoordTrainer, closeCoordTrainer } from './coord-trainer.js'
 import { initTipOfDay } from './tips.js'
 import { initWeeklySummary } from './day-stats.js'
 import { startBoss, exitBoss, updateBossButton } from './boss.js'
@@ -74,6 +76,11 @@ const actions = {
   toggleSound,
   toggleAnimations,
   toggleTips,
+  toggleCoords,
+  openEndgames,
+  closeEndgames,
+  openCoordTrainer,
+  closeCoordTrainer,
   startBoss,
   exitBoss,
   claimLoginReward,
@@ -199,6 +206,8 @@ initLoginRewards()
 initEvent()
 initNextUpdate()
 initTipOfDay()
+initEndgames()
+initCoordTrainer()
 initWeeklySummary()
 
 fetch('puzzles.json')

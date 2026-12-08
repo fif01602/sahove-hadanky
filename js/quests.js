@@ -4,6 +4,7 @@ import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { addCoins } from './coins.js'
 import { checkAchievements } from './achievements.js'
+import { renderMonthly } from './monthly.js'
 
 const DAILY_QUEST_POOL = [
   { id: 'd_solve3',   label: '🧩 Vyrieš 3 puzzle',                       type: 'solve',           target: 3,  reward: 5, difficulty: 'easy' },
@@ -140,6 +141,7 @@ export function renderQuests() {
   if (!dailyEl || !weeklyEl) return
   dailyEl.innerHTML = state.dailyQuests.map(questItemHtml).join('')
   weeklyEl.innerHTML = state.weeklyQuests.map(questItemHtml).join('')
+  renderMonthly()
 }
 
 export function toggleQuests() {

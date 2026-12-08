@@ -129,8 +129,8 @@ export function removeHighlights() {
 
 export function highlightMove(from, to) {
   removeHighlights()
-  const fromSquare = document.querySelector('.square-' + from)
-  const toSquare = document.querySelector('.square-' + to)
+  const fromSquare = document.querySelector('#board .square-' + from)
+  const toSquare = document.querySelector('#board .square-' + to)
   if (fromSquare) fromSquare.style.background = '#f7ec74'
   if (toSquare) toSquare.style.background = '#f7ec74'
 }
@@ -161,7 +161,7 @@ export function showHint() {
   state.hintTaken = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
   const from = expectedMove.substring(0, 2)
-  const fromSquare = document.querySelector('.square-' + from)
+  const fromSquare = document.querySelector('#board .square-' + from)
   if (fromSquare) fromSquare.style.background = '#74c0f7'
   setTimeout(() => { removeHighlights() }, 1500)
   state.streak = 0
