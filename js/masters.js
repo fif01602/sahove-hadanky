@@ -18,6 +18,7 @@ import { showAchievementPopup } from './popup.js'
 import { claimMasteryRewards, masteryPassHtml } from './mastery-pass.js'
 import { clearBoardSelection } from './board-input.js'
 import { MASTERS } from './masters-data.js'
+import { quizHtml, quizAfterRender, handleQuizClick } from './masters-quiz.js'
 import { WEEKLY_GAMES } from './weekly-games-data.js'
 import { addPassStars, trackEventTask, weeklyGameFinished, openMastersEvent } from './masters-event.js'
 
@@ -57,6 +58,8 @@ export function initMasters() {
   document.getElementById('mastersBtn').style.display = isMastersReleased() ? '' : 'none'
   claimMasteryRewards() // dorovná odmeny, ak by sa niekedy nepripísali
   document.getElementById('mastersModal').addEventListener('click', e => {
+    const q = e.target.closest('[data-quiz]')
+    if (q) { if (handleQuizClick(q)) renderPicker(); return }
     const el = e.target.closest('[data-masters]')
     if (!el) return
     if (el.dataset.masters === 'close') closeMastersPicker()
@@ -150,12 +153,18 @@ function renderPicker() {
     <div class="ms-tabs">
       <button class="ms-tab ${pickerTab === 'masters' ? 'active' : ''}" data-masters="tab" data-tab="masters">♟ Majstri</button>
       <button class="ms-tab ${pickerTab === 'mastery' ? 'active' : ''}" data-masters="tab" data-tab="mastery">🎓 Mastery pass</button>
+      <button class="ms-tab ${pickerTab === 'quiz' ? 'active' : ''}" data-masters="tab" data-tab="quiz">❓ Kto to zahral?</button>
     </div>`
   const head = `
     <div class="ms-head"><div class="ms-title">♟ Exploring Masters</div>
       <button class="ms-close" data-masters="close">✕</button></div>${tabs}`
   if (pickerTab === 'mastery') {
     modal.innerHTML = head + masteryPassHtml(MASTERS.length)
+    return
+  }
+  if (pickerTab === 'quiz') {
+    modal.innerHTML = head + quizHtml()
+    quizAfterRender()
     return
   }
   modal.innerHTML = head + `

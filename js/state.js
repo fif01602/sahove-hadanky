@@ -169,6 +169,7 @@ export const state = {
   // tréning koncoviek, súradníc a mesačná výzva — viď endgame.js, coord-trainer.js, monthly.js
   endgameStars: JSON.parse(localStorage.getItem('endgameStars')) || {},     // { idKoncovky: 1–3 }
   coordBest: parseInt(localStorage.getItem('coordBest')) || 0,
+  quizBest: parseInt(localStorage.getItem('quizBest')) || 0,              // kvíz „Kto to zahral?“ (z 10)
   monthKey: localStorage.getItem('monthKey') || '',                        // 'YYYY-MM'
   monthSolved: parseInt(localStorage.getItem('monthSolved')) || 0,
   monthClaimed: parseInt(localStorage.getItem('monthClaimed')) || 0,       // koľko stupňov odmien už je pripísaných
@@ -245,6 +246,7 @@ export function saveAll() {
   localStorage.setItem('equippedEffect', state.equippedEffect)
   localStorage.setItem('endgameStars', JSON.stringify(state.endgameStars))
   localStorage.setItem('coordBest', state.coordBest)
+  localStorage.setItem('quizBest', state.quizBest)
   localStorage.setItem('monthKey', state.monthKey)
   localStorage.setItem('monthSolved', state.monthSolved)
   localStorage.setItem('monthClaimed', state.monthClaimed)
