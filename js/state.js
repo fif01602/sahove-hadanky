@@ -166,6 +166,12 @@ export const state = {
   weeklySummaryWeek: localStorage.getItem('weeklySummaryWeek') || '',       // týždeň, v ktorom sa už ukázal súhrn
   tipClosedDate: localStorage.getItem('tipClosedDate') || '',
   equippedEffect: localStorage.getItem('equippedEffect') || 'effect_confetti',
+  // tréning koncoviek, súradníc a mesačná výzva — viď endgame.js, coord-trainer.js, monthly.js
+  endgameStars: JSON.parse(localStorage.getItem('endgameStars')) || {},     // { idKoncovky: 1–3 }
+  coordBest: parseInt(localStorage.getItem('coordBest')) || 0,
+  monthKey: localStorage.getItem('monthKey') || '',                        // 'YYYY-MM'
+  monthSolved: parseInt(localStorage.getItem('monthSolved')) || 0,
+  monthClaimed: parseInt(localStorage.getItem('monthClaimed')) || 0,       // koľko stupňov odmien už je pripísaných
 
   // denná odmena za prihlásenie — viď login-rewards.js
   loginDay: parseInt(localStorage.getItem('loginDay')) || 0,      // ktorý deň kolotoča (0–6) je na rade
@@ -237,6 +243,11 @@ export function saveAll() {
   localStorage.setItem('weeklySummaryWeek', state.weeklySummaryWeek)
   localStorage.setItem('tipClosedDate', state.tipClosedDate)
   localStorage.setItem('equippedEffect', state.equippedEffect)
+  localStorage.setItem('endgameStars', JSON.stringify(state.endgameStars))
+  localStorage.setItem('coordBest', state.coordBest)
+  localStorage.setItem('monthKey', state.monthKey)
+  localStorage.setItem('monthSolved', state.monthSolved)
+  localStorage.setItem('monthClaimed', state.monthClaimed)
   localStorage.setItem('loginDay', state.loginDay)
   localStorage.setItem('loginLastClaim', state.loginLastClaim)
   localStorage.setItem('eventTickets', state.eventTickets)

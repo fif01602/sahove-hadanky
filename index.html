@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/firework.css">
   <link rel="stylesheet" href="css/pieces.css">
   <link rel="stylesheet" href="css/extras.css">
+  <link rel="stylesheet" href="css/minigames.css">
   <link rel="stylesheet" href="css/board-themes.css">
   <link rel="stylesheet" href="css/themes-light.css">
   <link rel="stylesheet" href="css/themes-night.css">
@@ -124,6 +125,10 @@
   <div id="profileModal" class="glass" role="dialog" aria-label="Môj profil"></div>
   <div id="shopBackdrop" data-action="closeShop"></div>
   <div id="shopModal" class="glass" role="dialog" aria-label="Obchod"></div>
+  <div id="endgameBackdrop" class="mx-backdrop" data-action="closeEndgames"></div>
+  <div id="endgameModal" class="glass mx-modal" role="dialog" aria-label="Tréning koncoviek"></div>
+  <div id="coordBackdrop" class="mx-backdrop" data-action="closeCoordTrainer"></div>
+  <div id="coordModal" class="glass mx-modal" role="dialog" aria-label="Tréning súradníc"></div>
   <div id="eventBackdrop" data-action="closeEvent"></div>
   <div id="eventModal" class="glass" role="dialog" aria-label="Vianočný event"></div>
 
@@ -143,6 +148,7 @@
       <button id="soundToggle" data-action="toggleSound" data-keep-open>🔊 Zvuk: zapnutý</button>
       <button id="animToggle" data-action="toggleAnimations" data-keep-open>✨ Animácie: zapnuté</button>
       <button id="tipsToggle" data-action="toggleTips" data-keep-open>💡 Tip dňa: zapnutý</button>
+      <button id="coordsToggle" data-action="toggleCoords" data-keep-open>🔤 Súradnice: zapnuté</button>
     </div>
 
     <div class="quest-group-label">🎮 Herné módy</div>
@@ -164,6 +170,12 @@
       </button>
       <button id="aiBtn" data-action="startAiMode">
         🤖 Hráč vs Počítač
+      </button>
+      <button id="endgameBtn" data-action="openEndgames">
+        🏁 Koncovky
+      </button>
+      <button id="coordBtn" data-action="openCoordTrainer">
+        🎯 Súradnice
       </button>
       <button id="bossBtn" data-action="startBoss">
         👑 Puzzle týždňa
@@ -268,6 +280,8 @@
     <div id="dailyQuestsList"></div>
     <div class="quest-group-label">🗓 Týždenné</div>
     <div id="weeklyQuestsList"></div>
+    <div class="quest-group-label">📆 Mesačná výzva</div>
+    <div id="monthlyChallenge"></div>
   </div>
 
   <div id="historyPanel" class="glass">

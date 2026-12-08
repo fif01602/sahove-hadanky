@@ -26,7 +26,7 @@ export function clearBoardSelection() {
 
 function showDotsFor(square) {
   game.moves({ square, verbose: true }).forEach(m => {
-    const targetSquare = document.querySelector('.square-' + m.to)
+    const targetSquare = document.querySelector('#board .square-' + m.to)
     if (!targetSquare) return
     const dot = document.createElement('div')
     dot.className = m.captured ? 'move-dot-capture' : 'move-dot'
@@ -81,7 +81,7 @@ export function handleDrop(source, target) {
     clearBoardSelection()
     if (!wasSelected) {
       selectedSquare = source
-      const squareEl = document.querySelector('.square-' + source)
+      const squareEl = document.querySelector('#board .square-' + source)
       if (squareEl) squareEl.classList.add('square-selected')
       showDotsFor(source)
     }
