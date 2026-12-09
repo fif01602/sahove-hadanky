@@ -4,6 +4,7 @@ import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuz
 import { soundCorrect, soundSolved, soundWrong } from './audio.js'
 import { addDiamonds } from './coins.js'
 import { checkAchievements } from './achievements.js'
+import { activeRival, rivalPersona, onRivalGameOver, renderRivals, RIVALS, isUnlocked } from './rivals.js'
 
 // Diamanty za výsledok podľa obtiažnosti počítača (prehra = nič).
 const AI_DIAMOND_REWARDS = {
@@ -87,7 +88,8 @@ function updateMaterialDisplay() {
 
   playerEl.innerHTML = '🧑 Ty: ' + render(capturedByPlayer, opponentColor) +
     (advantage > 0 ? ' <b>+' + advantage + '</b>' : '')
-  computerEl.innerHTML = '🤖 Počítač: ' + render(capturedByComputer, state.aiPlayerColor) +
+  const r = activeRival()
+  computerEl.innerHTML = (r ? r.avatar + ' ' + r.name + ': ' : '🤖 Počítač: ') + render(capturedByComputer, state.aiPlayerColor) +
     (advantage < 0 ? ' <b>+' + (-advantage) + '</b>' : '')
 }
 
@@ -113,6 +115,7 @@ export function startAiMode() {
 
   updateColorButtons()
   updateDifficultyButtons()
+  renderRivals()
   newAiGame()
 }
 
@@ -130,13 +133,40 @@ export function setAiDifficulty(depth) {
   newAiGame()
 }
 
+// ---------- súperi (rivals.js) ----------
+
+export function setRivalMode(on) {
+  state.aiRivalMode = on
+  if (on && !state.aiRival) state.aiRival = RIVALS[0].id
+  saveAll()
+  renderRivals()
+  updateDifficultyButtons()
+  newAiGame()
+}
+
+export function selectRival(id) {
+  const i = RIVALS.findIndex(r => r.id === id)
+  if (i < 0 || !isUnlocked(i)) return
+  state.aiRival = id
+  saveAll()
+  renderRivals()
+  newAiGame()
+}
+
+// Hĺbka pre odmeny a štatistiky: súper s hĺbkou 4 sa ráta ako „ťažký“ (3).
+const currentDepth = () => {
+  const r = activeRival()
+  return r ? Math.min(r.depth, 3) : state.aiDifficulty
+}
+
 export function newAiGame() {
   game.reset()
   board.orientation(state.aiPlayerColor === 'w' ? 'white' : 'black')
   board.position(game.fen(), true)
   removeHighlights()
   state.aiThinking = false
-  document.getElementById('status').innerHTML = ''
+  const rival = activeRival()
+  document.getElementById('status').innerHTML = rival ? `${rival.avatar} <i>„${rival.hi}“</i>` : ''
   updateAiScoreLabel()
   updateMaterialDisplay()
   updateTurn()
@@ -165,35 +195,52 @@ export function handleAiPlayerMove(source, target) {
 
 function triggerAiMove() {
   state.aiThinking = true
-  document.getElementById('status').innerHTML = '🤖 Počítač premýšľa...'
+  const r = activeRival()
+  document.getElementById('status').innerHTML = r ? r.avatar + ' ' + r.name + ' premýšľa...' : '🤖 Počítač premýšľa...'
   pendingRequestId++
-  aiWorker.postMessage({ fen: game.fen(), depth: state.aiDifficulty, requestId: pendingRequestId })
+  aiWorker.postMessage({
+    fen: game.fen(),
+    depth: r ? r.depth : state.aiDifficulty,
+    persona: r ? rivalPersona(r) : null,
+    requestId: pendingRequestId,
+  })
 }
 
 function checkAiGameOver() {
   if (!game.game_over()) return false
 
   let message
+  const rival = activeRival()
+  const depth = currentDepth()
   if (game.in_checkmate()) {
     // Na ťahu (game.turn()) je strana, ktorá dostala mat.
     const winnerIsPlayer = game.turn() !== state.aiPlayerColor
     if (winnerIsPlayer) {
       state.aiWins++
-      state.aiWinsByDifficulty[state.aiDifficulty] = (state.aiWinsByDifficulty[state.aiDifficulty] || 0) + 1
+      state.aiWinsByDifficulty[depth] = (state.aiWinsByDifficulty[depth] || 0) + 1
       if (state.aiPlayerColor === 'b') state.aiWinsAsBlack++
-      const reward = AI_DIAMOND_REWARDS[state.aiDifficulty].win
-      addDiamonds(reward)
-      message = '🏆 Vyhral si! Dal si mat počítaču. 💎 +' + reward
+      if (rival) {
+        message = onRivalGameOver(rival, 'win', AI_DIAMOND_REWARDS[depth])
+        renderRivals()
+      } else {
+        const reward = AI_DIAMOND_REWARDS[depth].win
+        addDiamonds(reward)
+        message = '🏆 Vyhral si! Dal si mat počítaču. 💎 +' + reward
+      }
       soundSolved()
     } else {
       state.aiLosses++
-      message = '🤖 Prehral si — počítač ti dal mat.'
+      message = rival ? onRivalGameOver(rival, 'loss') : '🤖 Prehral si — počítač ti dal mat.'
     }
   } else {
     state.aiDraws++
-    const reward = AI_DIAMOND_REWARDS[state.aiDifficulty].draw
-    addDiamonds(reward)
-    message = '🤝 Remíza (' + drawReason() + '). 💎 +' + reward
+    if (rival) {
+      message = onRivalGameOver(rival, 'draw', AI_DIAMOND_REWARDS[depth], drawReason())
+    } else {
+      const reward = AI_DIAMOND_REWARDS[depth].draw
+      addDiamonds(reward)
+      message = '🤝 Remíza (' + drawReason() + '). 💎 +' + reward
+    }
   }
 
   saveAll()

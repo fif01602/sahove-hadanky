@@ -100,6 +100,14 @@ export const state = {
   // výhry podľa obtiažnosti { 1, 2, 3 } a výhry za čiernych (rátajú sa od zavedenia)
   aiWinsByDifficulty: JSON.parse(localStorage.getItem('aiWinsByDifficulty')) || { 1: 0, 2: 0, 3: 0 },
   aiWinsAsBlack: parseInt(localStorage.getItem('aiWinsAsBlack')) || 0,
+  // Súperi (rivals.js): režim súperov, vybraný súper, počet výhier nad každým
+  aiRivalMode: localStorage.getItem('aiRivalMode') !== '0',
+  aiRival: localStorage.getItem('aiRival') || null,
+  rivalsBeaten: JSON.parse(localStorage.getItem('rivalsBeaten')) || {},
+  // Blitz duel (duel.js)
+  duelsPlayed: parseInt(localStorage.getItem('duelsPlayed')) || 0,
+  duelWins: parseInt(localStorage.getItem('duelWins')) || 0,
+  duelPerfect: parseInt(localStorage.getItem('duelPerfect')) || 0,
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
@@ -214,6 +222,12 @@ export function saveAll() {
   localStorage.setItem('diamondsEarnedTotal', state.diamondsEarnedTotal)
   localStorage.setItem('aiWinsByDifficulty', JSON.stringify(state.aiWinsByDifficulty))
   localStorage.setItem('aiWinsAsBlack', state.aiWinsAsBlack)
+  localStorage.setItem('aiRivalMode', state.aiRivalMode ? '1' : '0')
+  if (state.aiRival) localStorage.setItem('aiRival', state.aiRival)
+  localStorage.setItem('rivalsBeaten', JSON.stringify(state.rivalsBeaten))
+  localStorage.setItem('duelsPlayed', state.duelsPlayed)
+  localStorage.setItem('duelWins', state.duelWins)
+  localStorage.setItem('duelPerfect', state.duelPerfect)
   localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
   localStorage.setItem('solvedAbove400', state.solvedAbove400)
   localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)

@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="css/trader.css">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/event.css">
+  <link rel="stylesheet" href="css/rivals.css">
+  <link rel="stylesheet" href="css/duel.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
   <link rel="stylesheet" href="css/profile.css">
@@ -127,6 +129,8 @@
   <div id="shopModal" class="glass" role="dialog" aria-label="Obchod"></div>
   <div id="endgameBackdrop" class="mx-backdrop" data-action="closeEndgames"></div>
   <div id="endgameModal" class="glass mx-modal" role="dialog" aria-label="Tréning koncoviek"></div>
+  <div id="duelBackdrop" class="mx-backdrop" data-action="closeDuel"></div>
+  <div id="duelModal" class="glass mx-modal" role="dialog" aria-label="Blitz duel"></div>
   <div id="calendarBackdrop" class="mx-backdrop" data-action="closeCalendar"></div>
   <div id="calendarModal" class="glass mx-modal" role="dialog" aria-label="Kalendár eventov"></div>
   <div id="coordBackdrop" class="mx-backdrop" data-action="closeCoordTrainer"></div>
@@ -172,6 +176,9 @@
       </button>
       <button id="aiBtn" data-action="startAiMode">
         🤖 Hráč vs Počítač
+      </button>
+      <button id="duelBtn" data-action="openDuel" style="display:none">
+        ⚔️ Blitz duel
       </button>
       <button id="endgameBtn" data-action="openEndgames">
         🏁 Koncovky
@@ -236,18 +243,21 @@
       <div id="aiMaterialPlayer">🧑 Ty:</div>
       <div id="aiMaterialComputer">🤖 Počítač:</div>
     </div>
+    <div id="aiRivals"></div>
     <div class="quest-group-label">Hráš za</div>
     <div class="btn-row">
       <button class="diff-btn" data-action="aiSetColor" data-color="w">⚪ Bieleho</button>
       <button class="diff-btn" data-action="aiSetColor" data-color="b">⚫ Čierneho</button>
     </div>
-    <div class="quest-group-label">Obtiažnosť</div>
-    <div class="btn-row">
-      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="1">🟢 Ľahká</button>
-      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="2">🟡 Stredná</button>
-      <button class="diff-btn" data-action="aiSetDifficulty" data-depth="3">🔴 Ťažká</button>
+    <div id="aiDiffBox">
+      <div class="quest-group-label">Obtiažnosť</div>
+      <div class="btn-row">
+        <button class="diff-btn" data-action="aiSetDifficulty" data-depth="1">🟢 Ľahká</button>
+        <button class="diff-btn" data-action="aiSetDifficulty" data-depth="2">🟡 Stredná</button>
+        <button class="diff-btn" data-action="aiSetDifficulty" data-depth="3">🔴 Ťažká</button>
+      </div>
+      <p id="aiRewardLabel"></p>
     </div>
-    <p id="aiRewardLabel"></p>
     <div class="btn-row" style="margin-top:10px;">
       <button data-action="newAiGame">🔄 Nová hra</button>
       <button data-action="exitAiMode">🚪 Ukončiť</button>

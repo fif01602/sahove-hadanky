@@ -4,6 +4,7 @@ import { showAchievementPopup } from './popup.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
 import { addDiamonds } from './coins.js'
 import { MASTERS } from './masters-data.js'
+import { RIVALS } from './rivals.js'
 
 const TRACKED_THEME_COUNT = Object.keys(PUZZLE_THEMES).filter(t => t !== 'all').length
 
@@ -115,6 +116,14 @@ export const ACHIEVEMENTS = [
   { id: 'ai_win_medium', label: '🤖 Stredná trieda', desc: 'Porazil si stredný počítač', level: 2, check: () => state.aiWinsByDifficulty[2] >= 1 },
   { id: 'ai_win_hard', label: '🤖 Premožiteľ strojov', desc: 'Porazil si ťažký počítač', title: 'Premožiteľ strojov', level: 3, check: () => state.aiWinsByDifficulty[3] >= 1 },
   { id: 'ai_win_hard_10', label: '🤖 Kráľ strojov', desc: 'Porazil si ťažký počítač 10-krát', title: 'Kráľ strojov', level: 5, check: () => state.aiWinsByDifficulty[3] >= 10 },
+  { id: 'rival_1', label: '🐣 Prvý súper', desc: 'Porazil si Pepka', level: 1, check: () => (state.rivalsBeaten.pepko || 0) >= 1 },
+  { id: 'rival_4', label: '🧙 Polovica cesty', desc: 'Porazil si Deda Jozefa', level: 2, check: () => (state.rivalsBeaten.jozef || 0) >= 1 },
+  { id: 'rival_robo', label: '🤖 Silnejší ako stroj', desc: 'Porazil si Robo X', title: 'Premožiteľ Roba', level: 4, check: () => (state.rivalsBeaten.robo || 0) >= 1 },
+  { id: 'rival_all', label: '👑 Kráľ súperov', desc: 'Porazil si všetkých súperov vrátane Veľmajstra Kráľa', title: 'Lovec súperov', level: 5, check: () => RIVALS.every(r => (state.rivalsBeaten[r.id] || 0) >= 1) },
+  { id: 'duel_1', label: '⚔️ Prvý duel', desc: 'Odohral si Blitz duel', level: 1, check: () => state.duelsPlayed >= 1 },
+  { id: 'duel_win_1', label: '🤺 Víťaz duelu', desc: 'Vyhral si výzvu na Blitz duel', level: 2, check: () => state.duelWins >= 1 },
+  { id: 'duel_win_10', label: '🤺 Duelant', desc: 'Vyhral si 10 výziev na Blitz duel', title: 'Duelant', level: 4, check: () => state.duelWins >= 10 },
+  { id: 'duel_perfect', label: '⚡ Bleskový perfekcionista', desc: 'Vyriešil si v Blitz dueli všetkých 10 úloh', level: 3, check: () => state.duelPerfect >= 1 },
   { id: 'ai_win_black', label: '⚫ Za čiernych', desc: 'Porazil si počítač, keď si hral za čiernych', level: 2, check: () => state.aiWinsAsBlack >= 1 },
 
   // mince a diamanty (celkovo zarobené, míňanie v obchode ich nezníži)
