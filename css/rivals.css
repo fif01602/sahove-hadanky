@@ -1,0 +1,61 @@
+/* SÚPERI v hre proti počítaču (rivals.js) */
+
+#aiRivals:empty { display: none; }
+.rv-tabs { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+.rv-count { font-size: 11px; opacity: 0.75; margin-left: 2px; }
+
+.rv-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+.rv-card {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 24px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.rv-card.active { outline: 2px solid #a78bfa; background: rgba(167, 139, 250, 0.25); }
+.rv-card.locked { opacity: 0.4; cursor: not-allowed; }
+.rv-card.beaten:not(.active) { background: rgba(74, 222, 128, 0.12); }
+.rv-check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  font-size: 11px;
+  background: #16a34a;
+  color: #fff;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.rv-detail {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: rgba(167, 139, 250, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+.rv-big { font-size: 40px; }
+.rv-info { flex: 1; min-width: 0; }
+.rv-name { font-weight: bold; }
+.rv-role { margin-left: 6px; font-size: 11px; font-weight: normal; opacity: 0.7; }
+.rv-desc { font-size: 12px; opacity: 0.85; margin: 2px 0; }
+.rv-reward { font-size: 12px; color: #fcd34d; }
+
+body.light .rv-reward { color: #b45309; }
+body.light .rv-detail { background: rgba(167, 139, 250, 0.15); }

@@ -22,7 +22,7 @@ import { initLoginRewards, claimLoginReward } from './login-rewards.js'
 import { startPuzzleRush, exitPuzzleRush, startSurvival } from './puzzle-rush.js'
 import { startTraining, exitTraining } from './training.js'
 import { startBlunderMode, exitBlunderMode, guessGood, guessBlunder } from './blunder-detective.js'
-import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty } from './vs-computer.js'
+import { startAiMode, exitAiMode, newAiGame, setAiColor, setAiDifficulty, setRivalMode, selectRival } from './vs-computer.js'
 import { updateBonusPoints, updateBestStreak, updateTotalSolved, updateProgressBar } from './stats-ui.js'
 import { updateCoinsDisplay, updateDiamondsDisplay } from './coins.js'
 import { displayPlayerRating } from './rating.js'
@@ -34,6 +34,7 @@ import { initShop, openShop, closeShop } from './shop.js'
 import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
+import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -79,6 +80,8 @@ const actions = {
   toggleCoords,
   openEndgames,
   openCalendar,
+  openDuel,
+  closeDuel,
   closeCalendar,
   closeEndgames,
   openCoordTrainer,
@@ -127,6 +130,8 @@ const actions = {
   setThemeFilter: el => setThemeFilter(el.dataset.theme),
   aiSetColor: el => setAiColor(el.dataset.color),
   aiSetDifficulty: el => setAiDifficulty(parseInt(el.dataset.depth, 10)),
+  rivalMode: el => setRivalMode(el.dataset.on === '1'),
+  rivalSelect: el => selectRival(el.dataset.id),
   replayPuzzle: el => replayPuzzle(parseInt(el.dataset.arg, 10)),
   playFavorite: el => playFavorite(parseInt(el.dataset.arg, 10)),
   removeFavorite: el => removeFavorite(parseInt(el.dataset.arg, 10)),
@@ -208,6 +213,7 @@ initLoginRewards()
 initEvent()
 initTipOfDay()
 initEndgames()
+initDuel()
 initCoordTrainer()
 initWeeklySummary()
 
@@ -215,6 +221,7 @@ fetch('puzzles.json')
   .then(response => response.json())
   .then(data => {
     state.allPuzzles = data
+    checkDuelLink()
 
     const today = getTodayString()
     if (state.dailyCompleted && state.lastDailyDate === today) {
