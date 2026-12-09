@@ -110,7 +110,7 @@ const ITEMS = [
   { id: 'frame_laurel',     type: 'frame', name: 'Vavrínový veniec',  value: 'frame-laurel',     price: 24, currency: 'trophies', rarity: 'event', event: 'masters2027' },
   { id: 'name_master_gold', type: 'name',  name: 'Zlato majstrov',    value: 'name-master-gold', price: 30, currency: 'trophies', rarity: 'event', event: 'masters2027' },
   { id: 'board_tournament', type: 'board', name: 'Turnajová šachovnica', value: 'tournament', price: 45, currency: 'trophies', rarity: 'event', event: 'masters2027' },
-  // odmena z 50. úrovne passu (bezplatná linka) — nepredáva sa
+  // odmena zo 100. (poslednej) úrovne passu (bezplatná linka) — nepredáva sa
   // MASTERY PASS (Exploring Masters) — len z passu za 🎓 mastery body, nepredávajú sa
   { id: 'icon_mastery_knight', type: 'icon',  name: 'Majstrovský jazdec', value: '♞︎', cls: 'piece piece-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },
   { id: 'frame_mastery',       type: 'frame', name: 'Majstrovský',        value: 'frame-mastery', price: null, currency: 'coins', rarity: 'event', event: 'mastery' },

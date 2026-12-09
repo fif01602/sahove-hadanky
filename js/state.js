@@ -42,7 +42,7 @@ export const state = {
 
   // event Majstri šachu (pass) — viď masters-event.js
   passStars: parseInt(localStorage.getItem('passStars')) || 0,               // všetky ⭐ získané počas eventu
-  passStarsTraded: parseInt(localStorage.getItem('passStarsTraded')) || 0,   // ⭐ vymenené za 🏆 (len nad 200)
+  passStarsTraded: parseInt(localStorage.getItem('passStarsTraded')) || 0,   // ⭐ vymenené za 🏆 (len nad 400)
   passPremium: localStorage.getItem('passPremium') === 'true',
   passFreeClaimed: parseInt(localStorage.getItem('passFreeClaimed')) || 0,   // posledná pripísaná úroveň (bezplatná)
   passPremiumClaimed: parseInt(localStorage.getItem('passPremiumClaimed')) || 0,

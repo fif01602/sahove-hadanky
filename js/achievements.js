@@ -166,7 +166,7 @@ export const ACHIEVEMENTS = [
   ...MASTER_ACHIEVEMENTS,
   // prémiový pass eventu Majstri šachu — dúhový titul „Majster“ (jediný dúhový titul v hre)
   { id: 'pass_master', label: '🏆 Majster', desc: 'Dokončil si prémiový pass eventu Majstri šachu', title: 'Majster', titleStyle: 'rainbow',
-    level: 5, check: () => state.passPremium && state.passStars >= 200 },
+    level: 5, check: () => state.passPremium && state.passStars >= 400 },
 
   // puzzle týždňa (boss)
   { id: 'boss_1',  label: '👑 Premožiteľ bossa', desc: 'Vyriešil si puzzle týždňa',        title: 'Premožiteľ bossa', level: 3, check: () => state.bossSolvedTotal >= 1 },

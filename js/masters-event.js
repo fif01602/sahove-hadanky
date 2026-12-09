@@ -1,8 +1,8 @@
 // EVENT „MAJSTRI ŠACHU“ (6. 1. 2027 20:00 – 16. 2. 2027 20:00) — spúšťa sa spolu
-// s Exploring Masters. Hlavná vec je PASS: 50 úrovní po 5 ⭐, bezplatná linka
+// s Exploring Masters. Hlavná vec je PASS: 100 úrovní po 4 ⭐, bezplatná linka
 // pre každého a prémiová za 100 💎. ⭐ sa získavajú za partie majstrov, dennú
 // výzvu, puzzle týždňa a eventové úlohy. Eventová mena: 🏆 trofeje (z passu
-// a z mini výmenníka, ktorý sa odomkne po 50. úrovni: 10 ⭐ = 1 🏆).
+// a z mini výmenníka, ktorý sa odomkne po 100. úrovni: 10 ⭐ = 1 🏆).
 //
 // Náhľad lokálne: localhost:53219/index.html?masters=1 (rovnaký ako Exploring Masters)
 
@@ -24,8 +24,8 @@ export const MASTERS_EVENT = {
   end: '2027-02-16T20:00:00',
 }
 
-const STARS_PER_LEVEL = 4  // 50 úrovní × 4 = 200 ⭐
-const MAX_LEVEL = 50
+const STARS_PER_LEVEL = 4  // 100 úrovní × 4 = 400 ⭐
+const MAX_LEVEL = 100
 const PREMIUM_PRICE = 100     // 💎
 const STARS_PER_TROPHY = 10   // mini výmenník
 const DAILY_TASK_STARS = 1
