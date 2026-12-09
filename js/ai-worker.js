@@ -90,12 +90,37 @@ function searchAtDepth(chess, depth, maximizing, deadline) {
 // pevná hĺbka = nepredvídateľný, niekedy aj desiatky sekúnd dlhý výpočet.
 // S časovým limitom appka vždy vráti najlepší ťah, aký stihla nájsť do
 // daného času — na pomalšom stroji jednoducho z menšej hĺbky.
-function findBestMove(chess, maxDepth, timeLimitMs) {
+// Štýl súpera (rivals.js) — malý bonus pre obľúbené ťahy na najvyššej úrovni.
+// Hodnoty sú v centipešiakoch (pešiak = 100), takže štýl rozhoduje len medzi
+// podobne dobrými ťahmi a súper kvôli nemu nezahodí figúru.
+function styleBonus(m, style, chess) {
+  if (!style) return 0
+  const early = parseInt(chess.fen().split(' ')[5], 10) <= 10 // prvých 10 ťahov (worker dostáva len FEN)
+  const castle = m.flags.includes('k') || m.flags.includes('q')
+  if (style === 'aggressive') return (m.captured ? 25 : 0) + (m.san.includes('+') ? 35 : 0)
+  if (style === 'defensive') return (castle ? 40 : 0) - (m.captured ? 10 : 0) - (early && m.piece === 'q' ? 20 : 0)
+  if (style === 'positional') {
+    const backRank = m.color === 'w' ? '1' : '8'
+    return (castle ? 30 : 0)
+      + ((m.piece === 'n' || m.piece === 'b') && m.from[1] === backRank ? 20 : 0)
+      + (m.piece === 'p' && 'de'.includes(m.from[0]) && early ? 15 : 0)
+      - (early && m.piece === 'q' ? 25 : 0)
+  }
+  return 0
+}
+
+function findBestMove(chess, maxDepth, timeLimitMs, persona) {
   const startMoves = orderMoves(chess.moves({ verbose: true }))
   if (startMoves.length === 0) return null
   if (startMoves.length === 1) return startMoves[0]
 
+  // Slabší súperi občas zahrajú úplne náhodný ťah.
+  if (persona && persona.random && Math.random() < persona.random) {
+    return startMoves[Math.floor(Math.random() * startMoves.length)]
+  }
+
   const maximizing = chess.turn() === 'w'
+  const sign = maximizing ? 1 : -1
   const deadline = Date.now() + timeLimitMs
   let bestMove = startMoves[0]
 
@@ -103,9 +128,13 @@ function findBestMove(chess, maxDepth, timeLimitMs) {
     const scored = searchAtDepth(chess, depth, maximizing, deadline)
     if (!scored) break // čas vypršal uprostred tejto hĺbky, ostáva výsledok z predošlej
 
+    if (persona && persona.style) {
+      for (const s of scored) s.score += sign * styleBonus(s.move, persona.style, chess)
+    }
     scored.sort((a, b) => maximizing ? b.score - a.score : a.score - b.score)
     const bestScore = scored[0].score
-    const epsilon = 20 // ~0.2 pešiaka tolerancia pre "rovnako dobré" ťahy
+    // ~0.2 pešiaka tolerancia pre "rovnako dobré" ťahy (súper má vlastnú)
+    const epsilon = persona && persona.eps !== undefined ? persona.eps : 20
     const topMoves = scored.filter(s => Math.abs(s.score - bestScore) <= epsilon)
     bestMove = topMoves[Math.floor(Math.random() * topMoves.length)].move
 
@@ -118,9 +147,9 @@ function findBestMove(chess, maxDepth, timeLimitMs) {
 const DIFFICULTY_TIME_LIMITS = { 1: 1000, 2: 1800, 3: 3000 }
 
 self.onmessage = function (e) {
-  const { fen, depth, requestId } = e.data
+  const { fen, depth, requestId, persona } = e.data
   const chess = new Chess(fen)
-  const timeLimitMs = DIFFICULTY_TIME_LIMITS[depth] || 1500
-  const move = findBestMove(chess, depth, timeLimitMs)
+  const timeLimitMs = (persona && persona.time) || DIFFICULTY_TIME_LIMITS[depth] || 1500
+  const move = findBestMove(chess, depth, timeLimitMs, persona)
   self.postMessage({ move, requestId })
 }
