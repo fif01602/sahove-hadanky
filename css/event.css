@@ -36,55 +36,6 @@
   50%      { box-shadow: 0 0 22px rgba(74, 222, 128, 0.4); }
 }
 
-/* ---------- ODPOČET DO ĎALŠIEHO UPDATU (pod bannerom) ---------- */
-#nextUpdate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: -6px auto 14px;
-}
-.next-update-card {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px 10px;
-  width: fit-content;
-  max-width: calc(100% - 24px);
-  padding: 6px 14px;
-  border-radius: 12px;
-  border: 1px dashed rgba(167, 139, 250, 0.6);
-  background: rgba(167, 139, 250, 0.1);
-  font-size: 13px;
-}
-#nextUpdate[hidden] { display: none; }
-.next-update-label { color: rgba(255, 255, 255, 0.7); }
-.next-update-note { flex-basis: 100%; text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.55); }
-.next-update-name {
-  font-weight: bold;
-  color: transparent;
-  background: linear-gradient(90deg, #c4b5fd, #fcd34d);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-.next-update-timer { display: inline-flex; gap: 4px; font-variant-numeric: tabular-nums; }
-.nu-part {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.25);
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.7);
-}
-.nu-part b { font-size: 13px; color: #fff; margin-right: 1px; }
-
-body.light .next-update-card { background: rgba(167, 139, 250, 0.15); border-color: rgba(109, 40, 217, 0.45); }
-body.light .next-update-label,
-body.light .next-update-note { color: #4c3d9e; }
-body.light .next-update-name { background-image: linear-gradient(90deg, #6d28d9, #b45309); }
-body.light .nu-part { background: rgba(255, 255, 255, 0.6); color: #4c3d9e; }
-body.light .nu-part b { color: #1e1b4b; }
-
 /* ---------- DENNÁ ODMENA ZA PRIHLÁSENIE (login-rewards.js) ---------- */
 #loginReward {
   display: flex;
@@ -330,3 +281,23 @@ body.light .nu-part b { color: #1e1b4b; }
   #eventBanner, .mg-gift, #eventModal.open, .mg-result { animation: none; }
   .mg-knight { transition: none; }
 }
+
+/* ---------- KALENDÁR EVENTOV (event-calendar.js) ---------- */
+.cal-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; text-align: left; }
+.cal-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  background: rgba(167, 139, 250, 0.08);
+}
+.cal-item.cal-live { border-color: rgba(74, 222, 128, 0.7); background: rgba(74, 222, 128, 0.1); }
+.cal-item.cal-past { opacity: 0.45; }
+.cal-icon { font-size: 26px; }
+.cal-body { flex: 1; min-width: 0; }
+.cal-name { font-weight: bold; }
+.cal-kind { margin-left: 8px; font-size: 11px; font-weight: normal; color: rgba(255, 255, 255, 0.6); }
+.cal-dates { font-size: 12px; color: rgba(255, 255, 255, 0.65); }
+.cal-status { font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }

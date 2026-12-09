@@ -33,7 +33,7 @@ import { initTrader, toggleTrader } from './trader.js'
 import { initShop, openShop, closeShop } from './shop.js'
 import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
-import { initNextUpdate } from './next-update.js'
+import { openCalendar, closeCalendar } from './event-calendar.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -78,6 +78,8 @@ const actions = {
   toggleTips,
   toggleCoords,
   openEndgames,
+  openCalendar,
+  closeCalendar,
   closeEndgames,
   openCoordTrainer,
   closeCoordTrainer,
@@ -204,7 +206,6 @@ initProfile()
 updateBossButton()
 initLoginRewards()
 initEvent()
-initNextUpdate()
 initTipOfDay()
 initEndgames()
 initCoordTrainer()
