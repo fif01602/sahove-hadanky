@@ -62,11 +62,13 @@ export function initDayStreak() {
 }
 
 // Volať po každom správne vyriešenom puzzle (normálny režim, tréning,
-// denná výzva, Rush). Za deň sa séria zvýši len raz.
-export function recordStreakSolve() {
+// denná výzva, Rush, akadémia). Za deň sa séria zvýši len raz.
+// clean: režimy s vlastnou šachovnicou (akadémia) povedia samy, či bolo riešenie bez nápovedy;
+// bez parametra sa použijú príznaky hlavného puzzle.
+export function recordStreakSolve(clean) {
   recordMonthlySolve()
   recordDay({ solved: 1 }) // štatistika dňa (týždenný súhrn, rekordy) — ráta sa každé vyriešené
-  if (state.hintTaken || state.solutionShown) return
+  if (clean === undefined ? (state.hintTaken || state.solutionShown) : !clean) return
   const today = getTodayString()
   if (state.lastStreakDay === today) return
 

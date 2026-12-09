@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/pieces.css">
   <link rel="stylesheet" href="css/extras.css">
   <link rel="stylesheet" href="css/minigames.css">
+  <link rel="stylesheet" href="css/academy.css">
   <link rel="stylesheet" href="css/board-themes.css">
   <link rel="stylesheet" href="css/themes-light.css">
   <link rel="stylesheet" href="css/themes-night.css">
@@ -120,6 +121,8 @@
   <div id="shopModal" class="glass" role="dialog" aria-label="Obchod"></div>
   <div id="endgameBackdrop" class="mx-backdrop" data-action="closeEndgames"></div>
   <div id="endgameModal" class="glass mx-modal" role="dialog" aria-label="Tréning koncoviek"></div>
+  <div id="academyBackdrop" class="mx-backdrop" data-action="closeAcademy"></div>
+  <div id="academyModal" class="glass mx-modal ac-modal" role="dialog" aria-label="Šachová akadémia"></div>
   <div id="coordBackdrop" class="mx-backdrop" data-action="closeCoordTrainer"></div>
   <div id="coordModal" class="glass mx-modal" role="dialog" aria-label="Tréning súradníc"></div>
   <div id="eventBackdrop" data-action="closeEvent"></div>
@@ -163,6 +166,9 @@
       </button>
       <button id="aiBtn" data-action="startAiMode">
         🤖 Hráč vs Počítač
+      </button>
+      <button id="academyBtn" data-action="openAcademy" style="display:none">
+        🎓 Šachová akadémia
       </button>
       <button id="endgameBtn" data-action="openEndgames">
         🏁 Koncovky

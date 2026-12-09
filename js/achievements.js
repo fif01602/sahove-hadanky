@@ -3,6 +3,19 @@ import { soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
 import { addDiamonds } from './coins.js'
+import { ACADEMY } from './academy-data.js'
+
+// 🎓 Šachová akadémia — pomocné počty pre achievementy
+const AC_LESSONS = ACADEMY.flatMap(c => c.lessons)
+const acDone = () => AC_LESSONS.filter(l => state.academyStars[l.id] > 0).length
+const acThree = () => AC_LESSONS.filter(l => state.academyStars[l.id] === 3).length
+const acExam = id => !!state.academyExams[id]
+// skúška kapitoly → titul (úroveň achievementu rastie s obtiažnosťou kapitoly)
+const AC_EXAM_TITLES = {
+  c1: ['Strojca matov', 1], c2: ['Zberateľ figúr', 1], c3: ['Pán vidličiek', 2],
+  c4: ['Majster väzieb', 2], c5: ['Majster prekvapení', 3], c6: ['Znalec matov', 3],
+  c7: ['Taktik', 4], c8: ['Kombinátor', 4], c9: ['Koncovkár', 4],
+}
 
 const TRACKED_THEME_COUNT = Object.keys(PUZZLE_THEMES).filter(t => t !== 'all').length
 
@@ -165,6 +178,19 @@ export const ACHIEVEMENTS = [
   { id: 'ev_icons_all',  label: '🎅 Vianočný zberateľ',  desc: 'Vlastníš všetkých 8 vianočných ikon z obchodu',    level: 3, check: () => ['tree', 'gift', 'cookie', 'bell', 'snowman', 'deer', 'star', 'santa'].every(k => state.ownedItems.includes('icon_xmas_' + k)) },
   { id: 'ev_advent_10',  label: '📅 Adventník',          desc: 'Otvoril si 10 okienok adventného kalendára',      level: 2, check: () => state.adventOpened.length >= 10 },
   { id: 'ev_advent_24',  label: '📅 Celý advent',        desc: 'Otvoril si všetkých 24 okienok adventného kalendára', title: 'Adventník', level: 4, check: () => state.adventOpened.length >= 24 },
+
+  // 🎓 Šachová akadémia
+  { id: 'ac_lesson_1',  label: '🎓 Prvá hodina',     desc: 'Dokončil si prvú lekciu Šachovej akadémie',  level: 1, check: () => acDone() >= 1 },
+  { id: 'ac_lesson_10', label: '🎓 Snaživý žiak',    desc: 'Dokončil si 10 lekcií akadémie',            level: 2, check: () => acDone() >= 10 },
+  { id: 'ac_lesson_all', label: '🎓 Všetky lekcie',  desc: 'Dokončil si všetkých ' + AC_LESSONS.length + ' lekcií akadémie', level: 4, check: () => acDone() >= AC_LESSONS.length },
+  { id: 'ac_three_10',  label: '⭐ Jednotkár',        desc: '10 lekcií akadémie na ⭐⭐⭐',                level: 2, check: () => acThree() >= 10 },
+  { id: 'ac_three_all', label: '⭐ Premiant',         desc: 'Všetky lekcie akadémie na ⭐⭐⭐',            title: 'Premiant', level: 5, check: () => acThree() >= AC_LESSONS.length },
+  ...ACADEMY.map(c => ({
+    id: 'ac_exam_' + c.id, label: c.icon + ' ' + AC_EXAM_TITLES[c.id][0],
+    desc: 'Splnil si skúšku kapitoly „' + c.name + '“ v akadémii',
+    title: AC_EXAM_TITLES[c.id][0], level: AC_EXAM_TITLES[c.id][1], check: () => acExam(c.id),
+  })),
+  { id: 'ac_graduate',  label: '🎓 Absolvent',        desc: 'Splnil si všetky skúšky Šachovej akadémie',  title: 'Absolvent akadémie', level: 5, check: () => ACADEMY.every(c => acExam(c.id)) },
 
   { id: 'night_owl',   label: '🦉 Nočná sova',   desc: 'Vyriešil si puzzle medzi polnocou a 4:00',  title: 'Nočná sova', level: 1, check: () => state.solvedAtNight },
   { id: 'early_bird',  label: '🐦 Ranné vtáča',  desc: 'Vyriešil si puzzle medzi 5:00 a 7:00',      level: 1, check: () => state.solvedAtDawn },

@@ -101,6 +101,8 @@ const ITEMS = [
   { id: 'icon_xmas_santa',   type: 'icon',  name: 'Mikuláš',   value: '🎅', price: 35, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
   // Exkluzívna — len z 24. okienka adventného kalendára, nepredáva sa (price: null)
   { id: 'icon_advent_angel', type: 'icon',  name: 'Anjel',     value: '👼', price: null, currency: 'gifts', rarity: 'event', event: 'advent2026' },
+  // Exkluzívna — za všetky skúšky Šachovej akadémie (academy.js), nepredáva sa
+  { id: 'icon_academy_grad', type: 'icon',  name: 'Absolvent', value: '🎓', price: null, currency: 'diamonds', rarity: 'event', event: 'academy' },
   { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 
   // ŠACHOVNICE — prvé štyri sú zadarmo, ostatné sa kupujú (farby v css/board-themes.css)

@@ -14,6 +14,7 @@ import { startDailyChallenge, exitDailyChallenge, setDailyButtonShareMode } from
 import { shareDailyResult } from './share.js'
 import { initSettings, toggleSound, toggleAnimations, toggleTips, toggleCoords } from './settings.js'
 import { initEndgames, openEndgames, closeEndgames } from './endgame.js'
+import { initAcademy, openAcademy, closeAcademy } from './academy.js'
 import { initCoordTrainer, openCoordTrainer, closeCoordTrainer } from './coord-trainer.js'
 import { initTipOfDay } from './tips.js'
 import { initWeeklySummary } from './day-stats.js'
@@ -79,6 +80,8 @@ const actions = {
   toggleCoords,
   openEndgames,
   closeEndgames,
+  openAcademy,
+  closeAcademy,
   openCoordTrainer,
   closeCoordTrainer,
   startBoss,
@@ -207,6 +210,7 @@ initEvent()
 initNextUpdate()
 initTipOfDay()
 initEndgames()
+initAcademy(openEndgames)
 initCoordTrainer()
 initWeeklySummary()
 
