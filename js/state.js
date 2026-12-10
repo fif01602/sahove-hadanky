@@ -110,6 +110,8 @@ export const state = {
   duelPerfect: parseInt(localStorage.getItem('duelPerfect')) || 0,
   // 🎟️ uplatnené promo kódy (promo.js) — ukladajú sa len hashe
   redeemedCodes: JSON.parse(localStorage.getItem('redeemedCodes')) || [],
+  // 👋 návod pre nových hráčov (tour.js) už videl
+  tourDone: localStorage.getItem('tourDone') === '1',
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
@@ -231,6 +233,7 @@ export function saveAll() {
   localStorage.setItem('duelWins', state.duelWins)
   localStorage.setItem('duelPerfect', state.duelPerfect)
   localStorage.setItem('redeemedCodes', JSON.stringify(state.redeemedCodes))
+  localStorage.setItem('tourDone', state.tourDone ? '1' : '0')
   localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
   localStorage.setItem('solvedAbove400', state.solvedAbove400)
   localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)
