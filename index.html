@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="css/event.css">
   <link rel="stylesheet" href="css/rivals.css">
   <link rel="stylesheet" href="css/duel.css">
+  <link rel="stylesheet" href="css/tourney.css">
+  <link rel="stylesheet" href="css/album.css">
+  <link rel="stylesheet" href="css/teacher.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -120,6 +123,7 @@
       <button data-action="toggleFavoritesPanel">⭐ Obľúbené</button>
       <button data-action="openShop" data-tab="promo">🎟️ Promo kód</button>
       <button data-action="startTour">❓ Návod</button>
+      <button id="teacherBtn" data-action="openTeacher" style="display:none">👩‍🏫 Režim učiteľa</button>
     </div>
     <div class="menu-secret">Dočítal si až sem? 👁️ Tajný kód: SOKOLIEOKO</div>
   </div>
@@ -138,6 +142,12 @@
   <div id="academyModal" class="glass mx-modal ac-modal" role="dialog" aria-label="Šachová akadémia"></div>
   <div id="duelBackdrop" class="mx-backdrop" data-action="closeDuel"></div>
   <div id="duelModal" class="glass mx-modal" role="dialog" aria-label="Blitz duel"></div>
+  <div id="tourneyBackdrop" class="mx-backdrop" data-action="closeTourney"></div>
+  <div id="tourneyModal" class="glass mx-modal" role="dialog" aria-label="Týždenný turnaj"></div>
+  <div id="albumBackdrop" class="mx-backdrop" data-action="closeAlbum"></div>
+  <div id="albumModal" class="glass mx-modal alb-modal" role="dialog" aria-label="Album kariet"></div>
+  <div id="teacherBackdrop" class="mx-backdrop" data-action="closeTeacher"></div>
+  <div id="teacherModal" class="glass mx-modal tc-modal" role="dialog" aria-label="Režim učiteľa"></div>
   <div id="calendarBackdrop" class="mx-backdrop" data-action="closeCalendar"></div>
   <div id="calendarModal" class="glass mx-modal" role="dialog" aria-label="Kalendár eventov"></div>
   <div id="coordBackdrop" class="mx-backdrop" data-action="closeCoordTrainer"></div>
@@ -189,6 +199,12 @@
       </button>
       <button id="duelBtn" data-action="openDuel" style="display:none">
         ⚔️ Blitz duel
+      </button>
+      <button id="tourneyBtn" data-action="openTourney" style="display:none">
+        🏆 Týždenný turnaj
+      </button>
+      <button id="albumBtn" data-action="openAlbum" style="display:none">
+        🃏 Album kariet
       </button>
       <button id="endgameBtn" data-action="openEndgames">
         🏁 Koncovky

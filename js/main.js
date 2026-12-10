@@ -38,6 +38,9 @@ import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
+import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
+import { initAlbum, openAlbum, closeAlbum } from './album.js'
+import { initTeacher, openTeacher, closeTeacher, checkTeacherLink } from './teacher.js'
 import { initSecrets } from './secrets.js'
 import { startTour, maybeStartTour } from './tour.js'
 
@@ -88,6 +91,12 @@ const actions = {
   openDuel,
   startTour,
   closeDuel,
+  openTourney,
+  closeTourney,
+  openAlbum: el => openAlbum(el.dataset.arg),
+  closeAlbum,
+  openTeacher,
+  closeTeacher,
   closeCalendar,
   closeEndgames,
   openAcademy,
@@ -229,6 +238,9 @@ initTipOfDay()
 initEndgames()
 initAcademy(openEndgames)
 initDuel()
+initAlbum()
+initTeacher()
+initTourney()
 initSecrets()
 initCoordTrainer()
 initWeeklySummary()
@@ -238,6 +250,8 @@ fetch('puzzles.json')
   .then(data => {
     state.allPuzzles = data
     checkDuelLink()
+    checkTourneyLink()
+    checkTeacherLink()
 
     const today = getTodayString()
     if (state.dailyCompleted && state.lastDailyDate === today) {

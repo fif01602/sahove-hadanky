@@ -11,6 +11,7 @@ import { previewEffect } from './confetti.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
 import { setPieceSet, pieceImageUrl } from './game-instance.js'
 import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
+import { isAlbumReleased, albumShopHtml } from './album.js'
 
 const FREEZER_PRICE = 50 // 🪙
 const NAME_MAX_LENGTH = 16
@@ -173,6 +174,7 @@ const TABS = [
   { id: 'sound',   label: '🔊 Zvuky' },
   { id: 'effect',  label: '🎉 Efekty' },
   { id: 'freezer', label: '❄️ Zmrazovače' },
+  { id: 'cards',   label: '🃏 Balíčky', when: () => isAlbumReleased() },
   { id: 'promo',   label: '🎟️ Kódy' },
 ]
 
@@ -418,13 +420,13 @@ function renderShop() {
     </div>
 
     <div class="shop-tabs">
-      ${TABS.map(t => `<button class="shop-tab ${t.id === activeTab ? 'active' : ''}" data-shop="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
+      ${TABS.filter(t => !t.when || t.when()).map(t => `<button class="shop-tab ${t.id === activeTab ? 'active' : ''}" data-shop="tab" data-tab="${t.id}">${t.label}</button>`).join('')}
     </div>
 
     ${message ? `<div class="shop-message">${message}</div>` : ''}
 
     <div class="shop-content">
-      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'promo' ? promoTabHtml() : itemsHtml(activeTab)}
+      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'promo' ? promoTabHtml() : activeTab === 'cards' ? albumShopHtml() : itemsHtml(activeTab)}
     </div>
   `
   // na karte Kódy rovno písať (na mobile nie — vyskočila by klávesnica)

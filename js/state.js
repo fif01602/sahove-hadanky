@@ -112,6 +112,23 @@ export const state = {
   redeemedCodes: JSON.parse(localStorage.getItem('redeemedCodes')) || [],
   // 👋 návod pre nových hráčov (tour.js) už videl
   tourDone: localStorage.getItem('tourDone') === '1',
+  // 🏆 Týždenný turnaj (tourney.js)
+  tourney: JSON.parse(localStorage.getItem('tourney')) || null, // tento týždeň: { week, start, results[], done, score, solved, secs }
+  tourneyFriends: JSON.parse(localStorage.getItem('tourneyFriends')) || { week: '', list: [] },
+  tourneyHistory: JSON.parse(localStorage.getItem('tourneyHistory')) || [],
+  tourneyBuddies: JSON.parse(localStorage.getItem('tourneyBuddies')) || [], // mená kamarátov — pamätajú sa natrvalo
+  tourneysPlayed: parseInt(localStorage.getItem('tourneysPlayed')) || 0,
+  tourneyBest: parseInt(localStorage.getItem('tourneyBest')) || 0,
+  tourneyPerfect: parseInt(localStorage.getItem('tourneyPerfect')) || 0,
+  // 🃏 Album kariet (album.js)
+  albumCards: JSON.parse(localStorage.getItem('albumCards')) || {}, // id → počet kusov
+  albumSetsDone: JSON.parse(localStorage.getItem('albumSetsDone')) || [],
+  albumComplete: localStorage.getItem('albumComplete') === '1',
+  albumPacksOpened: parseInt(localStorage.getItem('albumPacksOpened')) || 0,
+  // 👩‍🏫 Režim učiteľa (teacher.js)
+  teacherSets: JSON.parse(localStorage.getItem('teacherSets')) || [], // sady učiteľa aj s výsledkami žiakov
+  teacherDone: JSON.parse(localStorage.getItem('teacherDone')) || [], // id sád, ktoré som ako žiak dokončil (odmena len raz)
+  studentResults: JSON.parse(localStorage.getItem('studentResults')) || [], // moje kódy pre učiteľa (📨)
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
@@ -237,6 +254,20 @@ export function saveAll() {
   localStorage.setItem('duelPerfect', state.duelPerfect)
   localStorage.setItem('redeemedCodes', JSON.stringify(state.redeemedCodes))
   localStorage.setItem('tourDone', state.tourDone ? '1' : '0')
+  localStorage.setItem('tourney', JSON.stringify(state.tourney))
+  localStorage.setItem('tourneyFriends', JSON.stringify(state.tourneyFriends))
+  localStorage.setItem('tourneyHistory', JSON.stringify(state.tourneyHistory))
+  localStorage.setItem('tourneyBuddies', JSON.stringify(state.tourneyBuddies))
+  localStorage.setItem('tourneysPlayed', state.tourneysPlayed)
+  localStorage.setItem('tourneyBest', state.tourneyBest)
+  localStorage.setItem('tourneyPerfect', state.tourneyPerfect)
+  localStorage.setItem('albumCards', JSON.stringify(state.albumCards))
+  localStorage.setItem('albumSetsDone', JSON.stringify(state.albumSetsDone))
+  localStorage.setItem('albumComplete', state.albumComplete ? '1' : '0')
+  localStorage.setItem('albumPacksOpened', state.albumPacksOpened)
+  localStorage.setItem('teacherSets', JSON.stringify(state.teacherSets))
+  localStorage.setItem('teacherDone', JSON.stringify(state.teacherDone))
+  localStorage.setItem('studentResults', JSON.stringify(state.studentResults))
   localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
   localStorage.setItem('solvedAbove400', state.solvedAbove400)
   localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)

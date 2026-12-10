@@ -5,6 +5,7 @@ import { PUZZLE_THEMES } from './puzzle-filters.js'
 import { addDiamonds } from './coins.js'
 import { MASTERS } from './masters-data.js'
 import { ACADEMY } from './academy-data.js'
+import { ALL_CARDS, CARD_SETS } from './album-data.js'
 
 // 🎓 Šachová akadémia — pomocné počty pre achievementy
 const AC_LESSONS = ACADEMY.flatMap(c => c.lessons)
@@ -138,6 +139,16 @@ export const ACHIEVEMENTS = [
   { id: 'duel_win_1', label: '🤺 Víťaz duelu', desc: 'Vyhral si výzvu na Blitz duel', level: 2, check: () => state.duelWins >= 1 },
   { id: 'duel_win_10', label: '🤺 Duelant', desc: 'Vyhral si 10 výziev na Blitz duel', title: 'Duelant', level: 4, check: () => state.duelWins >= 10 },
   { id: 'duel_perfect', label: '⚡ Bleskový perfekcionista', desc: 'Vyriešil si v Blitz dueli všetkých 10 úloh', level: 3, check: () => state.duelPerfect >= 1 },
+  { id: 'tourney_1', label: '🏆 Prvý turnaj', desc: 'Odohral si Týždenný turnaj', level: 1, check: () => state.tourneysPlayed >= 1 },
+  { id: 'tourney_5', label: '🏆 Turnajový hráč', desc: 'Odohral si 5 Týždenných turnajov', level: 2, check: () => state.tourneysPlayed >= 5 },
+  { id: 'tourney_10', label: '🏆 Turnajový bojovník', desc: 'Odohral si 10 Týždenných turnajov', title: 'Turnajový bojovník', level: 4, check: () => state.tourneysPlayed >= 10 },
+  { id: 'tourney_40', label: '⭐ Turnajová hviezda', desc: 'Získal si v Týždennom turnaji aspoň 40 bodov', level: 3, check: () => state.tourneyBest >= 40 },
+  { id: 'tourney_perfect', label: '💯 Dokonalý turnaj', desc: 'Vyriešil si v Týždennom turnaji všetkých 20 úloh', level: 5, check: () => state.tourneyPerfect >= 1 },
+  { id: 'album_1', label: '🃏 Prvá karta', desc: 'Získal si prvú kartu do Albumu kariet', level: 1, check: () => Object.keys(state.albumCards).length >= 1 },
+  { id: 'album_half', label: '🃏 Polovica albumu', desc: 'Máš polovicu všetkých kariet v Albume', level: 2, check: () => ALL_CARDS.filter(c => state.albumCards[c.id]).length >= ALL_CARDS.length / 2 },
+  { id: 'album_set', label: '📚 Prvá sada', desc: 'Dokončil si celú sadu kariet', level: 3, check: () => state.albumSetsDone.length >= 1 },
+  { id: 'album_legend', label: '🟨 Legendárny úlovok', desc: 'Získal si legendárnu kartu', level: 3, check: () => ALL_CARDS.some(c => c.rarity === 'legendary' && state.albumCards[c.id]) },
+  { id: 'album_full', label: '👑 Zberateľ', desc: 'Zozbieral si všetky karty v Albume', title: 'Zberateľ', level: 5, check: () => state.albumSetsDone.length === CARD_SETS.length },
   { id: 'secret_codes', label: '🔍 Detektív kódov', desc: 'Našiel si všetky skryté kódy v appke', title: 'Detektív kódov', level: 4, check: () => SECRET_HASHES.every(h => state.redeemedCodes.includes(h)) },
   { id: 'ai_win_black', label: '⚫ Za čiernych', desc: 'Porazil si počítač, keď si hral za čiernych', level: 2, check: () => state.aiWinsAsBlack >= 1 },
 

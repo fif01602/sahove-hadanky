@@ -1,0 +1,47 @@
+/* 🏆 TÝŽDENNÝ TURNAJ (tourney.js) — okno je .mx-modal z minigames.css, časť štýlov z duel.css */
+
+.tn-week { font-size: 13px; color: #fde68a; margin-bottom: 6px; }
+.tn-tiers { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 6px 0; font-size: 13px; }
+.tn-tiers span { padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+.tn-warn { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+.tn-mine { margin: 4px 0; }
+.duel-final small { font-size: 18px; opacity: 0.7; }
+
+.tn-dots { flex-wrap: wrap; gap: 4px; }
+.tn-dots .duel-dot { width: 10px; height: 10px; }
+
+.tn-table { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.tn-row {
+  display: grid;
+  grid-template-columns: 2.2em 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  text-align: left;
+  font-size: 14px;
+}
+.tn-row:not(:has(.tn-pos)) { grid-template-columns: 1fr auto auto; }
+.tn-row.me { background: rgba(167, 139, 250, 0.22); border: 1px solid rgba(167, 139, 250, 0.6); }
+.tn-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tn-score { font-weight: bold; color: #fde68a; }
+.tn-time { font-size: 12px; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.tn-empty { font-size: 13px; opacity: 0.75; }
+
+.tn-row.wait { opacity: 0.75; }
+.tn-row.wait .tn-time { grid-column: span 1; }
+.tn-del {
+  padding: 0 6px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tn-label { font-size: 13px; margin: 6px 0 4px; text-align: left; }
+.tn-help { margin: 8px 0; text-align: left; font-size: 13px; }
+.tn-help summary { cursor: pointer; color: #c4b5fd; }
+.tn-help ol { margin: 6px 0; padding-left: 20px; }
+.tn-help li { margin: 3px 0; }
+.tn-help p { font-size: 12px; opacity: 0.7; margin: 4px 0 0; }

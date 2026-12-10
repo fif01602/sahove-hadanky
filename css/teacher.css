@@ -1,0 +1,76 @@
+/* 👩‍🏫 REŽIM UČITEĽA (teacher.js) — okno je .mx-modal, časť štýlov z duel.css / tourney.css / album.css */
+
+.tc-modal { width: min(540px, calc(100vw - 24px)); }
+.tc-modal .mx-head h3 { flex: 1; text-align: left; margin: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.duel-dot.mid { background: #facc15; }
+
+.tc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; font-size: 13px; }
+.tc-form label { display: flex; flex-direction: column; gap: 3px; }
+.tc-form label:first-child { grid-column: 1 / -1; }
+.tc-form input, .tc-form select, .tc-modal textarea, .tc-modal .duel-code input {
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 16px; /* iPhone nezväčšuje stránku pri písaní */
+}
+.tc-form select option { background: #1e193c; }
+.tc-modal textarea { width: 100%; box-sizing: border-box; resize: vertical; font-size: 14px; }
+
+.tc-list { display: flex; flex-direction: column; gap: 4px; }
+.tc-item {
+  display: grid;
+  grid-template-columns: 2em 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+  text-align: left;
+}
+.tc-item button { padding: 2px 8px; }
+.tc-rating { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.tc-set { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.tc-set-name { font-weight: bold; }
+.tc-set small { opacity: 0.7; }
+.tc-hint { font-size: 12px; opacity: 0.7; margin: 4px 0; text-align: left; }
+
+.tc-table { display: flex; flex-direction: column; gap: 3px; }
+.tc-row {
+  display: grid;
+  grid-template-columns: minmax(70px, 1.2fr) 3.2em 2fr 3.4em 1.8em;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+  text-align: left;
+}
+.tc-row.tc-th { background: none; font-size: 11px; opacity: 0.7; }
+.tc-row button { padding: 0 6px; font-size: 12px; min-width: 0; }
+.tc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tc-score { font-weight: bold; color: #fde68a; }
+.tc-time { font-size: 12px; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.tc-dots { display: flex; flex-wrap: wrap; gap: 2px; }
+.tc-dots i, .tc-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.tc-dots i.r2, .tc-legend i.r2 { background: #22c55e; }
+.tc-dots i.r1, .tc-legend i.r1 { background: #facc15; }
+.tc-dots i.r0, .tc-legend i.r0 { background: #ef4444; }
+.tc-legend { display: flex; gap: 12px; justify-content: center; font-size: 11px; opacity: 0.75; margin: 4px 0; }
+
+.tc-bars { display: flex; align-items: flex-end; gap: 3px; height: 70px; padding: 0 4px; }
+.tc-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.tc-bar div { width: 100%; border-radius: 4px 4px 0 0; background: #22c55e; }
+.tc-bar div.low { background: #ef4444; }
+.tc-bar span { font-size: 10px; opacity: 0.7; }
+
+.tc-danger { background: linear-gradient(135deg, #ef4444, #b91c1c) !important; }
+
+.tc-mine { padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); text-align: left; }
+.tc-mine-head { display: flex; flex-direction: column; margin-bottom: 6px; }
+.tc-mine-head small { opacity: 0.7; font-size: 12px; }
