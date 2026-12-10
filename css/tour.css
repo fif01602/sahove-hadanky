@@ -1,0 +1,36 @@
+/* 👋 NÁVOD PRE NOVÝCH HRÁČOV (tour.js) */
+
+#tour { position: fixed; inset: 0; z-index: 1000; }
+#tour[hidden] { display: none; }
+.tour-shade { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65); }
+/* zvýraznený prvok = „diera“ v tieni: obrovský box-shadow okolo neho stmaví zvyšok */
+.tour-spot {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.65), 0 0 0 3px #a78bfa, 0 0 22px rgba(167, 139, 250, 0.8);
+  transition: all 0.25s ease;
+  pointer-events: none;
+}
+.tour-card {
+  position: fixed;
+  width: min(340px, calc(100vw - 16px));
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(30, 25, 60, 0.98);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  text-align: left;
+  transition: top 0.25s ease, left 0.25s ease;
+}
+.tour-title { font-size: 17px; font-weight: bold; color: #c4b5fd; margin-bottom: 6px; }
+.tour-text { font-size: 14px; line-height: 1.45; }
+.tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+.tour-dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.tour-dots i.on { background: #a78bfa; }
+.tour-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.tour-btns button { padding: 6px 10px; font-size: 13px; border-radius: 10px; }
+.tour-skip { background: transparent; opacity: 0.7; }
+.tour-next { font-weight: bold; background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+
+body.light .tour-card { background: rgba(255, 255, 255, 0.98); color: #1e1b4b; }
+body.light .tour-title { color: #6d28d9; }
