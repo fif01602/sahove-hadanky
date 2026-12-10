@@ -325,13 +325,13 @@ body.light .title-level-5 { color: #a21caf; text-shadow: none; }
   flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  font-size: 16px;
   padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid rgba(167, 139, 250, 0.5);
   background: rgba(255, 255, 255, 0.08);
   color: inherit;
   font: inherit;
+  font-size: 16px; /* až po font: inherit, inak by ho prepísal; 16 px = iPhone pri písaní nepriblíži stránku */
   font-weight: bold;
   letter-spacing: 1px;
   text-transform: uppercase;
