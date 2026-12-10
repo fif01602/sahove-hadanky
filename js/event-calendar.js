@@ -74,5 +74,6 @@ function render() {
       <h3>📅 Kalendár eventov</h3>
       <button class="mx-close" data-action="closeCalendar">✕</button>
     </div>
-    <div class="cal-list">${rows}</div>`
+    <div class="cal-list">${rows}</div>
+    <div class="cal-secret" title="🤫">psst… tajný kód: KALENDAR</div>`
 }
