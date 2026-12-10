@@ -180,6 +180,9 @@ export const state = {
   equippedEffect: localStorage.getItem('equippedEffect') || 'effect_confetti',
   // tréning koncoviek, súradníc a mesačná výzva — viď endgame.js, coord-trainer.js, monthly.js
   endgameStars: JSON.parse(localStorage.getItem('endgameStars')) || {},     // { idKoncovky: 1–3 }
+  academyStars: JSON.parse(localStorage.getItem('academyStars')) || {},     // 🎓 akadémia { idLekcie: 1–3 } — viď academy.js
+  academyExams: JSON.parse(localStorage.getItem('academyExams')) || {},     // 🎓 splnené skúšky { idKapitoly: true }
+  academyReview: JSON.parse(localStorage.getItem('academyReview')) || {},   // 🔁 opakovačka { fen: { p, step, due } }
   coordBest: parseInt(localStorage.getItem('coordBest')) || 0,
   quizBest: parseInt(localStorage.getItem('quizBest')) || 0,              // kvíz „Kto to zahral?“ (z 10)
   monthKey: localStorage.getItem('monthKey') || '',                        // 'YYYY-MM'
@@ -265,6 +268,9 @@ export function saveAll() {
   localStorage.setItem('tipClosedDate', state.tipClosedDate)
   localStorage.setItem('equippedEffect', state.equippedEffect)
   localStorage.setItem('endgameStars', JSON.stringify(state.endgameStars))
+  localStorage.setItem('academyStars', JSON.stringify(state.academyStars))
+  localStorage.setItem('academyExams', JSON.stringify(state.academyExams))
+  localStorage.setItem('academyReview', JSON.stringify(state.academyReview))
   localStorage.setItem('coordBest', state.coordBest)
   localStorage.setItem('quizBest', state.quizBest)
   localStorage.setItem('monthKey', state.monthKey)

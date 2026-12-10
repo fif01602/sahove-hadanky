@@ -104,6 +104,8 @@ const ITEMS = [
   // Exkluzívna — za porazenie všetkých súperov (rivals.js), nepredáva sa
   { id: 'icon_rivals_hunter', type: 'icon',  name: 'Lovec súperov', value: '🏹', price: null, currency: 'diamonds', rarity: 'event', event: 'rivals' },
   { id: 'icon_advent_angel', type: 'icon',  name: 'Anjel',     value: '👼', price: null, currency: 'gifts', rarity: 'event', event: 'advent2026' },
+  // Exkluzívna — za všetky skúšky Šachovej akadémie (academy.js), nepredáva sa
+  { id: 'icon_academy_grad', type: 'icon',  name: 'Absolvent', value: '🎓', price: null, currency: 'diamonds', rarity: 'event', event: 'academy' },
   { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 
   // LIMITOVANÉ (event Majstri šachu 2027) — za 🏆 trofeje v okne eventu

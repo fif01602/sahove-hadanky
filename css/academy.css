@@ -1,0 +1,113 @@
+/* 🎓 Šachová akadémia (academy.js) — okno používa .mx-modal z minigames.css */
+
+.mx-modal.ac-modal { width: min(520px, calc(100vw - 24px)); }
+.ac-modal .mx-head { gap: 8px; }
+.ac-modal .mx-head h3 { flex: 1; }
+
+/* mapa — kapitoly pod sebou spojené čiarou */
+.ac-path { display: flex; flex-direction: column; gap: 14px; position: relative; text-align: left; }
+.ac-path::before {
+  content: '';
+  position: absolute;
+  left: 22px; top: 20px; bottom: 20px;
+  width: 3px;
+  background: linear-gradient(#a78bfa, rgba(167, 139, 250, 0.15));
+  border-radius: 2px;
+}
+.ac-chapter {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ac-chapter.current { border-color: #a78bfa; box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.25); }
+.ac-chapter.done { border-color: rgba(253, 230, 138, 0.5); }
+.ac-chapter.locked { opacity: 0.55; }
+.ac-chapter-head { display: flex; align-items: center; gap: 10px; }
+.ac-chapter-icon {
+  font-size: 22px;
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(30, 25, 60, 0.95);
+  position: relative;
+}
+.ac-chapter-title { flex: 1; font-weight: bold; color: #e9d5ff; }
+.ac-chapter-title small { display: block; font-weight: normal; font-size: 12px; opacity: 0.7; color: #fff; }
+.ac-chapter-stars { font-size: 13px; color: #fde68a; white-space: nowrap; }
+
+.ac-nodes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding-left: 40px; }
+.ac-modal .ac-node {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 82px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.ac-node-icon {
+  font-size: 22px;
+  width: 42px; height: 42px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+.ac-node.done .ac-node-icon { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.ac-node.next .ac-node-icon { background: linear-gradient(135deg, #8b5cf6, #6d28d9); animation: acPulse 1.6s ease-in-out infinite; }
+.ac-node-name { font-weight: bold; min-height: 2.4em; display: flex; align-items: center; text-align: center; }
+.ac-node-stars { font-size: 9px; color: #fde68a; min-height: 1.2em; }
+.ac-modal .ac-node:disabled { opacity: 0.45; cursor: default; }
+@keyframes acPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.6); }
+  50% { box-shadow: 0 0 0 7px rgba(167, 139, 250, 0); }
+}
+body.no-animations .ac-node.next .ac-node-icon { animation: none; }
+.ac-modal .ac-link { margin: 10px 0 0 40px; font-size: 13px; padding: 5px 12px; }
+
+/* úvod lekcie */
+.ac-chapter-tag { font-size: 12px; opacity: 0.7; margin: 0 0 6px; }
+.ac-theory {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(167, 139, 250, 0.12);
+  border-left: 3px solid #a78bfa;
+  margin: 0 0 8px;
+}
+.ac-demo-label { font-size: 13px; opacity: 0.8; margin: 4px 0 0; }
+
+/* priebeh lekcie */
+.ac-progress { display: flex; justify-content: center; gap: 8px; margin: 4px 0; }
+.ac-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); }
+.ac-dot.cur { background: #a78bfa; }
+.ac-dot.ok { background: #22c55e; }
+.ac-dot.miss { background: #f59e0b; }
+
+/* značky na šachovnici */
+.ac-modal .ac-good { box-shadow: inset 0 0 0 4px rgba(34, 197, 94, 0.85); }
+.ac-modal .ac-bad { box-shadow: inset 0 0 0 4px rgba(239, 68, 68, 0.85); }
+.ac-modal .ac-reply { box-shadow: inset 0 0 0 4px rgba(250, 204, 21, 0.75); }
+.ac-modal .ac-hint { box-shadow: inset 0 0 0 4px #38bdf8; animation: acPulse 1.2s ease-in-out infinite; }
+
+/* výsledok */
+.ac-result { padding: 10px 0; }
+.ac-result-stars { font-size: 34px; letter-spacing: 4px; margin-bottom: 6px; }
+.ac-unlock { color: #fde68a; }
+.ac-reward { font-weight: bold; color: #fde68a; font-size: 16px; }
+.ac-exam .ac-node-icon { border-radius: 10px; }
+
+/* 🔁 opakovačka na mape */
+.ac-review {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  text-align: left;
+}
+.ac-review small { display: block; font-size: 12px; opacity: 0.75; }
+.ac-modal .ac-review button { padding: 5px 12px; }
