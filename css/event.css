@@ -301,3 +301,27 @@
 .cal-kind { margin-left: 8px; font-size: 11px; font-weight: normal; color: rgba(255, 255, 255, 0.6); }
 .cal-dates { font-size: 12px; color: rgba(255, 255, 255, 0.65); }
 .cal-status { font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+/* 🔍 skrytý kód v kalendári (secrets.js) — takmer neviditeľný */
+.cal-secret { margin-top: 10px; font-size: 9px; text-align: right; opacity: 0.12; user-select: text; }
+.cal-secret:hover { opacity: 0.6; }
+
+/* 🔍 tajomstvo za 7 klikov na figúrku v nadpise */
+#logoPawn { display: inline-block; cursor: default; }
+#logoPawn.wiggle { animation: pawnWiggle 0.3s ease; }
+@keyframes pawnWiggle { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+#secretToast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 150%);
+  padding: 12px 18px;
+  border-radius: 14px;
+  text-align: center;
+  z-index: 500;
+  background: rgba(30, 25, 60, 0.97);
+  transition: transform 0.3s ease;
+}
+#secretToast.show { transform: translate(-50%, 0); }
+.menu-secret { margin-top: 18px; font-size: 9px; text-align: center; opacity: 0.12; }
+.freezer-secret { margin: 6px 0 0; font-size: 9px; opacity: 0.12; }

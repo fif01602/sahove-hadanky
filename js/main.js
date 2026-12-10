@@ -35,6 +35,7 @@ import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
+import { initSecrets } from './secrets.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -214,6 +215,7 @@ initEvent()
 initTipOfDay()
 initEndgames()
 initDuel()
+initSecrets()
 initCoordTrainer()
 initWeeklySummary()
 

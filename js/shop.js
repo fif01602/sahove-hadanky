@@ -3,7 +3,7 @@
 // zobrazia na profile hore vľavo pri Menu.
 
 import { state, saveAll } from './state.js'
-import { titleById } from './achievements.js'
+import { titleById, checkAchievements } from './achievements.js'
 import { spend, updateCoinsDisplay, updateDiamondsDisplay } from './coins.js'
 import { redeemCode, promoTabHtml } from './promo.js'
 import { soundAchievement, previewSoundPack } from './audio.js'
@@ -219,7 +219,7 @@ async function redeem(code) {
   const res = await redeemCode(code !== undefined ? code : input ? input.value : '', id => (itemById(id) || { name: id }).name)
   message = res.html
   renderShop()
-  if (res.ok) { updateCoinsDisplay(); updateDiamondsDisplay(); refreshStreakUi(); renderProfile() }
+  if (res.ok) { updateCoinsDisplay(); updateDiamondsDisplay(); refreshStreakUi(); renderProfile(); checkAchievements() }
 }
 
 // Vloženie kódu zo schránky jedným klikom (aj celý odkaz ?kod=… sa rozpozná)
@@ -478,6 +478,7 @@ function freezerHtml() {
         a tvoja 🔥 séria dní sa nepreruší. Na každý vynechaný deň padne jeden zmrazovač.
       </p>
       <p class="freezer-text">Naraz môžeš mať najviac ${MAX_FREEZERS}.</p>
+      <p class="freezer-secret">❄️ psst… tajný kód: MRAZIK</p>
       ${button}
     </div>
   `
