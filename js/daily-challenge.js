@@ -10,6 +10,7 @@ import { passDailyChallenge } from './masters-event.js'
 import { checkAchievements } from './achievements.js'
 import { updateFavoriteButton } from './favorites.js'
 import { giveCard } from './album.js'
+import { classTrack } from './class-challenge.js'
 
 const DAY_RANGES = {
   1: { min: 0,    max: 500,  label: 'Pondelok - Ľahká' },
@@ -121,6 +122,7 @@ export function endDailyChallenge() {
     addDiamonds(1)
   }
   giveCard('📅 Za dennú výzvu') // 🃏 karta do albumu
+  classTrack('daily') // 🏫 triedne výzvy
 
   // Výsledok na zdieľanie — preskočené puzzle nemajú záznam, tie sú 🟥
   const total = state.dailyPuzzles.length

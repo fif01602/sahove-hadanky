@@ -13,6 +13,7 @@ import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
 import { rollPuzzleDrop } from './album.js'
+import { classTrack } from './class-challenge.js'
 import { recordSolveTime } from './day-stats.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
@@ -321,6 +322,8 @@ export function onDrop(source, target) {
       recordThemeAttempt(state.currentPuzzle.theme, true)
       state.rushScore++
       const rushCoins = awardPuzzleCoins()
+      classTrack('solve', { theme: state.currentPuzzle.theme, clean: true }) // 🏫 triedne výzvy
+      classTrack('rush')
       recordStreakSolve()
       if (state.rushVariant !== 'survival') updateQuestProgress('rush_solve')
       soundSolved()
@@ -366,6 +369,7 @@ export function onDrop(source, target) {
       if (!state.solvedPuzzleIds.includes(state.currentPuzzle.fen)) {
         state.solvedPuzzleIds.push(state.currentPuzzle.fen)
         updateTotalSolved()
+        classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.hintTaken && !state.solutionShown && !state.mistakeTaken })
         if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) {
           coinsEarned = awardPuzzleCoins()
           rollPuzzleDrop() // 🃏 šanca na kartu do albumu
@@ -425,6 +429,7 @@ export function onDrop(source, target) {
       state.dailyScore++
       state.dailyResults[state.dailyIndex] = state.dailyPuzzleMistake ? '🟨' : '🟩'
       const dailyCoins = state.dailyPuzzleMistake ? 0 : awardPuzzleCoins() // po chybe bez mincí
+      classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.dailyPuzzleMistake })
       recordSolveFeats()
       recordStreakSolve()
       updateQuestProgress('solve')

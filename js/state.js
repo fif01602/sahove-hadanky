@@ -129,6 +129,9 @@ export const state = {
   teacherSets: JSON.parse(localStorage.getItem('teacherSets')) || [], // sady učiteľa aj s výsledkami žiakov
   teacherDone: JSON.parse(localStorage.getItem('teacherDone')) || [], // id sád, ktoré som ako žiak dokončil (odmena len raz)
   studentResults: JSON.parse(localStorage.getItem('studentResults')) || [], // moje kódy pre učiteľa (📨)
+  // 🏫 Triedne výzvy (class-challenge.js)
+  classJoined: JSON.parse(localStorage.getItem('classJoined')) || [],         // výzvy, do ktorých som prihlásený ako žiak
+  classChallenges: JSON.parse(localStorage.getItem('classChallenges')) || [], // výzvy, ktoré som vytvoril ako učiteľ
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
@@ -268,6 +271,8 @@ export function saveAll() {
   localStorage.setItem('teacherSets', JSON.stringify(state.teacherSets))
   localStorage.setItem('teacherDone', JSON.stringify(state.teacherDone))
   localStorage.setItem('studentResults', JSON.stringify(state.studentResults))
+  localStorage.setItem('classJoined', JSON.stringify(state.classJoined))
+  localStorage.setItem('classChallenges', JSON.stringify(state.classChallenges))
   localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
   localStorage.setItem('solvedAbove400', state.solvedAbove400)
   localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)

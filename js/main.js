@@ -41,6 +41,7 @@ import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
 import { initAlbum, openAlbum, closeAlbum } from './album.js'
 import { initTeacher, openTeacher, closeTeacher, checkTeacherLink } from './teacher.js'
+import { initClass, openClass, closeClass, checkClassLink } from './class-challenge.js'
 import { initSecrets } from './secrets.js'
 import { startTour, maybeStartTour } from './tour.js'
 
@@ -97,6 +98,8 @@ const actions = {
   closeAlbum,
   openTeacher,
   closeTeacher,
+  openClass,
+  closeClass,
   closeCalendar,
   closeEndgames,
   openAcademy,
@@ -240,6 +243,7 @@ initAcademy(openEndgames)
 initDuel()
 initAlbum()
 initTeacher()
+initClass()
 initTourney()
 initSecrets()
 initCoordTrainer()
@@ -252,6 +256,7 @@ fetch('puzzles.json')
     checkDuelLink()
     checkTourneyLink()
     checkTeacherLink()
+    checkClassLink()
 
     const today = getTodayString()
     if (state.dailyCompleted && state.lastDailyDate === today) {

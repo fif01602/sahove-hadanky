@@ -6,6 +6,7 @@
 
 import { state, saveAll } from './state.js'
 import { addCoins, addDiamonds } from './coins.js'
+import { classTrack } from './class-challenge.js'
 
 export const RIVALS_RELEASE = '2026-12-12T20:00:00' // miestny čas
 export const RIVAL_ICON = 'icon_rivals_hunter'      // exkluzívna ikona za všetkých súperov
@@ -79,6 +80,7 @@ export function rivalPersona(r) {
 export function onRivalGameOver(r, result, repeatReward, reason) {
   const i = RIVALS.indexOf(r)
   if (result === 'win') {
+    classTrack('rival_win') // 🏫 triedne výzvy
     const first = rivalWins(r.id) === 0
     state.rivalsBeaten[r.id] = rivalWins(r.id) + 1
     let reward

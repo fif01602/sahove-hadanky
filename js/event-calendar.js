@@ -7,6 +7,7 @@ const CALENDAR = [
   { icon: '🎄', name: 'Vianočný event', start: '2026-12-03T00:00:00', end: '2027-01-07T00:00:00', endLabel: '6. 1. 2027' },
   { icon: '🃏', name: 'Album kariet + Týždenný turnaj + Režim učiteľa', kind: 'Update', start: '2026-12-10T20:30:00' },
   { icon: '♟️', name: 'Súperi + Blitz duel', kind: 'Update', start: '2026-12-12T20:00:00' },
+  { icon: '🏫', name: 'Triedna výzva', kind: 'Mini update', start: '2026-12-13T10:00:00' },
   { icon: '🎆', name: 'Ohňostroj', kind: 'Mini update', start: '2026-12-24T20:00:00' },
   { icon: '🏛️', name: 'Exploring Masters', kind: 'Nový herný mód + event Majstri šachu', start: '2027-01-06T20:00:00', end: '2027-02-16T20:00:00' },
   { icon: '🎓', name: 'Šachová akadémia', kind: 'Nový herný mód', start: '2027-01-30T20:00:00' },

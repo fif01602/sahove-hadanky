@@ -1,0 +1,9 @@
+/* 🏫 TRIEDNE VÝZVY (class-challenge.js) — väčšina štýlov z teacher.css, tourney.css a album.css */
+
+.cl-bar { height: 24px; margin: 6px 0; }
+.cl-bar span { line-height: 24px; font-size: 13px; }
+.cl-bar div { background: linear-gradient(90deg, #22c55e, #a3e635); }
+.cl-bar.done div { background: linear-gradient(90deg, #fbbf24, #f472b6); }
+.cl-desc { font-size: 13px; color: #fde68a; margin: 2px 0 6px; }
+.cl-my { margin: 4px 0; font-size: 14px; text-align: left; }
+.tc-mine .mx-buttons { justify-content: flex-start; }

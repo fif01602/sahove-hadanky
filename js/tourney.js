@@ -16,6 +16,7 @@ import { launchConfetti } from './confetti.js'
 import { checkAchievements } from './achievements.js'
 import { isUpdate1412Released, onUpdate1412Release } from './update-1412.js'
 import { giveCard } from './album.js'
+import { classTrack } from './class-challenge.js'
 
 const SITE_URL = 'https://fif01602.github.io/sahove-hadanky/'
 const TIME_LIMIT = 600 // sekúnd na celý turnaj
@@ -493,6 +494,7 @@ function settle(t, results, secs) {
   saveAll()
   checkAchievements()
   giveCard('🏆 Za Týždenný turnaj') // 🃏 karta do albumu
+  classTrack('tourney', { score: t.score }) // 🏫 triedne výzvy
   return { coins, diamonds: record ? RECORD_DIAMONDS : 0, record }
 }
 

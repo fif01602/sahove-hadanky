@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/tourney.css">
   <link rel="stylesheet" href="css/album.css">
   <link rel="stylesheet" href="css/teacher.css">
+  <link rel="stylesheet" href="css/class-challenge.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -124,6 +125,7 @@
       <button data-action="openShop" data-tab="promo">🎟️ Promo kód</button>
       <button data-action="startTour">❓ Návod</button>
       <button id="teacherBtn" data-action="openTeacher" style="display:none">👩‍🏫 Režim učiteľa</button>
+      <button id="classBtn" data-action="openClass" style="display:none">🏫 Triedne výzvy</button>
     </div>
     <div class="menu-secret">Dočítal si až sem? 👁️ Tajný kód: SOKOLIEOKO</div>
   </div>
@@ -148,6 +150,8 @@
   <div id="albumModal" class="glass mx-modal alb-modal" role="dialog" aria-label="Album kariet"></div>
   <div id="teacherBackdrop" class="mx-backdrop" data-action="closeTeacher"></div>
   <div id="teacherModal" class="glass mx-modal tc-modal" role="dialog" aria-label="Režim učiteľa"></div>
+  <div id="classBackdrop" class="mx-backdrop" data-action="closeClass"></div>
+  <div id="classModal" class="glass mx-modal tc-modal" role="dialog" aria-label="Triedne výzvy"></div>
   <div id="calendarBackdrop" class="mx-backdrop" data-action="closeCalendar"></div>
   <div id="calendarModal" class="glass mx-modal" role="dialog" aria-label="Kalendár eventov"></div>
   <div id="coordBackdrop" class="mx-backdrop" data-action="closeCoordTrainer"></div>
