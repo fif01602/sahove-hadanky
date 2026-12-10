@@ -5,6 +5,7 @@ import { state, saveAll } from './state.js'
 import { getTodayString, getTodaySeed } from './utils.js'
 
 const TIPS = [
+  'V appke sú ukryté tajné kódy. Pozorný hráč ich nájde — skús napríklad dočítať Menu až úplne do konca… 🔍',
   'Pred každým ťahom sa spýtaj: čo chce urobiť súper svojím posledným ťahom?',
   'Šachy, brania, hrozby — v tomto poradí hľadaj ťahy v každej pozícii.',
   'Jazdec na okraji šachovnice je smutný jazdec — má najmenej políčok.',

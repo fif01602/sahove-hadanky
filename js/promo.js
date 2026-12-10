@@ -17,7 +17,14 @@ const PROMO_CODES = [
   { hash: '94ee059335e587e501cc4bf90613e0814f00a7b08bc7c648fd865a2af6a22cc2', reward: { coins: 1 }, localOnly: true },
   // YouTube kanál — kód pre odberateľov (pridaný 10. 12. 2026), platí stále
   { hash: '61b55a08f9ea1690ac4d3c23c71a5b419841e6e32f7137518628895636f16a0a', reward: { diamonds: 25 } },
+  // 🔍 skryté kódy v appke (secrets.js) — za všetky je achievement „Detektív kódov“
+  { hash: 'afbf353692c7b4f2962d320e9fef30479c932b1cfb6877c71fd5a4e4b66d2225', reward: { diamonds: 5 }, secret: true }, // spodok Menu
+  { hash: '07d78d33f4125e1f0c53f9ef72fc45488f90d9740c318cd60ad7c1eaa340a73f', reward: { diamonds: 5 }, secret: true }, // 7 klikov
+  { hash: '565d0aa027adaeb2731e3b18729a14f67eb069068cb151241a8f0d27e51b3cde', reward: { diamonds: 5 }, secret: true }, // obchod → Zmrazovače
+  { hash: 'f2380067ba482466aed1d6c95dd0190abef045967c9b0b3bced9019af0093781', reward: { diamonds: 5 }, secret: true }, // kalendár
 ]
+
+export const SECRET_HASHES = PROMO_CODES.filter(c => c.secret).map(c => c.hash)
 
 export const normalizeCode = s => (s || '').toUpperCase().replace(/[\s-]/g, '')
 

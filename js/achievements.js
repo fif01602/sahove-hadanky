@@ -17,6 +17,7 @@ const AC_EXAM_TITLES = {
   c7: ['Taktik', 4], c8: ['Kombinátor', 4], c9: ['Koncovkár', 4],
 }
 import { RIVALS } from './rivals.js'
+import { SECRET_HASHES } from './promo.js'
 
 const TRACKED_THEME_COUNT = Object.keys(PUZZLE_THEMES).filter(t => t !== 'all').length
 
@@ -125,6 +126,7 @@ export const ACHIEVEMENTS = [
   { id: 'duel_win_1', label: '🤺 Víťaz duelu', desc: 'Vyhral si výzvu na Blitz duel', level: 2, check: () => state.duelWins >= 1 },
   { id: 'duel_win_10', label: '🤺 Duelant', desc: 'Vyhral si 10 výziev na Blitz duel', title: 'Duelant', level: 4, check: () => state.duelWins >= 10 },
   { id: 'duel_perfect', label: '⚡ Bleskový perfekcionista', desc: 'Vyriešil si v Blitz dueli všetkých 10 úloh', level: 3, check: () => state.duelPerfect >= 1 },
+  { id: 'secret_codes', label: '🔍 Detektív kódov', desc: 'Našiel si všetky skryté kódy v appke', title: 'Detektív kódov', level: 4, check: () => SECRET_HASHES.every(h => state.redeemedCodes.includes(h)) },
   { id: 'ai_win_black', label: '⚫ Za čiernych', desc: 'Porazil si počítač, keď si hral za čiernych', level: 2, check: () => state.aiWinsAsBlack >= 1 },
 
   // mince a diamanty (celkovo zarobené, míňanie v obchode ich nezníži)
