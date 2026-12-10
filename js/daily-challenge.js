@@ -32,6 +32,9 @@ export function startDailyChallenge() {
   }
 
   state.dailyChallengeMode = true
+  // „splnené“ zo včera treba zrušiť — inak by po obnovení stránky uprostred výzvy
+  // appka považovala dnešnú výzvu za splnenú (lastDailyDate je už dnešný)
+  state.dailyCompleted = false
   state.dailyIndex = 0
   state.dailyScore = 0
   state.dailyMistakes = 0
@@ -185,8 +188,13 @@ export function setDailyButtonShareMode() {
   btn.dataset.action = 'shareDaily'
 }
 
+// Späť na normálnu hru — po dokončení výzvy aj uprostred nej (tlačidlo 🚪 v #dailyInfo)
 export function exitDailyChallenge() {
+  stopTimer()
   state.dailyChallengeMode = false
+  document.getElementById('dailyBtn').style.display = 'inline-block'
+  document.getElementById('rushBtn').style.display = 'inline-block'
+  document.getElementById('survivalBtn').style.display = 'inline-block'
   document.getElementById('hintBtn').style.display = ''
   document.getElementById('stats').style.display = 'none'
   document.getElementById('dailyInfo').style.display = 'none'
