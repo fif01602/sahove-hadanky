@@ -343,3 +343,26 @@ body.light .title-level-5 { color: #a21caf; text-shadow: none; }
   animation: nameShift 2.5s linear infinite;
   text-shadow: none;
 }
+/* ---------- 🎟️ PROMO KÓDY (promo.js) ---------- */
+.promo-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; text-align: center; }
+.promo-icon { font-size: 40px; }
+.promo-row { display: flex; gap: 6px; width: min(340px, 100%); }
+.promo-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+#shopModal .promo-row .shop-btn { flex: 0 0 auto; width: auto; padding: 8px 16px; }
+body.light .promo-row input { background: rgba(255, 255, 255, 0.7); }
+body.light .promo-card .freezer-text { color: #4c3d9e; }
+#shopModal .promo-paste { width: min(340px, 100%); background: rgba(255, 255, 255, 0.08); }
