@@ -36,6 +36,7 @@ import { initEvent, openEvent, closeEvent } from './event.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initSecrets } from './secrets.js'
+import { startTour, maybeStartTour } from './tour.js'
 
 // Oba bočné panely (Menu vľavo, Hry vpravo) fungujú rovnako — jeden
 // všeobecný toggler pre obidva, aby sa logika neduplikovala.
@@ -82,6 +83,7 @@ const actions = {
   openEndgames,
   openCalendar,
   openDuel,
+  startTour,
   closeDuel,
   closeCalendar,
   closeEndgames,
@@ -234,6 +236,7 @@ fetch('puzzles.json')
     initThemeButtons()
     applyFilter()
     loadRandomPuzzle()
+    maybeStartTour()
     updateScore()
     updateStreak()
     updateTurn()
