@@ -42,7 +42,12 @@ const visible = el => el && el.offsetParent !== null && el.getBoundingClientRect
 // main.js po štarte — nový hráč (nič nevyriešil, návod ešte nevidel) dostane návod sám
 export function maybeStartTour() {
   if (state.tourDone || state.solvedPuzzleIds.length > 0) return
-  setTimeout(startTour, 600)
+  setTimeout(() => {
+    // prišiel cez odkaz na duel alebo kód (otvorené okno) — návod by ho prekryl;
+    // ukáže sa pri ďalšej návšteve (alebo cez Menu → ❓ Návod)
+    if (document.querySelector('.mx-modal.open, #shopModal.open')) return
+    startTour()
+  }, 600)
 }
 
 export function startTour() {

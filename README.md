@@ -28,3 +28,8 @@ inštalovať (viac v `server.ps1`).
 Appka je čisto statická (HTML/CSS/JS, ES moduly) — žiadny build krok.
 Zoznam puzzle sa generuje skriptom `convert.py` z Lichess databázy puzzle
 (`lichess_db_puzzle.csv`, CC0 licencia) do `puzzles.json`.
+
+
+
+    
+ filip dancak
