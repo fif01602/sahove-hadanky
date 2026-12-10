@@ -4,7 +4,8 @@
 
 import { state, saveAll } from './state.js'
 import { titleById } from './achievements.js'
-import { spend } from './coins.js'
+import { spend, updateCoinsDisplay, updateDiamondsDisplay } from './coins.js'
+import { redeemCode, promoTabHtml } from './promo.js'
 import { soundAchievement, previewSoundPack } from './audio.js'
 import { previewEffect } from './confetti.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
@@ -151,6 +152,7 @@ const TABS = [
   { id: 'sound',   label: '🔊 Zvuky' },
   { id: 'effect',  label: '🎉 Efekty' },
   { id: 'freezer', label: '❄️ Zmrazovače' },
+  { id: 'promo',   label: '🎟️ Kódy' },
 ]
 
 // Poradie v obchode: od základných po legendárne (v rámci vzácnosti podľa ITEMS).
@@ -213,6 +215,40 @@ export function renderProfile() {
     `<span class="profile-text">${nameHtml(state.equippedNameStyle)}${titleHtml()}</span>`
 }
 
+// 🎟️ promo kód (promo.js) — overenie je asynchrónne (SHA-256)
+async function redeem(code) {
+  const input = document.getElementById('promoInput')
+  const res = await redeemCode(code !== undefined ? code : input ? input.value : '', id => (itemById(id) || { name: id }).name)
+  message = res.html
+  renderShop()
+  if (res.ok) { updateCoinsDisplay(); updateDiamondsDisplay(); refreshStreakUi(); renderProfile() }
+}
+
+// Vloženie kódu zo schránky jedným klikom (aj celý odkaz ?kod=… sa rozpozná)
+async function pasteCode() {
+  try {
+    const text = await navigator.clipboard.readText()
+    const m = /[?&]kod=([^&\s]+)/.exec(text)
+    const input = document.getElementById('promoInput')
+    if (input) input.value = m ? decodeURIComponent(m[1]) : text.trim().slice(0, 24)
+    if (input && input.value) redeem()
+  } catch {
+    message = '📋 Schránka nie je dostupná — vlož kód ručne (Ctrl+V).'
+    renderShop()
+  }
+}
+
+// Odkaz ?kod=SUPERI → otvorí obchod na karte Kódy a kód hneď uplatní (stačí jeden klik na odkaz).
+function checkPromoLink() {
+  const code = new URLSearchParams(location.search).get('kod')
+  if (!code) return
+  const url = new URL(location.href)
+  url.searchParams.delete('kod')
+  history.replaceState(null, '', url)
+  openShop('promo')
+  redeem(code)
+}
+
 export function initShop() {
   renderProfile()
   applyPieceSet()
@@ -236,10 +272,13 @@ export function initShop() {
       return
     }
     else if (action === 'saveName') saveName()
+    else if (action === 'redeem') { redeem(); return }
+    else if (action === 'paste') { pasteCode(); return }
     renderShop()
   })
 
   modal.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'promoInput') { redeem(); return }
     if (e.key === 'Enter' && e.target.id === 'profileNameInput') {
       saveName()
       renderShop()
@@ -249,6 +288,8 @@ export function initShop() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeShop()
   })
+
+  checkPromoLink()
 }
 
 export function openShop(tab) {
@@ -361,9 +402,14 @@ function renderShop() {
     ${message ? `<div class="shop-message">${message}</div>` : ''}
 
     <div class="shop-content">
-      ${activeTab === 'freezer' ? freezerHtml() : itemsHtml(activeTab)}
+      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'promo' ? promoTabHtml() : itemsHtml(activeTab)}
     </div>
   `
+  // na karte Kódy rovno písať (na mobile nie — vyskočila by klávesnica)
+  if (activeTab === 'promo' && !matchMedia('(pointer: coarse)').matches) {
+    const inp = document.getElementById('promoInput')
+    if (inp && !inp.value) inp.focus()
+  }
 }
 
 function itemPreviewHtml(item) {
