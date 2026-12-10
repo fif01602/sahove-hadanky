@@ -10,6 +10,7 @@ const CALENDAR = [
   { icon: '🎆', name: 'Ohňostroj', kind: 'Mini update', start: '2026-12-24T20:00:00' },
   { icon: '🏛️', name: 'Exploring Masters', kind: 'Nový herný mód + event Majstri šachu', start: '2027-01-06T20:00:00', end: '2027-02-16T20:00:00' },
   { icon: '🎓', name: 'Šachová akadémia', kind: 'Nový herný mód', start: '2027-01-30T20:00:00' },
+  { icon: '💘', name: 'Valentínsky mini event', kind: 'Mini event', start: '2027-02-12T20:00:00', end: '2027-02-15T20:00:00' },
   { icon: '🌸', name: 'Jarná záhrada', start: '2027-02-16T20:00:00', end: '2027-03-14T20:00:00' },
   { icon: '🐣', name: 'Veľká noc', start: '2027-03-14T20:00:00', end: '2027-04-05T20:00:00' },
   { icon: '🗺️', name: 'Šachová výprava', start: '2027-04-05T20:00:00', note: 'termín sa môže posunúť' },
