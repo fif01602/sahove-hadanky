@@ -6,8 +6,8 @@
 import { state, saveAll } from './state.js'
 import { getTodayString } from './utils.js'
 import { soundCorrect, soundSolved, soundAchievement } from './audio.js'
-import { launchConfetti } from './confetti.js'
-import { getEventItems, itemById, isOwned, avatarHtml, renderProfile, CURRENCY_ICON } from './shop.js'
+import { launchConfetti, previewEffect } from './confetti.js'
+import { getEventItems, itemById, isOwned, CURRENCY_ICON, itemPreviewHtml, isEquipped, equipItem } from './shop.js'
 import { applyBoardTheme } from './board-theme.js'
 import { treeTabHtml, handleTreeClick } from './xmas-tree.js'
 import { adventTabHtml, handleAdventClick, hasAdventWindowWaiting } from './advent.js'
@@ -168,6 +168,7 @@ function onModalClick(e) {
   else if (action === 'move') { moveKnight(parseInt(el.dataset.sq, 10)); return }
   else if (action === 'buy') buyItem(el.dataset.id)
   else if (action === 'use') useItem(el.dataset.id)
+  else if (action === 'preview') { const it = itemById(el.dataset.id); if (it) previewEffect(it.value); return }
   renderEvent()
 }
 
@@ -412,12 +413,16 @@ function previewHtml(item) {
     return `<span class="mg-board-preview">${Array.from({ length: 16 }, (_, i) =>
       `<span class="${(Math.floor(i / 4) + i) % 2 === 0 ? 'xmas-light' : 'xmas-dark'}"></span>`).join('')}</span>`
   }
-  return avatarHtml(item.id, state.equippedFrame, 'md')
+  if (item.type === 'effect') {
+    return `<span class="fx-preview"><span class="fx-emoji">${item.emoji}</span>
+      <button class="fx-play" data-event="preview" data-id="${item.id}" title="Vyskúšať">▶ Ukážka</button></span>`
+  }
+  return itemPreviewHtml(item)
 }
 
 function isUsed(item) {
   if (item.type === 'board') return localStorage.getItem('boardTheme') === item.value
-  return state.equippedIcon === item.id
+  return isEquipped(item)
 }
 
 function itemButtonHtml(item) {
@@ -453,9 +458,5 @@ function useItem(id) {
   const item = itemById(id)
   if (!item || !isOwned(item)) return
   if (item.type === 'board') applyBoardTheme(item.value)
-  else {
-    state.equippedIcon = item.id
-    saveAll()
-    renderProfile()
-  }
+  else equipItem(item.id) // ikona, rámček, meno, efekt aj figúrky
 }

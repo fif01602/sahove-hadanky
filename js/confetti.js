@@ -4,7 +4,7 @@ import { state } from './state.js'
 
 // Efekt pri výhre z obchodu (state.equippedEffect): konfety, hviezdy, srdiečka,
 // sneh, mince alebo ohňostroj. Ukážku v obchode spustí previewEffect().
-const EMOJI = { stars: ['⭐', '🌟', '✨'], hearts: ['💖', '💕', '❤️'], snow: ['❄️', '❅', '❆'], coins: ['🪙'], crowns: ['👑', '🏆', '✨'] }
+const EMOJI = { xmas: ['🎁', '🎄', '⭐', '❄️', '🔔'], stars: ['⭐', '🌟', '✨'], hearts: ['💖', '💕', '❤️'], snow: ['❄️', '❅', '❆'], coins: ['🪙'], crowns: ['👑', '🏆', '✨'] }
 
 export function launchConfetti(duration) {
   if (!areAnimationsOn()) return

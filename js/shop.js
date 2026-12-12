@@ -108,6 +108,10 @@ const ITEMS = [
   // Exkluzívna — za všetky skúšky Šachovej akadémie (academy.js), nepredáva sa
   { id: 'icon_academy_grad', type: 'icon',  name: 'Absolvent', value: '🎓', price: null, currency: 'diamonds', rarity: 'event', event: 'academy' },
   { id: 'board_xmas',        type: 'board', name: 'Vianočná šachovnica', value: 'xmas', price: 60, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'frame_xmas',        type: 'frame', name: 'Vianočný',            value: 'frame-xmas', price: 30, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'name_candy',        type: 'name',  name: 'Cukrová palička',     value: 'name-candy', price: 30, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'effect_xmas',       type: 'effect', name: 'Vianočná nádielka',  value: 'xmas', emoji: '🎁', price: 40, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
+  { id: 'pieces_xmas',       type: 'pieces', name: 'Vianočné figúrky',   value: 'xmas', price: 80, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 
   // LIMITOVANÉ (event Majstri šachu 2027) — za 🏆 trofeje v okne eventu
   { id: 'icon_m_kasparov',  type: 'icon',  name: 'Kasparov',          value: '♚︎', cls: 'piece piece-gold', price: 12, currency: 'trophies', rarity: 'event', event: 'masters2027' },
@@ -436,7 +440,7 @@ function renderShop() {
   }
 }
 
-function itemPreviewHtml(item) {
+export function itemPreviewHtml(item) {
   if (item.type === 'icon') return avatarHtml(item.id, state.equippedFrame, 'md')
   if (item.type === 'frame') return avatarHtml(state.equippedIcon, item.id, 'md')
   if (item.type === 'pieces') return piecesPreviewHtml(item)
@@ -448,7 +452,7 @@ function itemPreviewHtml(item) {
   return nameHtml(item.id, state.profileName)
 }
 
-const isEquipped = item => item.type === 'board' ? currentBoardTheme === item.value : state[EQUIP_KEY[item.type]] === item.id
+export const isEquipped = item => item.type === 'board' ? currentBoardTheme === item.value : state[EQUIP_KEY[item.type]] === item.id
 
 // Náhľad šachovnice 4×4 (triedy .bt-<téma> .bt-l / .bt-d v css/board-themes.css)
 function boardPreviewHtml(item) {
