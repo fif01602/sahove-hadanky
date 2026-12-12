@@ -17,6 +17,8 @@ const PROMO_CODES = [
   { hash: '94ee059335e587e501cc4bf90613e0814f00a7b08bc7c648fd865a2af6a22cc2', reward: { coins: 1 }, localOnly: true },
   // YouTube kanál — kód pre odberateľov (pridaný 10. 12. 2026), platí stále
   { hash: '61b55a08f9ea1690ac4d3c23c71a5b419841e6e32f7137518628895636f16a0a', reward: { diamonds: 25 } },
+  // Meninový kód (pridaný 12. 12. 2026) — platí len 12. 12. 2026
+  { hash: 'f3d07af42d2b8bed434bf0a8d0cce103d6445451515f96424d7fb349e8781114', reward: { diamonds: 25 }, until: '2026-12-12T23:59:59' },
   // 🔍 skryté kódy v appke (secrets.js) — za všetky je achievement „Detektív kódov“
   { hash: 'afbf353692c7b4f2962d320e9fef30479c932b1cfb6877c71fd5a4e4b66d2225', reward: { diamonds: 5 }, secret: true }, // spodok Menu
   { hash: '07d78d33f4125e1f0c53f9ef72fc45488f90d9740c318cd60ad7c1eaa340a73f', reward: { diamonds: 5 }, secret: true }, // 7 klikov
