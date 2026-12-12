@@ -14,6 +14,7 @@ import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
+import { valEarn } from './valentin.js'
 import { recordSolveTime } from './day-stats.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
@@ -324,6 +325,7 @@ export function onDrop(source, target) {
       const rushCoins = awardPuzzleCoins()
       classTrack('solve', { theme: state.currentPuzzle.theme, clean: true }) // 🏫 triedne výzvy
       classTrack('rush')
+      valEarn(1) // 💘 Valentín
       recordStreakSolve()
       if (state.rushVariant !== 'survival') updateQuestProgress('rush_solve')
       soundSolved()
@@ -373,6 +375,7 @@ export function onDrop(source, target) {
         if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) {
           coinsEarned = awardPuzzleCoins()
           rollPuzzleDrop() // 🃏 šanca na kartu do albumu
+          valEarn(1) // 💘 Valentín
         }
       }
       if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) recordSolveTime(state.timer)
@@ -430,6 +433,7 @@ export function onDrop(source, target) {
       state.dailyResults[state.dailyIndex] = state.dailyPuzzleMistake ? '🟨' : '🟩'
       const dailyCoins = state.dailyPuzzleMistake ? 0 : awardPuzzleCoins() // po chybe bez mincí
       classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.dailyPuzzleMistake })
+      if (!state.dailyPuzzleMistake) valEarn(1) // 💘 Valentín
       recordSolveFeats()
       recordStreakSolve()
       updateQuestProgress('solve')

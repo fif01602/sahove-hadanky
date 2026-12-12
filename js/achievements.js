@@ -221,6 +221,11 @@ export const ACHIEVEMENTS = [
   { id: 'ev_advent_10',  label: '📅 Adventník',          desc: 'Otvoril si 10 okienok adventného kalendára',      level: 2, check: () => state.adventOpened.length >= 10 },
   { id: 'ev_advent_24',  label: '📅 Celý advent',        desc: 'Otvoril si všetkých 24 okienok adventného kalendára', title: 'Adventník', level: 4, check: () => state.adventOpened.length >= 24 },
 
+  // 💘 Valentínsky mini event 2027 (dajú sa získať len počas eventu)
+  { id: 'val_perfect_5',  label: '🏹 Amorov strelec',      desc: '5-krát si zobral všetkých 5 srdiečok v hre Strelec a srdiečka', level: 2, check: () => state.val.perfect >= 5 },
+  { id: 'val_hearts_100', label: '💘 Zamilovaný do šachu', desc: 'Celkovo si získal 100 srdiečok 💝',                           title: 'Zamilovaný do šachu', level: 3, check: () => state.val.earned >= 100 },
+  { id: 'val_icons_all',  label: '💝 Valentínsky zberateľ', desc: 'Vlastníš všetkých 5 valentínskych ikon z obchodu',           level: 3, check: () => ['choco', 'letter', 'rose', 'teddy', 'cupid'].every(k => state.ownedItems.includes('icon_val_' + k)) },
+
   // 🎓 Šachová akadémia
   { id: 'ac_lesson_1',  label: '🎓 Prvá hodina',     desc: 'Dokončil si prvú lekciu Šachovej akadémie',  level: 1, check: () => acDone() >= 1 },
   { id: 'ac_lesson_10', label: '🎓 Snaživý žiak',    desc: 'Dokončil si 10 lekcií akadémie',            level: 2, check: () => acDone() >= 10 },

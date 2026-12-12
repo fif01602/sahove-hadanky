@@ -23,6 +23,7 @@ import { showAchievementPopup } from './popup.js'
 import { recordStreakSolve } from './day-streak.js'
 import { getTodayString } from './utils.js'
 import { ACADEMY } from './academy-data.js'
+import { valEarn } from './valentin.js'
 
 const ACADEMY_RELEASE = new Date('2027-01-30T20:00:00')
 const REPLY_DELAY = 450
@@ -40,6 +41,7 @@ const REVIEW_COINS = 2
 // (na vetvách bez eventu sa volanie potichu preskočí; mimo eventu nič nepripíše)
 function addEventPassStars(n) {
   if (n <= 0) return
+  valEarn(n) // 💘 Valentín: 1 💝 za každú novú ⭐
   import('./masters-event.js')
     .then(m => m.addPassStars && m.addPassStars(n, 'Šachová akadémia'))
     .catch(() => {})

@@ -11,6 +11,7 @@ import { checkAchievements } from './achievements.js'
 import { updateFavoriteButton } from './favorites.js'
 import { giveCard } from './album.js'
 import { classTrack } from './class-challenge.js'
+import { valEarn } from './valentin.js'
 
 const DAY_RANGES = {
   1: { min: 0,    max: 500,  label: 'Pondelok - Ľahká' },
@@ -123,6 +124,7 @@ export function endDailyChallenge() {
   }
   giveCard('📅 Za dennú výzvu') // 🃏 karta do albumu
   classTrack('daily') // 🏫 triedne výzvy
+  valEarn(3) // 💘 Valentín
 
   // Výsledok na zdieľanie — preskočené puzzle nemajú záznam, tie sú 🟥
   const total = state.dailyPuzzles.length

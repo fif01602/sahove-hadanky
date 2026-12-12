@@ -21,6 +21,7 @@ import { MASTERS } from './masters-data.js'
 import { quizHtml, quizAfterRender, handleQuizClick } from './masters-quiz.js'
 import { WEEKLY_GAMES } from './weekly-games-data.js'
 import { addPassStars, trackEventTask, weeklyGameFinished, openMastersEvent } from './masters-event.js'
+import { valEarn } from './valentin.js'
 
 export const MASTERS_RELEASE = '2027-01-06T20:00:00'
 const MAX_TRIES = 3
@@ -421,6 +422,7 @@ function finishGame() {
   renderInfo()
   checkAchievements()
   trackEventTask('master_game')
+  valEarn(2) // 💘 Valentín
   if (!master.id) weeklyGameFinished(current.id, !prev.completed, newStars)
   else if (newStars) addPassStars(newStars, 'Partia majstra')
 }

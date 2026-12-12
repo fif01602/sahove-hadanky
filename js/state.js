@@ -132,6 +132,8 @@ export const state = {
   // 🏫 Triedne výzvy (class-challenge.js)
   classJoined: JSON.parse(localStorage.getItem('classJoined')) || [],         // výzvy, do ktorých som prihlásený ako žiak
   classChallenges: JSON.parse(localStorage.getItem('classChallenges')) || [], // výzvy, ktoré som vytvoril ako učiteľ
+  // 💘 Valentínsky mini event: srdiečka 💝, lístky na minihru, štatistiky
+  val: Object.assign({ hearts: 0, earned: 0, day: '', today: 0, tickets: 3, refillAt: 0, games: 0, perfect: 0 }, JSON.parse(localStorage.getItem('val')) || {}),
 
   // skóre a rating
   playerRating: parseInt(localStorage.getItem('playerRating')) || 1000,
@@ -273,6 +275,7 @@ export function saveAll() {
   localStorage.setItem('studentResults', JSON.stringify(state.studentResults))
   localStorage.setItem('classJoined', JSON.stringify(state.classJoined))
   localStorage.setItem('classChallenges', JSON.stringify(state.classChallenges))
+  localStorage.setItem('val', JSON.stringify(state.val))
   localStorage.setItem('solvedUnder5s', state.solvedUnder5s)
   localStorage.setItem('solvedAbove400', state.solvedAbove400)
   localStorage.setItem('hardestSolvedRating', state.hardestSolvedRating)

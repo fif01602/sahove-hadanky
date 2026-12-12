@@ -113,6 +113,16 @@ const ITEMS = [
   { id: 'effect_xmas',       type: 'effect', name: 'Vianočná nádielka',  value: 'xmas', emoji: '🎁', price: 40, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
   { id: 'pieces_xmas',       type: 'pieces', name: 'Vianočné figúrky',   value: 'xmas', price: 80, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 
+  // LIMITOVANÉ (💘 Valentínsky mini event 12.–15. 2. 2027) — kupujú sa za 💝 v okne Valentína
+  { id: 'icon_val_choco',    type: 'icon',  name: 'Čokoláda',      value: '🍫', price: 10, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'icon_val_letter',   type: 'icon',  name: 'Ľúbostný list', value: '💌', price: 12, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'icon_val_rose',     type: 'icon',  name: 'Ruža',          value: '🌹', price: 15, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'icon_val_teddy',    type: 'icon',  name: 'Macko',         value: '🧸', price: 18, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'icon_val_cupid',    type: 'icon',  name: 'Amor',          value: '💘', price: 25, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'frame_heart',       type: 'frame', name: 'Srdcový',       value: 'frame-heart', price: 35, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'name_love',         type: 'name',  name: 'Ružová láska',  value: 'name-love',   price: 35, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  { id: 'board_valentin',    type: 'board', name: 'Valentínska šachovnica', value: 'valentin', price: 60, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+
   // LIMITOVANÉ (event Majstri šachu 2027) — za 🏆 trofeje v okne eventu
   { id: 'icon_m_kasparov',  type: 'icon',  name: 'Kasparov',          value: '♚︎', cls: 'piece piece-gold', price: 12, currency: 'trophies', rarity: 'event', event: 'masters2027' },
   { id: 'icon_m_fischer',   type: 'icon',  name: 'Fischer',           value: '♔︎', cls: 'piece piece-gold', price: 14, currency: 'trophies', rarity: 'event', event: 'masters2027' },
@@ -186,7 +196,7 @@ const TABS = [
 const RARITY_ORDER = Object.keys(RARITIES)
 
 const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle', pieces: 'equippedPieces', sound: 'equippedSound', effect: 'equippedEffect' }
-export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆' }
+export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆', hearts: '💝' }
 
 let activeTab = 'icon'
 let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
