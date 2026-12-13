@@ -11,6 +11,7 @@ import { previewEffect } from './confetti.js'
 import { refreshStreakUi, MAX_FREEZERS } from './day-streak.js'
 import { setPieceSet, pieceImageUrl } from './game-instance.js'
 import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
+import { happyPrice } from './happy-hour.js'
 import { isAlbumReleased, albumShopHtml } from './album.js'
 
 const FREEZER_PRICE = 50 // 🪙
@@ -113,6 +114,15 @@ const ITEMS = [
   { id: 'effect_xmas',       type: 'effect', name: 'Vianočná nádielka',  value: 'xmas', emoji: '🎁', price: 40, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
   { id: 'pieces_xmas',       type: 'pieces', name: 'Vianočné figúrky',   value: 'xmas', price: 80, currency: 'gifts', rarity: 'event', event: 'xmas2026' },
 
+  // LIMITOVANÉ (🎉 Šťastná hodinka) — nedajú sa kúpiť, len kódom, ktorý sa ukáže na konci hodinky
+  { id: 'icon_hh_clover',  type: 'icon',  name: 'Štvorlístok',        value: '🍀', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'icon_hh_star',    type: 'icon',  name: 'Padajúca hviezda',   value: '🌠', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'icon_hh_party',   type: 'icon',  name: 'Oslava',             value: '🥳', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'icon_hh_jackpot', type: 'icon',  name: 'Jackpot',            value: '🎰', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'icon_hh_rocket',  type: 'icon',  name: 'Raketa',             value: '🚀', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'frame_lucky',     type: 'frame', name: 'Šťastný',            value: 'frame-lucky', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+  { id: 'name_lucky',      type: 'name',  name: 'Zlatá horúčka',      value: 'name-lucky',  price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
+
   // LIMITOVANÉ (💘 Valentínsky mini event 12.–15. 2. 2027) — kupujú sa za 💝 v okne Valentína
   { id: 'icon_val_choco',    type: 'icon',  name: 'Čokoláda',      value: '🍫', price: 10, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
   { id: 'icon_val_letter',   type: 'icon',  name: 'Ľúbostný list', value: '💌', price: 12, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
@@ -199,6 +209,12 @@ const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippe
 export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆', hearts: '💝' }
 
 let activeTab = 'icon'
+// 🎉 tlačidlo „Uplatniť“ v banneri šťastnej hodinky — otvorí obchod na karte Kódy a kód hneď uplatní
+export function redeemPromo(code) {
+  openShop('promo')
+  redeem(code)
+}
+
 let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
 let message = ''
 
@@ -217,6 +233,12 @@ export function piecesPreviewHtml(item) {
     ['wK', 'wN', 'bQ', 'bN'].map(p => `<img src="${pieceImageUrl(p, item.value)}" alt="">`).join('') +
     '</span>'
 }
+
+export const getAllItems = () => ITEMS
+
+// Cena po zľave šťastnej hodinky (len bežné veci za 🪙 a 💎, nie limitované z eventov)
+const onSale = item => !item.event && (item.currency === 'coins' || item.currency === 'diamonds') && happyPrice(item.price) !== item.price
+const priceOf = item => onSale(item) ? happyPrice(item.price) : item.price
 
 export function getEventItems(eventId) {
   return ITEMS.filter(i => i.event === eventId)
@@ -349,14 +371,15 @@ export function closeShop() {
 function buy(id) {
   const item = itemById(id)
   if (!item || isOwned(item)) return
-  if (balance(item.currency) < item.price) return
+  const price = priceOf(item)
+  if (balance(item.currency) < price) return
   // Prvý klik len opýta potvrdenie, druhý kúpi.
   if (pendingBuyId !== id) {
     pendingBuyId = id
     message = ''
     return
   }
-  spend(item.currency, item.price)
+  spend(item.currency, price)
   state.ownedItems.push(item.id)
   if (item.type === 'board') applyBoardTheme(item.value)
   else state[EQUIP_KEY[item.type]] = item.id // kúpená vec sa rovno nasadí
@@ -476,13 +499,15 @@ function itemButtonHtml(item) {
   if (isOwned(item)) return `<button class="shop-btn equip" data-shop="equip" data-id="${item.id}">Použiť</button>`
 
   const icon = CURRENCY_ICON[item.currency]
-  if (balance(item.currency) < item.price) {
-    return `<button class="shop-btn locked" disabled>${icon} ${item.price}</button>`
+  const price = priceOf(item)
+  const old = onSale(item) ? `<s class="shop-old-price">${item.price}</s> ` : '' // 🏷️ výpredaj šťastnej hodinky
+  if (balance(item.currency) < price) {
+    return `<button class="shop-btn locked" disabled>${icon} ${old}${price}</button>`
   }
   if (pendingBuyId === item.id) {
-    return `<button class="shop-btn confirm" data-shop="buy" data-id="${item.id}">Kúpiť za ${item.price} ${icon}?</button>`
+    return `<button class="shop-btn confirm" data-shop="buy" data-id="${item.id}">Kúpiť za ${price} ${icon}?</button>`
   }
-  return `<button class="shop-btn price ${item.currency}" data-shop="buy" data-id="${item.id}">${icon} ${item.price}</button>`
+  return `<button class="shop-btn price ${item.currency}" data-shop="buy" data-id="${item.id}">${icon} ${old}${price}</button>`
 }
 
 function itemsHtml(type) {

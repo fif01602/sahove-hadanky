@@ -4,6 +4,7 @@
 // sa doplní jeden. Darčekové mince 🎁 sa míňajú v eventovom obchode.
 
 import { state, saveAll } from './state.js'
+import { happyMult } from './happy-hour.js'
 import { getTodayString } from './utils.js'
 import { soundCorrect, soundSolved, soundAchievement } from './audio.js'
 import { launchConfetti, previewEffect } from './confetti.js'
@@ -273,6 +274,7 @@ function startGame() {
 }
 
 function addGiftCoins(amount) {
+  amount *= happyMult('event') // 🎉 šťastná hodinka
   state.giftCoins += amount
   state.giftCoinsEarnedTotal += amount
   game.earned += amount

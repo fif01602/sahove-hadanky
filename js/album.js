@@ -5,6 +5,7 @@
 // Dokončená sada → 💎, celý album → 💎 + titul Zberateľ (achievement).
 
 import { state, saveAll } from './state.js'
+import { happyMult } from './happy-hour.js'
 import { addCoins, addDiamonds, exchangeBalances } from './coins.js'
 import { soundAchievement } from './audio.js'
 import { launchConfetti } from './confetti.js'
@@ -89,7 +90,7 @@ function checkSets() {
 
 // Po čistom prvom vyriešení úlohy (puzzle.js) — šanca na kartu.
 export function rollPuzzleDrop() {
-  if (!isAlbumReleased() || Math.random() >= PUZZLE_DROP_CHANCE) return
+  if (!isAlbumReleased() || Math.random() >= PUZZLE_DROP_CHANCE * happyMult('cards')) return // 🎉 2× počas šťastnej hodinky
   giveCard('🧩 Za vyriešenú úlohu')
 }
 

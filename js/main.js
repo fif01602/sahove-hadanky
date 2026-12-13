@@ -37,6 +37,8 @@ import { initShop, openShop, closeShop } from './shop.js'
 import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { initValentin, openValentin, closeValentin } from './valentin.js'
+import { initAdmin, openAdmin, closeAdmin } from './admin.js'
+import { initHappyHour } from './happy-hour.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
@@ -124,6 +126,8 @@ const actions = {
   closeEvent,
   openValentin,
   closeValentin,
+  openAdmin,
+  closeAdmin,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -241,6 +245,8 @@ initMasters()
 initMastersEvent()
 initEvent()
 initValentin()
+initAdmin()
+initHappyHour()
 initTipOfDay()
 initEndgames()
 initAcademy(openEndgames)

@@ -9,6 +9,7 @@
 import { state, saveAll } from './state.js'
 import { addCoins, addDiamonds } from './coins.js'
 import { MAX_FREEZERS } from './day-streak.js'
+import { findHappyCode } from './happy-hour.js'
 
 // reward: { coins, diamonds, items: [id…], freezers }
 // from / until: miestny čas (ISO); bez nich platí stále
@@ -44,7 +45,7 @@ export async function redeemCode(raw, itemName) {
   if (!crypto.subtle) return { ok: false, html: '❌ Kódy v tomto prehliadači nefungujú.' }
   const hash = await sha256(code)
   const entry = PROMO_CODES.find(c => c.hash === hash && (!c.localOnly || isLocal()))
-  if (!entry) return { ok: false, html: '❌ Taký kód neexistuje. Skontroluj, či si ho napísal správne.' }
+  if (!entry) return redeemHappyCode(code, itemName)
   const now = Date.now()
   if (entry.from && now < new Date(entry.from).getTime()) return { ok: false, html: '⏳ Tento kód ešte neplatí. Skús to neskôr!' }
   if (entry.until && now > new Date(entry.until).getTime()) return { ok: false, html: '⌛ Platnosť tohto kódu už skončila.' }
@@ -53,7 +54,7 @@ export async function redeemCode(raw, itemName) {
   const r = entry.reward
   const got = []
   if (r.coins) { addCoins(r.coins); got.push(`🪙 ${r.coins}`) }
-  if (r.diamonds) { addDiamonds(r.diamonds); got.push(`💎 ${r.diamonds}`) }
+  if (r.diamonds) { addDiamonds(r.diamonds, true); got.push(`💎 ${r.diamonds}`) }
   if (r.freezers) {
     const add = Math.min(r.freezers, MAX_FREEZERS - state.streakFreezers)
     if (add > 0) { state.streakFreezers += add; got.push(`❄️ ${add}`) }
@@ -79,4 +80,19 @@ export function promoTabHtml() {
       <button class="shop-btn promo-paste" data-shop="paste">📋 Vložiť zo schránky a uplatniť</button>
       <p class="freezer-text">Použité kódy: ${state.redeemedCodes.length}</p>
     </div>`
+}
+
+// 🎉 Kód zo šťastnej hodinky (happy-hour.json) — platí len kým hodinka beží, dá limitovanú vec.
+function redeemHappyCode(code, itemName) {
+  const hh = findHappyCode(code)
+  if (!hh) return { ok: false, html: '❌ Taký kód neexistuje. Skontroluj, či si ho napísal správne.' }
+  if (hh.notYet) return { ok: false, html: '⏳ Tento kód ešte neplatí — počkaj na šťastnú hodinku!' }
+  if (hh.expired) return { ok: false, html: '⌛ Šťastná hodinka už skončila — tento kód už neplatí.' }
+  const key = 'hh:' + code
+  if (state.redeemedCodes.includes(key)) return { ok: false, html: '✔ Tento kód si už použil.' }
+  const got = []
+  if (hh.item && !state.ownedItems.includes(hh.item)) { state.ownedItems.push(hh.item); got.push(`🎁 ${itemName(hh.item)}`) }
+  state.redeemedCodes.push(key)
+  saveAll()
+  return { ok: true, html: `🎉 Kód zo šťastnej hodinky! Získavaš: <b>${got.join(' · ') || 'nič nové (túto vec už máš)'}</b>` }
 }

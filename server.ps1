@@ -42,6 +42,22 @@ $mime = @{
 
 while ($listener.IsListening) {
     $ctx = $listener.GetContext()
+
+    # 🛠️ Admin panel → uloženie Šťastných hodiniek do happy-hour.json (len tento počítač)
+    if ($ctx.Request.HttpMethod -eq 'POST' -and $ctx.Request.Url.LocalPath -eq '/admin/happy-hour') {
+        try {
+            $reader = New-Object System.IO.StreamReader($ctx.Request.InputStream, [System.Text.Encoding]::UTF8)
+            $body = $reader.ReadToEnd()
+            $null = $body | ConvertFrom-Json  # skontroluje, že je to platný JSON
+            [System.IO.File]::WriteAllText((Join-Path $root 'happy-hour.json'), $body, (New-Object System.Text.UTF8Encoding($false)))
+            $ctx.Response.StatusCode = 200
+        } catch {
+            $ctx.Response.StatusCode = 400
+        }
+        $ctx.Response.OutputStream.Close()
+        continue
+    }
+
     $reqPath = $ctx.Request.Url.LocalPath.TrimStart('/')
     if ($reqPath -eq '') { $reqPath = 'index.html' }
     $fullPath = Join-Path $root $reqPath

@@ -1,0 +1,310 @@
+/* 🎉 ŠŤASTNÁ HODINKA (happy-hour.js) — karta nad bannermi eventov.
+   .hh-live = beží (zlatá), .hh-final = 🔥 finále (ohnivá),
+   .hh-soon = čoskoro (jemná), .hh-news = 📢 oznam (modrá) */
+
+#hhBanner {
+  position: relative;
+  width: min(560px, calc(100% - 24px));
+  margin: -4px auto 14px;
+  border-radius: 18px;
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+#hhBanner[hidden] { display: none; }
+
+/* ---------- beží ---------- */
+#hhBanner.hh-live {
+  padding: 12px 14px 10px;
+  border: 1.5px solid rgba(253, 224, 71, 0.9);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.18), transparent 45%),
+    linear-gradient(125deg, #b45309, #d97706 35%, #db2777 75%, #9333ea);
+  background-size: 100% 100%, 220% 220%;
+  box-shadow: 0 6px 24px rgba(217, 119, 6, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: hhIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1), hhFlow 8s ease-in-out infinite alternate, hhGlow 2.4s ease-in-out infinite;
+}
+/* lesk, ktorý občas prebehne cez kartu */
+#hhBanner.hh-live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.28) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: hhShine 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hh-head { display: flex; align-items: center; gap: 12px; }
+.hh-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  font-size: 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  animation: hhBounce 2s ease-in-out infinite;
+}
+.hh-heading { flex: 1; min-width: 0; text-align: left; }
+.hh-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.hh-sub { font-size: 12.5px; opacity: 0.92; margin-top: 1px; line-height: 1.3; }
+
+.hh-clock {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+.hh-clock small { font-size: 10.5px; opacity: 0.85; white-space: nowrap; }
+.hh-clock b { font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+/* odznaky bonusov */
+.hh-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1f2937;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  animation: hhPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.hh-chip:nth-child(2) { animation-delay: 0.08s; }
+.hh-chip:nth-child(3) { animation-delay: 0.16s; }
+.hh-chip:nth-child(4) { animation-delay: 0.24s; }
+.hh-chip:nth-child(5) { animation-delay: 0.32s; }
+.hh-chip:nth-child(6) { animation-delay: 0.40s; }
+.hh-chip-ico {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 13px;
+  background: #fef3c7;
+}
+.hh-chip b { font-size: 14px; font-weight: 900; color: #b45309; }
+.hh-chip-diamonds b { color: #0284c7; }
+.hh-chip-diamonds .hh-chip-ico { background: #e0f2fe; }
+.hh-chip-cards b { color: #7c3aed; }
+.hh-chip-cards .hh-chip-ico { background: #ede9fe; }
+.hh-chip-sale b { color: #dc2626; }
+.hh-chip-sale .hh-chip-ico { background: #fee2e2; }
+.hh-chip-event b { color: #db2777; }
+.hh-chip-event .hh-chip-ico { background: #fce7f3; }
+.hh-chip-gift b { color: #16a34a; }
+.hh-chip-gift .hh-chip-ico { background: #dcfce7; }
+.hh-chip-tickets b { font-size: 12px; }
+
+/* pásik zostávajúceho času */
+.hh-bar {
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.hh-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fef08a, #fff);
+  box-shadow: 0 0 8px rgba(254, 240, 138, 0.9);
+  transition: width 1s linear;
+}
+
+.hh-gift {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  background: rgba(22, 163, 74, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(134, 239, 172, 0.6);
+  animation: hhPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* trblietky */
+.hh-spark {
+  position: absolute;
+  z-index: -1;
+  color: rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+  animation: hhTwinkle 2.6s ease-in-out infinite;
+}
+.hh-spark.s1 { top: 8px; right: 34%; font-size: 12px; }
+.hh-spark.s2 { bottom: 14px; left: 42%; font-size: 15px; animation-delay: 0.9s; }
+.hh-spark.s3 { top: 40%; right: 8px; font-size: 10px; animation-delay: 1.7s; }
+
+/* ---------- 🔥 finále ---------- */
+#hhBanner.hh-final {
+  border-color: rgba(254, 215, 170, 0.95);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.18), transparent 45%),
+    linear-gradient(125deg, #7f1d1d, #dc2626 35%, #ea580c 70%, #f59e0b);
+  background-size: 100% 100%, 220% 220%;
+  box-shadow: 0 6px 28px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  animation: hhIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1), hhFlow 4s ease-in-out infinite alternate, hhFire 1.2s ease-in-out infinite;
+}
+#hhBanner.hh-final .hh-icon { animation: hhFlame 0.9s ease-in-out infinite; }
+#hhBanner.hh-final .hh-chip b { color: #dc2626; }
+#hhBanner.hh-final .hh-bar-fill { background: linear-gradient(90deg, #fde047, #fb923c); box-shadow: 0 0 10px rgba(251, 146, 60, 0.95); }
+
+/* ---------- ⏰ čoskoro ---------- */
+#hhBanner.hh-soon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px dashed rgba(253, 224, 71, 0.75);
+  background: linear-gradient(125deg, rgba(180, 83, 9, 0.28), rgba(147, 51, 234, 0.22));
+}
+#hhBanner.hh-soon .hh-icon { width: 40px; height: 40px; font-size: 22px; animation: hhTick 1s steps(2) infinite; }
+#hhBanner.hh-soon .hh-title { font-size: 16px; }
+.hh-chips-sm { margin-top: 6px; gap: 4px; }
+.hh-chips-sm .hh-chip { font-size: 11px; padding: 2px 8px 2px 3px; }
+.hh-chips-sm .hh-chip b { font-size: 12px; }
+.hh-chips-sm .hh-chip-ico { width: 18px; height: 18px; font-size: 11px; }
+
+/* ---------- 📢 oznam ---------- */
+#hhBanner.hh-news {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(147, 197, 253, 0.8);
+  background: linear-gradient(125deg, #1d4ed8, #6d28d9);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+  animation: hhIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+#hhBanner.hh-news .hh-icon { width: 40px; height: 40px; font-size: 22px; animation: hhWiggle 2.5s ease-in-out infinite; }
+.hh-news-list { flex: 1; text-align: left; font-size: 14px; font-weight: bold; line-height: 1.35; }
+.hh-news-list div + div { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+
+/* 🏷️ prečiarknutá cena počas výpredaja (obchod) */
+.shop-old-price { opacity: 0.6; font-size: 0.85em; margin-right: 2px; }
+
+/* ---------- animácie ---------- */
+@keyframes hhIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes hhFlow { from { background-position: 0 0, 0% 50%; } to { background-position: 0 0, 100% 50%; } }
+@keyframes hhGlow {
+  0%, 100% { box-shadow: 0 6px 20px rgba(217, 119, 6, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  50%      { box-shadow: 0 6px 30px rgba(250, 204, 21, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+}
+@keyframes hhFire {
+  0%, 100% { box-shadow: 0 6px 22px rgba(220, 38, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+  50%      { box-shadow: 0 6px 34px rgba(249, 115, 22, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+}
+@keyframes hhShine { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes hhBounce { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-6deg); } }
+@keyframes hhFlame { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12) rotate(4deg); } }
+@keyframes hhTick { 50% { transform: rotate(-8deg); } }
+@keyframes hhWiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-12deg); } 90% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+@keyframes hhPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes hhTwinkle { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+
+@media (max-width: 420px) {
+  .hh-title { font-size: 16px; }
+  .hh-icon { width: 38px; height: 38px; font-size: 22px; }
+  .hh-clock b { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hhBanner, #hhBanner::after, .hh-icon, .hh-chip, .hh-spark, .hh-gift { animation: none !important; }
+}
+
+/* 💬 striedanie správ (každých 10 s) */
+.hh-sub.hh-msg-in { animation: hhMsgIn 0.45s ease-out; }
+@keyframes hhMsgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hh-dots { display: flex; gap: 4px; margin-top: 4px; }
+.hh-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transition: all 0.3s; }
+.hh-dots i.on { width: 16px; border-radius: 99px; background: #fff; }
+#hhBanner.hh-news .hh-sub { font-size: 14px; font-weight: bold; opacity: 1; }
+.hh-dots[hidden] { display: none; }
+
+/* 🎟️ posledná správa: kód na limitovanú vec */
+.hh-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.95);
+  color: #1f2937;
+  border: 2px dashed #f59e0b;
+  animation: hhCodeIn 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.hh-code[hidden] { display: none; }
+.hh-code-ico { font-size: 26px; animation: hhBounce 1.6s ease-in-out infinite; }
+.hh-code-text { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; }
+.hh-code-text code {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #b45309;
+  background: #fef3c7;
+  user-select: all;
+}
+.hh-code-text small { display: block; font-size: 11px; color: #6b7280; margin-top: 2px; }
+.hh-code-btn {
+  flex-shrink: 0;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #f59e0b, #db2777);
+  border: none;
+  cursor: pointer;
+}
+.hh-code-btn:hover { filter: brightness(1.1); }
+#hhBanner.hh-news { flex-direction: column; align-items: stretch; }
+.hh-news-row { display: flex; align-items: center; gap: 12px; }
+@keyframes hhCodeIn { from { opacity: 0; transform: scale(0.85) rotate(-2deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- limitovaná kozmetika zo šťastnej hodinky ---------- */
+/* rámček „Šťastný“ — zlato-zelený točiaci sa prstenec */
+.frame-lucky::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ring) * -1);
+  z-index: -1;
+  border-radius: 50%;
+  background: conic-gradient(#facc15, #22c55e, #fde68a, #16a34a, #facc15);
+  animation: ringSpin 4s linear infinite;
+}
+.frame-lucky { box-shadow: 0 0 12px rgba(250, 204, 21, 0.7); }
+
+/* meno „Zlatá horúčka“ — zlatý lesk s iskrou */
+.name-lucky {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(100deg, #ca8a04 0%, #fde047 25%, #ffffff 40%, #facc15 55%, #22c55e 80%, #ca8a04 100%);
+  background-size: 250% auto;
+  animation: nameShift 2.5s linear infinite;
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: reduce) { .frame-lucky::before, .name-lucky { animation: none; } }

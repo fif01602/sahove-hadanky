@@ -15,6 +15,7 @@ import { launchConfetti, previewEffect } from './confetti.js'
 import { getEventItems, itemById, isOwned, itemPreviewHtml, isEquipped, equipItem } from './shop.js'
 import { applyBoardTheme } from './board-theme.js'
 import { checkAchievements } from './achievements.js'
+import { happyMult } from './happy-hour.js'
 
 export const VALENTIN = {
   id: 'valentin2027',
@@ -73,10 +74,13 @@ function resetDay() {
   if (v().day !== today) { v().day = today; v().today = 0 }
 }
 
+// Pripíše srdiečka (počas šťastnej hodinky s eventovým bonusom 2×) a vráti, koľko pribudlo.
 function addHearts(n) {
+  n *= happyMult('event')
   v().hearts += n
   v().earned += n
   saveAll()
+  return n
 }
 
 // Odmena za hranie mimo minihry (úlohy, denná výzva, majstri, akadémia) — s denným limitom.
@@ -303,11 +307,10 @@ function moveBishop(sq) {
       if (cell) cell.classList.add('gift-taken')
     }
   }
-  if (got) { addHearts(got); game.earned += got; soundCorrect() }
+  if (got) { game.earned += addHearts(got); soundCorrect() }
 
   if (game.collected === HEARTS_PER_GAME) {
-    addHearts(ALL_HEARTS_BONUS)
-    game.earned += ALL_HEARTS_BONUS
+    game.earned += addHearts(ALL_HEARTS_BONUS)
     game.over = true
     v().perfect++
     saveAll()

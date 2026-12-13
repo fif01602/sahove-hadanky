@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Šachové úlohy</title>
+  <script src="js/admin-time.js"></script>
   <link rel="stylesheet" href="css/chessboard.min.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/buttons.css">
@@ -21,6 +22,8 @@
   <link rel="stylesheet" href="css/teacher.css">
   <link rel="stylesheet" href="css/class-challenge.css">
   <link rel="stylesheet" href="css/valentin.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -70,6 +73,7 @@
     <div id="traderPanel" class="glass"></div>
   </div>
 
+  <div id="hhBanner" hidden></div>
   <button id="eventBanner" data-action="openEvent" hidden></button>
   <button id="mEventBanner" data-action="openMastersEvent" hidden></button>
   <button id="valBanner" data-action="openValentin" hidden></button>
@@ -128,6 +132,7 @@
       <button data-action="startTour">❓ Návod</button>
       <button id="teacherBtn" data-action="openTeacher" style="display:none">👩‍🏫 Režim učiteľa</button>
       <button id="classBtn" data-action="openClass" style="display:none">🏫 Triedne výzvy</button>
+      <button id="adminBtn" data-action="openAdmin" style="display:none">🛠️ Admin</button>
     </div>
     <div class="menu-secret">Dočítal si až sem? 👁️ Tajný kód: SOKOLIEOKO</div>
   </div>
@@ -162,6 +167,8 @@
   <div id="eventModal" class="glass" role="dialog" aria-label="Vianočný event"></div>
   <div id="valBackdrop" data-action="closeValentin"></div>
   <div id="valModal" class="glass" role="dialog" aria-label="Valentínsky event"></div>
+  <div id="adminBackdrop" class="mx-backdrop" data-action="closeAdmin"></div>
+  <div id="adminModal" class="glass mx-modal adm-modal" role="dialog" aria-label="Admin panel"></div>
 
   <div id="gamesMenuBackdrop" data-action="toggleGamesMenu"></div>
   <div id="gamesMenuPanel" class="glass">

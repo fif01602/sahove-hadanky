@@ -3,7 +3,7 @@
 // Časy sú miestne; end chýba pri updatoch, ktoré len vyjdú a ostanú.
 // endLabel = ako vypísať koniec, keď end je polnoc nasledujúceho dňa.
 
-const CALENDAR = [
+export const CALENDAR = [
   { icon: '🎄', name: 'Vianočný event', start: '2026-12-03T00:00:00', end: '2027-01-07T00:00:00', endLabel: '6. 1. 2027' },
   { icon: '🃏', name: 'Album kariet + Týždenný turnaj + Režim učiteľa', kind: 'Update', start: '2026-12-10T20:30:00' },
   { icon: '♟️', name: 'Súperi + Blitz duel', kind: 'Update', start: '2026-12-12T20:00:00' },
