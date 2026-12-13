@@ -6,7 +6,7 @@
 import { isSoundOn } from './settings.js'
 
 const MUTE_KEY = 'hhMusicOff'
-const VOLUME = 0.07
+const VOLUME = 0.12
 
 // 8 taktov po 8 osminách. Melódia: poltóny od C5 (null = pauza). Akordy: koreň basy od C3.
 const MELODY = [
