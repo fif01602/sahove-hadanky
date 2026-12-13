@@ -267,6 +267,15 @@ function codeHtml(h) {
   </div>`
 }
 
+// Viac hodiniek naraz → každý bonus len raz, s najvyšším násobičom (presne ako platí v happyMult).
+function mergedChipsHtml(list) {
+  const order = Object.keys(BONUSES)
+  const best = {}
+  list.forEach(h => h.bonuses.forEach(b => { best[b] = Math.max(best[b] || 0, h.mult) }))
+  return order.filter(b => best[b]).map(b => chipsHtml({ bonuses: [b], mult: best[b], gift: null })).join('') +
+    (list.some(h => h.gift) ? chipsHtml({ bonuses: [], mult: 1, gift: true }) : '')
+}
+
 let shapeKey = ''   // čo je v banneri — keď sa nezmení, len sa posunú hodiny a pásik
 
 function render() {
@@ -303,7 +312,7 @@ function render() {
             <div class="hh-clock"><small>${fin ? '🔥 finále ' + fin.mult + '× o' : 'končí o'}</small><b class="hh-left"></b></div>
             <button class="hh-mute" data-hh="music" title="Hudba šťastnej hodinky">${isMusicMuted() ? '🔇' : '🎵'}</button>
           </div>
-          <div class="hh-chips">${happy.map(chipsHtml).join('')}</div>
+          <div class="hh-chips">${mergedChipsHtml(happy)}</div>
           ${codeHtml(withCode)}
           <div class="hh-bar"><span class="hh-bar-fill"></span></div>
           ${giftNote ? `<div class="hh-gift">${giftNote}</div>` : ''}`
