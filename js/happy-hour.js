@@ -24,6 +24,7 @@
 
 import { state, saveAll } from './state.js'
 import { itemById } from './shop.js'
+import { updateMusic, toggleMusicMute, isMusicMuted } from './hh-music.js'
 
 export const BONUSES = {
   coins:    { icon: '🪙', label: m => `${m}× mince` },
@@ -300,6 +301,7 @@ function render() {
               ${dotsHtml(msgs.length)}
             </div>
             <div class="hh-clock"><small>${fin ? '🔥 finále ' + fin.mult + '× o' : 'končí o'}</small><b class="hh-left"></b></div>
+            <button class="hh-mute" data-hh="music" title="Hudba šťastnej hodinky">${isMusicMuted() ? '🔇' : '🎵'}</button>
           </div>
           <div class="hh-chips">${happy.map(chipsHtml).join('')}</div>
           ${codeHtml(withCode)}
@@ -307,10 +309,12 @@ function render() {
           ${giftNote ? `<div class="hh-gift">${giftNote}</div>` : ''}`
       }
       el.querySelector('.hh-left').textContent = fmtLeft(end - now)
+      updateMusic(true, isFinal) // 🎵 hudba (vo finále rýchlejšia)
       const fallback = isFinal ? 'Posledné minúty — najväčšie bonusy!' : 'Bonusy pre všetkých hráčov'
       showMsg(el, msgs, msgs.length ? msgIndex('live|' + msgs.join('|'), now) : 0, fallback)
       el.querySelector('.hh-bar-fill').style.width = Math.max(0, Math.min(100, (end - now) / (end - start) * 100)) + '%'
     } else {
+      updateMusic(false)
       const key = 'news|' + msgs.join('|') + '|' + (withCode ? withCode.code : '')
       const i = msgs.length ? msgIndex(key, now) : 0
       // všetky oznamy už videl a nie je kód → banner zmizne; s kódom ostane do konca
@@ -325,6 +329,7 @@ function render() {
     return
   }
   giftNote = ''
+  updateMusic(false)
   const n = nextHappyHour()
   if (n && (n.bonuses.length || n.gift) && n.start - now <= SOON_MS) {
     const key = 'soon|' + n.id
@@ -356,6 +361,8 @@ export async function initHappyHour() {
   if (el) el.addEventListener('click', e => {
     const b = e.target.closest('[data-hh="redeem"]')
     if (b) import('./shop.js').then(m => m.redeemPromo(b.dataset.code))
+    const mu = e.target.closest('[data-hh="music"]')
+    if (mu) mu.textContent = toggleMusicMute() ? '🔇' : '🎵'
   })
   await load()
   render()

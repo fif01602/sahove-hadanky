@@ -308,3 +308,17 @@
   font-weight: 800;
 }
 @media (prefers-reduced-motion: reduce) { .frame-lucky::before, .name-lucky { animation: none; } }
+
+/* 🎵 tlačidlo hudby */
+.hh-mute {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 17px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+.hh-mute:hover { background: rgba(0, 0, 0, 0.4); }
