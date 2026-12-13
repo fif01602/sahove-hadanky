@@ -14,6 +14,7 @@ import { treeTabHtml, handleTreeClick } from './xmas-tree.js'
 import { adventTabHtml, handleAdventClick, hasAdventWindowWaiting } from './advent.js'
 import { checkAchievements } from './achievements.js'
 import { fireworkTabHtml, handleFireworkClick, afterFireworkRender, isFireworkReleased } from './firework.js'
+import { tradeTabHtml, handleTradeClick } from './xmas-trade.js'
 
 export const EVENT = {
   id: 'xmas2026',
@@ -147,6 +148,12 @@ function onModalClick(e) {
     renderEvent(launch)
     return
   }
+  const tradeEl = e.target.closest('[data-xtrade]')
+  if (tradeEl) {
+    handleTradeClick(tradeEl)
+    renderEvent()
+    return
+  }
   const adventEl = e.target.closest('[data-advent]')
   if (adventEl) {
     handleAdventClick(adventEl)
@@ -185,6 +192,7 @@ function renderEvent(launchFirework = false) {
       <button class="event-tab ${activeTab === 'advent' ? 'active' : ''} ${hasAdventWindowWaiting() ? 'has-dot' : ''}" data-event="tab" data-tab="advent">📅 Kalendár</button>
       ${isFireworkReleased() ? `<button class="event-tab ${activeTab === 'firework' ? 'active' : ''}" data-event="tab" data-tab="firework">🎆 Ohňostroj</button>` : ''}
       <button class="event-tab ${activeTab === 'shop' ? 'active' : ''}" data-event="tab" data-tab="shop">🛍 Obchod</button>
+      <button class="event-tab ${activeTab === 'trade' ? 'active' : ''}" data-event="tab" data-tab="trade">⇄ Výmenník</button>
     </div>
     <div id="eventContent">${tabContentHtml()}</div>
   `
@@ -197,6 +205,7 @@ function tabContentHtml() {
   if (activeTab === 'tree') return treeTabHtml()
   if (activeTab === 'advent') return adventTabHtml()
   if (activeTab === 'firework') return fireworkTabHtml()
+  if (activeTab === 'trade') return tradeTabHtml()
   return shopHtml()
 }
 
