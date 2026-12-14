@@ -123,6 +123,11 @@ const ITEMS = [
   { id: 'frame_lucky',     type: 'frame', name: 'Šťastný',            value: 'frame-lucky', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
   { id: 'name_lucky',      type: 'name',  name: 'Zlatá horúčka',      value: 'name-lucky',  price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
 
+  // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
+  { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
+  { id: 'icon_wheel_envelope', type: 'icon', name: 'Šťastná obálka', value: '🧧', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
+  { id: 'icon_wheel_pinata',   type: 'icon', name: 'Piňata',         value: '🪅', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
+
   // LIMITOVANÉ (💘 Valentínsky mini event 12.–15. 2. 2027) — kupujú sa za 💝 v okne Valentína
   { id: 'icon_val_choco',    type: 'icon',  name: 'Čokoláda',      value: '🍫', price: 10, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
   { id: 'icon_val_letter',   type: 'icon',  name: 'Ľúbostný list', value: '💌', price: 12, currency: 'hearts', rarity: 'event', event: 'valentin2027' },

@@ -9,6 +9,7 @@
 
 export const RELEASES = [
   { id: 'rok2026', name: '📊 Tvoj šachový rok 2026' },
+  { id: 'koleso', name: '🎡 Koleso šťastia' },
 ]
 
 const KEY_DONE = 'releasedUpdates'   // id updatov, ktoré už u hráča vyšli

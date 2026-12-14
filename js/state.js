@@ -225,6 +225,8 @@ export const state = {
   adventOpened: JSON.parse(localStorage.getItem('adventOpened')) || [], // otvorené okienka (čísla dní)
   xmasTrade: JSON.parse(localStorage.getItem('xmasTrade')) || { day: '', sold: 0 }, // ⇄ vianočný výmenník: predané 🎁 dnes
   coinBoostUntil: parseInt(localStorage.getItem('coinBoostUntil')) || 0, // ⚡ 2× mince do (ms)
+  // 🎡 Koleso šťastia (wheel.js)
+  wheel: Object.assign({ day: '', freeUsed: false, paid: 0, hhUsed: [], spins: 0, jackpots: 0 }, JSON.parse(localStorage.getItem('wheel')) || {}),
   // 📊 Šachový rok 2026 (year-recap.js)
   yearRecapSeen: localStorage.getItem('yearRecapSeen') === '1',
   yearRecapClaimed: localStorage.getItem('yearRecapClaimed') === '1',
@@ -332,6 +334,7 @@ export function saveAll() {
   localStorage.setItem('xmasTrade', JSON.stringify(state.xmasTrade))
   localStorage.setItem('coinBoostUntil', state.coinBoostUntil)
   localStorage.setItem('yearRecapSeen', state.yearRecapSeen ? '1' : '0')
+  localStorage.setItem('wheel', JSON.stringify(state.wheel))
   localStorage.setItem('yearRecapClaimed', state.yearRecapClaimed ? '1' : '0')
   localStorage.setItem('treeOwned', JSON.stringify(state.treeOwned))
   localStorage.setItem('treeSlots', JSON.stringify(state.treeSlots))

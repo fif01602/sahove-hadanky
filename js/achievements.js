@@ -221,6 +221,10 @@ export const ACHIEVEMENTS = [
   { id: 'ev_advent_10',  label: '📅 Adventník',          desc: 'Otvoril si 10 okienok adventného kalendára',      level: 2, check: () => state.adventOpened.length >= 10 },
   { id: 'ev_advent_24',  label: '📅 Celý advent',        desc: 'Otvoril si všetkých 24 okienok adventného kalendára', title: 'Adventník', level: 4, check: () => state.adventOpened.length >= 24 },
 
+  // 🎡 Koleso šťastia
+  { id: 'wheel_10',      label: '🎡 Točí sa to!',       desc: 'Zatočil si kolesom šťastia 10-krát',             level: 1, check: () => (state.wheel.spins || 0) >= 10 },
+  { id: 'wheel_jackpot', label: '🍀 Jackpot!',           desc: 'Na kolese šťastia ti padol jackpot',             title: 'Šťastlivec', level: 3, check: () => (state.wheel.jackpots || 0) >= 1 },
+
   // 💘 Valentínsky mini event 2027 (dajú sa získať len počas eventu)
   { id: 'val_perfect_5',  label: '🏹 Amorov strelec',      desc: '5-krát si zobral všetkých 5 srdiečok v hre Strelec a srdiečka', level: 2, check: () => state.val.perfect >= 5 },
   { id: 'val_hearts_100', label: '💘 Zamilovaný do šachu', desc: 'Celkovo si získal 100 srdiečok 💝',                           title: 'Zamilovaný do šachu', level: 3, check: () => state.val.earned >= 100 },
