@@ -1,0 +1,47 @@
+// ⚡ BOOST MINCÍ — kupuje sa vo Vianočnom obchode za 🎁: 2× mince za úlohy na 15 minút.
+// Ďalší nákup predĺži bežiaci boost o ďalších 15 minút.
+// So šťastnou hodinkou sa nenásobí — platí vyšší z násobičov (coins.js).
+// Odpočet sa ukazuje ako odznak pri peňaženke mincí.
+
+import { state, saveAll } from './state.js'
+
+export const BOOST_PRICE = 50            // 🎁
+export const BOOST_MS = 15 * 60 * 1000   // 15 minút
+export const BOOST_MULT = 2
+
+export const boostLeft = () => Math.max(0, (state.coinBoostUntil || 0) - Date.now())
+export const boostMult = () => boostLeft() > 0 ? BOOST_MULT : 1
+
+export function buyBoost() {
+  if (state.giftCoins < BOOST_PRICE) return false
+  state.giftCoins -= BOOST_PRICE
+  state.coinBoostUntil = Math.max(Date.now(), state.coinBoostUntil || 0) + BOOST_MS
+  saveAll()
+  renderBadge()
+  return true
+}
+
+export function fmtBoost(ms) {
+  const t = Math.ceil(ms / 1000)
+  return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')
+}
+
+function renderBadge() {
+  const wallet = document.getElementById('coinsWallet')
+  if (!wallet) return
+  let b = document.getElementById('coinBoostBadge')
+  const left = boostLeft()
+  if (!left) { if (b) b.remove(); return }
+  if (!b) {
+    b = document.createElement('span')
+    b.id = 'coinBoostBadge'
+    b.title = '⚡ 2× mince za úlohy'
+    wallet.appendChild(b)
+  }
+  b.textContent = `⚡2× ${fmtBoost(left)}`
+}
+
+export function initCoinBoost() {
+  renderBadge()
+  setInterval(renderBadge, 1000)
+}

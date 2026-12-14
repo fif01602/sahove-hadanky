@@ -384,3 +384,32 @@
   border-color: rgba(74, 222, 128, 0.85);
 }
 #eventModal .xt-sell:disabled { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); font-size: 13px; }
+
+/* ---------- ⚡ BOOST MINCÍ (Vianočný obchod) ---------- */
+.xb-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(248, 113, 113, 0.18));
+  border: 1px solid rgba(250, 204, 21, 0.6);
+}
+.xb-card.active { box-shadow: 0 0 14px rgba(250, 204, 21, 0.45); }
+.xb-ico { font-size: 30px; }
+.xb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.xb-text small { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+.xb-card .shop-btn { flex-shrink: 0; width: auto; padding: 7px 12px; }
+
+#coinBoostBadge {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  color: #422006;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+}

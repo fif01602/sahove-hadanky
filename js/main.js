@@ -39,6 +39,7 @@ import { initEvent, openEvent, closeEvent } from './event.js'
 import { initValentin, openValentin, closeValentin } from './valentin.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
+import { initCoinBoost } from './coin-boost.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
@@ -247,6 +248,7 @@ initEvent()
 initValentin()
 initAdmin()
 initHappyHour()
+initCoinBoost()
 initTipOfDay()
 initEndgames()
 initAcademy(openEndgames)

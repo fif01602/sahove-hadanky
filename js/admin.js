@@ -93,7 +93,7 @@ function removeKeys(keys) {
 }
 
 const RESETS = {
-  xmas:     { label: '🎄 Vianočný event', keys: ['giftCoins', 'giftCoinsEarnedTotal', 'eventTickets', 'eventTicketRefillAt', 'eventGamesPlayed', 'eventPerfectGames', 'adventOpened', 'treeOwned', 'treeSlots', 'treeToggles', 'fwOwned', 'fwSlots', 'fwToggles', 'xmasTrade'] },
+  xmas:     { label: '🎄 Vianočný event', keys: ['giftCoins', 'giftCoinsEarnedTotal', 'eventTickets', 'eventTicketRefillAt', 'eventGamesPlayed', 'eventPerfectGames', 'adventOpened', 'treeOwned', 'treeSlots', 'treeToggles', 'fwOwned', 'fwSlots', 'fwToggles', 'xmasTrade', 'coinBoostUntil'] },
   valentin: { label: '💘 Valentín', keys: ['val'] },
   masters:  { label: '🏛️ Majstri šachu (pass, úlohy, 🏆)', keys: ['passStars', 'passStarsTraded', 'passPremium', 'passFreeClaimed', 'passPremiumClaimed', 'trophies', 'eventDailyDate', 'eventDailyTasks', 'eventTasksWeek', 'eventTasks', 'passDailyCreditDate'] },
   mastersProg: { label: '♟️ Exploring Masters (partie, mastery)', keys: ['mastersProgress', 'masteryClaimed', 'masteryRewardsClaimed', 'mastersGamesCompleted'] },

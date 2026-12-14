@@ -15,6 +15,7 @@ import { adventTabHtml, handleAdventClick, hasAdventWindowWaiting } from './adve
 import { checkAchievements } from './achievements.js'
 import { fireworkTabHtml, handleFireworkClick, afterFireworkRender, isFireworkReleased } from './firework.js'
 import { tradeTabHtml, handleTradeClick } from './xmas-trade.js'
+import { BOOST_PRICE, BOOST_MULT, buyBoost, boostLeft, fmtBoost } from './coin-boost.js'
 
 export const EVENT = {
   id: 'xmas2026',
@@ -175,6 +176,7 @@ function onModalClick(e) {
   else if (action === 'play') startGame()
   else if (action === 'move') { moveKnight(parseInt(el.dataset.sq, 10)); return }
   else if (action === 'buy') buyItem(el.dataset.id)
+  else if (action === 'boost') buyBoostClick()
   else if (action === 'use') useItem(el.dataset.id)
   else if (action === 'preview') { const it = itemById(el.dataset.id); if (it) previewEffect(it.value); return }
   renderEvent()
@@ -408,6 +410,7 @@ function shopHtml() {
   return `
     <p class="event-shop-note">Limitované veci sa dajú kúpiť <b>len počas eventu</b>. Kúpené ti ostanú navždy.</p>
     ${shopMessage ? `<div class="shop-message">${shopMessage}</div>` : ''}
+    ${boostCardHtml()}
     <div class="shop-grid">
       ${items.map(item => `
         <div class="shop-item rarity-event ${isUsed(item) ? 'is-equipped' : ''}">
@@ -417,6 +420,32 @@ function shopHtml() {
           ${itemButtonHtml(item)}
         </div>`).join('')}
     </div>`
+}
+
+// ⚡ 2× mince na 15 minút (dá sa kupovať opakovane; ďalší nákup predĺži)
+function boostCardHtml() {
+  const left = boostLeft()
+  const label = left ? `+15 min · 🎁 ${BOOST_PRICE}` : `🎁 ${BOOST_PRICE}`
+  let btn
+  if (state.giftCoins < BOOST_PRICE) btn = `<button class="shop-btn locked" disabled>${label}</button>`
+  else if (pendingBuyId === 'boost') btn = `<button class="shop-btn confirm" data-event="boost">Kúpiť za ${BOOST_PRICE} 🎁?</button>`
+  else btn = `<button class="shop-btn price gifts" data-event="boost">${label}</button>`
+  return `
+    <div class="xb-card ${left ? 'active' : ''}">
+      <span class="xb-ico">⚡</span>
+      <div class="xb-text">
+        <b>${BOOST_MULT}× mince na 15 minút</b>
+        <small>${left ? `Beží ešte <b>${fmtBoost(left)}</b> — ďalší nákup pridá 15 minút` : 'Za úlohy dostaneš dvojnásobok mincí. So šťastnou hodinkou platí vyšší násobič.'}</small>
+      </div>
+      ${btn}
+    </div>`
+}
+
+function buyBoostClick() {
+  if (!isEventActive() || state.giftCoins < BOOST_PRICE) return
+  if (pendingBuyId !== 'boost') { pendingBuyId = 'boost'; shopMessage = ''; return }
+  pendingBuyId = null
+  if (buyBoost()) { shopMessage = '⚡ 2× mince zapnuté!'; soundAchievement() }
 }
 
 function previewHtml(item) {
