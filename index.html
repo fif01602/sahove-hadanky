@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="css/valentin.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
+  <link rel="stylesheet" href="css/year-recap.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -74,6 +75,7 @@
   </div>
 
   <div id="hhBanner" hidden></div>
+  <button id="yearRecapPromo" data-action="openYearRecap" hidden><span>📊</span> Tvoj šachový rok 2026 je tu! <b>Pozri sa →</b></button>
   <button id="eventBanner" data-action="openEvent" hidden></button>
   <button id="mEventBanner" data-action="openMastersEvent" hidden></button>
   <button id="valBanner" data-action="openValentin" hidden></button>
@@ -167,6 +169,7 @@
   <div id="eventModal" class="glass" role="dialog" aria-label="Vianočný event"></div>
   <div id="valBackdrop" data-action="closeValentin"></div>
   <div id="valModal" class="glass" role="dialog" aria-label="Valentínsky event"></div>
+  <div id="yearRecap" role="dialog" aria-label="Tvoj šachový rok 2026"></div>
   <div id="adminBackdrop" class="mx-backdrop" data-action="closeAdmin"></div>
   <div id="adminModal" class="glass mx-modal adm-modal" role="dialog" aria-label="Admin panel"></div>
 
@@ -220,6 +223,9 @@
       </button>
       <button id="albumBtn" data-action="openAlbum" style="display:none">
         🃏 Album kariet
+      </button>
+      <button id="yearRecapBtn" data-action="openYearRecap" style="display:none">
+        📊 Môj rok 2026
       </button>
       <button id="endgameBtn" data-action="openEndgames">
         🏁 Koncovky

@@ -25,6 +25,7 @@
 import { state, saveAll } from './state.js'
 import { itemById } from './shop.js'
 import { updateMusic, toggleMusicMute, isMusicMuted } from './hh-music.js'
+import { setReleaseTimes, releaseName } from './releases.js'
 
 export const BONUSES = {
   coins:    { icon: '🪙', label: m => `${m}× mince` },
@@ -45,6 +46,7 @@ const MSG_MS = 10 * 1000   // jedna správa svieti 10 sekúnd, potom príde ďal
 const SOON_MS = 60 * 60 * 1000 // ohlásiť hodinku hodinu vopred
 
 let remote = []      // hodinky zo súboru happy-hour.json
+let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
 
@@ -58,6 +60,8 @@ async function load() {
     if (!res.ok) return
     const data = await res.json()
     remote = Array.isArray(data.hours) ? data.hours.filter(h => h && h.start && h.end) : []
+    remoteReleases = data.releases && typeof data.releases === 'object' ? data.releases : {}
+    setReleaseTimes(remoteReleases)
   } catch { /* offline alebo súbor chýba — nevadí */ }
 }
 
@@ -89,6 +93,7 @@ function normalize(h) {
     final: !!h.final,
     code: normCode(h.code).slice(0, 20),
     codeItem: String(h.codeItem || ''),
+    release: String(h.release || ''),
   }
 }
 
@@ -313,6 +318,7 @@ function render() {
             <button class="hh-mute" data-hh="music" title="Hudba šťastnej hodinky">${isMusicMuted() ? '🔇' : '🎵'}</button>
           </div>
           <div class="hh-chips">${mergedChipsHtml(happy)}</div>
+          ${happy.filter(h => h.release).map(h => `<div class="hh-release">🚀 Práve vyšiel nový update: <b>${escapeHtml(releaseName(h.release))}</b>!</div>`).join('')}
           ${codeHtml(withCode)}
           <div class="hh-bar"><span class="hh-bar-fill"></span></div>
           ${giftNote ? `<div class="hh-gift">${giftNote}</div>` : ''}`
@@ -382,5 +388,6 @@ export async function initHappyHour() {
 
 // pre admin panel
 export function getRemoteHours() { return remote.slice() }
+export function getRemoteReleases() { return { ...remoteReleases } }
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))

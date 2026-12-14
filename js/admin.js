@@ -10,7 +10,8 @@ import { state, saveAll } from './state.js'
 import { CALENDAR } from './event-calendar.js'
 import { getAllItems } from './shop.js'
 import { ACHIEVEMENTS } from './achievements.js'
-import { BONUSES, MULTS, getRemoteHours, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
+import { BONUSES, MULTS, getRemoteHours, getRemoteReleases, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
+import { RELEASES, isReleased } from './releases.js'
 
 const $ = id => document.getElementById(id)
 const isLocal = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1'
@@ -380,6 +381,15 @@ function happyHtml() {
     <div class="adm-sub">💬 Správy pre hráčov — <b>každý riadok = jedna správa</b>, v banneri sa striedajú po 10 sekúnd (nepovinné, max 10)</div>
     <textarea id="admHhMsg" class="adm-textarea" rows="4" placeholder="Ďakujem za 100 hráčov! 🎉&#10;Vo finále bude 5× bonus! 🔥&#10;Pozvi kamaráta a hrajte spolu ♟️"></textarea>
     <p class="adm-small">Bez bonusov aj darčeka, len so správou = <b>📢 oznam</b> (modrý banner).</p>
+    <div class="adm-sub">🚀 Vydať update vo finále — zapne sa všetkým presne keď začne 🔥 finále (treba zaškrtnúť Finále)</div>
+    <div class="adm-row">
+      <select id="admHhRelease" class="adm-select">
+        <option value="">— nevydávať nič —</option>
+        ${RELEASES.filter(r => !getRemoteReleases()[r.id]).map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+      </select>
+    </div>
+    ${Object.keys(getRemoteReleases()).length ? `<p class="adm-small">Naplánované / vydané: ${Object.entries(getRemoteReleases()).map(([id, t]) =>
+      `${escapeHtml((RELEASES.find(r => r.id === id) || { name: id }).name)} — ${fmt(new Date(t)).slice(0, -3)} ${isReleased(id) ? '✅' : '⏳'}`).join(' · ')}</p>` : ''}
     <div class="adm-sub">🎟️ Kód na limitovanú vec — ukáže sa <b>až vo 🔥 finále</b> (bez finále po prečítaní správ) a platí len kým beží</div>
     <div class="adm-row">
       <input type="text" id="admHhCode" maxlength="20" placeholder="napr. HODINKA5X (nepovinné)" style="text-transform:uppercase">
@@ -432,15 +442,25 @@ function addHappyHour() {
   }
   // 🎟️ kód patrí poslednej časti (finále), takže sa ukáže a platí až vo finále
   if (code) Object.assign(add[add.length - 1], { code, codeItem: $('admHhItem').value })
-  saveHappyHours(getRemoteHours().concat(add), '✅ Uložené do happy-hour.json. Teraz napíš Claudovi „pushni“, aby sa to dostalo na web.')
+  // 🚀 update sa vydá presne na začiatku finále
+  const rel = $('admHhRelease').value
+  let releases = null
+  if (rel) {
+    if (!$('admHhFinal').checked) { flash = '❌ Update sa vydáva vo finále — zaškrtni 🔥 Finále.'; return render() }
+    add[add.length - 1].release = rel
+    releases = { ...getRemoteReleases(), [rel]: add[add.length - 1].start }
+  }
+  saveHappyHours(getRemoteHours().concat(add), '✅ Uložené do happy-hour.json. Teraz napíš Claudovi „pushni“, aby sa to dostalo na web.', releases)
 }
 
-async function saveHappyHours(hours, okMsg) {
+async function saveHappyHours(hours, okMsg, releases = null) {
   // staré (skončené pred viac ako dňom) vyhodíme, nech súbor nerastie
   const keep = hours.filter(h => new Date(h.end).getTime() > Date.now() - 86400000)
     .sort((a, b) => new Date(a.start) - new Date(b.start))
   try {
-    const res = await fetch('admin/happy-hour', { method: 'POST', body: JSON.stringify({ hours: keep }, null, 2) })
+    // vydané updaty (releases) sa nikdy nemažú — bez nich by update hráčom znova zmizol
+    const body = { hours: keep, releases: releases || getRemoteReleases() }
+    const res = await fetch('admin/happy-hour', { method: 'POST', body: JSON.stringify(body, null, 2) })
     if (!res.ok) throw new Error(res.status)
     await reloadHappyHours()
     flash = okMsg
