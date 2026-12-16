@@ -840,7 +840,7 @@ function kingHp() {
 function weekendEnd() {
   const d = new Date()
   d.setDate(d.getDate() + (7 - d.getDay()) % 7) // najbližšia nedeľa (aj dnešná)
-  d.setHours(23, 59, 0, 0)
+  d.setHours(18, 0, 0, 0) // potom začína nedeľná hodinka
   return d.getTime()
 }
 
@@ -860,7 +860,7 @@ function bossHtml() {
     <div class="adm-row">
       <label class="adm-lbl">❤️ Životy <input type="number" min="1" max="100000" id="admBHp" value="${kingHp()}"></label>
       <label class="adm-lbl">Trvá
-        <select id="admBLen"><option value="weekend">do nedele do polnoci</option>${act ? '<option value="hour">do konca hodinky</option>' : ''}
+        <select id="admBLen"><option value="weekend">do nedele 18:00</option>${act ? '<option value="hour">do konca hodinky</option>' : ''}
           <option value="30">30 min</option><option value="60">1 hodinu</option><option value="1440">1 deň</option></select></label>
     </div>
     <div class="adm-sub">Najvyššia odmena (kto dal menej úderov, dostane z nej časť)</div>
