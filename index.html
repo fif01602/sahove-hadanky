@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/year-recap.css">
   <link rel="stylesheet" href="css/wheel.css">
   <link rel="stylesheet" href="css/pet.css">
+  <link rel="stylesheet" href="css/backup.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -135,6 +136,7 @@
       <button data-action="openShop" data-tab="promo">🎟️ Promo kód</button>
       <button data-action="startTour">❓ Návod</button>
       <button id="teacherBtn" data-action="openTeacher" style="display:none">👩‍🏫 Režim učiteľa</button>
+      <button id="backupBtn" data-action="openBackup" style="display:none">💾 Záloha profilu</button>
       <button id="classBtn" data-action="openClass" style="display:none">🏫 Triedne výzvy</button>
       <button id="adminBtn" data-action="openAdmin" style="display:none">🛠️ Admin</button>
     </div>
@@ -172,6 +174,8 @@
   <div id="valBackdrop" data-action="closeValentin"></div>
   <div id="valModal" class="glass" role="dialog" aria-label="Valentínsky event"></div>
   <div id="yearRecap" role="dialog" aria-label="Tvoj šachový rok 2026"></div>
+  <div id="backupBackdrop" class="mx-backdrop" data-action="closeBackup"></div>
+  <div id="backupModal" class="glass mx-modal bk-modal" role="dialog" aria-label="Záloha profilu"></div>
   <div id="petBackdrop" class="mx-backdrop" data-action="closePet"></div>
   <div id="petModal" class="glass mx-modal pt-modal" role="dialog" aria-label="Šachový maznáčik"></div>
   <div id="wheelBackdrop" class="mx-backdrop" data-action="closeWheel"></div>

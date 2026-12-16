@@ -43,6 +43,7 @@ import { initCoinBoost } from './coin-boost.js'
 import { initYearRecap, openYearRecap } from './year-recap.js'
 import { initWheel, openWheel, closeWheel } from './wheel.js'
 import { initPet, openPet, closePet } from './pet.js'
+import { initBackup, openBackup, closeBackup } from './backup.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
@@ -137,6 +138,8 @@ const actions = {
   closeWheel,
   openPet,
   closePet,
+  openBackup,
+  closeBackup,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -260,6 +263,7 @@ initCoinBoost()
 initYearRecap()
 initWheel()
 initPet()
+initBackup()
 initTipOfDay()
 initEndgames()
 initAcademy(openEndgames)

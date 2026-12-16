@@ -1,0 +1,16 @@
+/* 💾 ZÁLOHA PROFILU (backup.js) — okno je .mx-modal z minigames.css */
+.mx-modal.bk-modal { width: min(420px, calc(100vw - 24px)); color: #fff; background: linear-gradient(180deg, #0c4a6e, #1e1b4b); border-color: rgba(125, 211, 252, 0.5); }
+.bk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.bk-head h2 { font-size: 20px; color: #bae6fd; }
+.bk-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+.bk-note { margin: 8px 0; font-size: 14px; line-height: 1.45; opacity: 0.9; }
+.bk-msg { margin-bottom: 8px; padding: 9px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; background: rgba(125, 211, 252, 0.2); }
+.bk-warn { margin: 10px 0 4px; font-size: 14px; color: #fde68a; }
+.bk-modal .bk-main, .bk-modal .bk-alt { display: block; width: 100%; margin-top: 8px; padding: 12px; font-size: 15px; font-weight: bold; border-radius: 12px; }
+.bk-modal .bk-main { border: none; color: #fff; background: linear-gradient(135deg, #0284c7, #7c3aed); }
+.bk-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bk-table th, .bk-table td { padding: 6px; text-align: right; border-bottom: 1px solid rgba(255, 255, 255, 0.12); overflow-wrap: anywhere; }
+.bk-table td:first-child { text-align: left; }
+.bk-help { margin-top: 8px; font-size: 13px; text-align: left; opacity: 0.9; }
+.bk-help summary { cursor: pointer; font-weight: bold; }
+.bk-help ol { margin: 8px 0 8px 20px; line-height: 1.6; }
