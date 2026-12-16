@@ -19,6 +19,8 @@ const ID = 'maznacik'
 const HOUR = 3600000
 const FOOD_PER_HOUR = 2     // plná sýtosť vydrží asi 2 dni
 const JOY_PER_HOUR = 1.5
+const SOLVE_FILL = 1        // koľko sýtosti a radosti pridá jedna úloha
+const GAME_JOY_MAX = 20     // najviac radosti za jednu minihru
 const LOW = 25              // pod touto hodnotou je smutný
 const GAME_MS = 20000
 const PAID_GAMES = 3        // za koľko hier denne sú mince
@@ -129,8 +131,8 @@ export function petSolve() {
   refresh()
   const before = petStage()
   p().xp++
-  p().food = clamp(p().food + 3)
-  p().joy = clamp(p().joy + 3)
+  p().food = clamp(p().food + SOLVE_FILL)
+  p().joy = clamp(p().joy + SOLVE_FILL)
   saveAll()
   const after = petStage()
   if (after > before) evolve(after)
@@ -229,7 +231,7 @@ function careHtml() {
         <button data-pet="feed" data-id="${f.id}" ${state.coins < f.price ? 'disabled' : ''}>
           <span>${f.icon}</span>${f.name}<small>${f.price} 🪙</small></button>`).join('')}</div>
       <button class="pt-main" data-pet="play" ${isAsleep() ? 'disabled' : ''}>${isAsleep() ? '💤 Spí — hrať sa dá ráno' : '🎾 Zahrať sa: Chyť figúrku'}</button>`}
-    <p class="pt-note">Každá nová vyriešená úloha = +1 rast, +3 sýtosť a +3 radosť.</p>`
+    <p class="pt-note">Každá nová vyriešená úloha = +1 rast, +${SOLVE_FILL} sýtosť a +${SOLVE_FILL} radosť.</p>`
 }
 
 function wearHtml() {
@@ -402,7 +404,7 @@ function endGame() {
   const today = getTodayString()
   if (p().gameDay !== today) Object.assign(p(), { gameDay: today, games: 0 })
   p().games++
-  const joy = Math.min(40, score * 2)
+  const joy = Math.min(GAME_JOY_MAX, score)
   const coins = p().games <= PAID_GAMES ? Math.min(MAX_GAME_COINS, Math.floor(score / 4)) : 0
   p().joy = clamp(p().joy + joy)
   p().best = Math.max(p().best, score)
