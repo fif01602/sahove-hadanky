@@ -105,6 +105,7 @@ export function promoTabHtml() {
 function redeemHappyCode(code, itemName) {
   const hh = findHappyCode(code)
   if (!hh) return { ok: false, html: '❌ Taký kód neexistuje. Skontroluj, či si ho napísal správne.' }
+  if (hh.locked) return { ok: false, html: '🔒 Tento kód začne platiť, až keď všetci spolu porazíte bossa!' }
   if (hh.notYet) return { ok: false, html: '⏳ Tento kód ešte neplatí — počkaj na šťastnú hodinku!' }
   if (hh.expired) return { ok: false, html: '⌛ Šťastná hodinka už skončila — tento kód už neplatí.' }
   const key = 'hh:' + code

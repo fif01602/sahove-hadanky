@@ -6,7 +6,7 @@
 //  • Veci z obchodu, úspechy, resety eventov, prehľad eventov
 //  • 🎉 Šťastná hodinka: prihlásený admin = naživo všetkým hráčom cez Firebase;
 //    neprihlásený na localhoste = skúška len na tomto počítači (happy-hour.json)
-//  • 💬 Správy, 🎟️ Kódy a 🎯 Questy (aj 🌍 globálne): tiež naživo cez Firebase
+//  • 💬 Správy, 🎟️ Kódy, 🎯 Questy (aj 🌍 globálne) a ⚔️ Bossovia: tiež naživo cez Firebase
 // Otvorenie: Menu → 🛠️ Admin, alebo Ctrl + Shift + A.
 
 import { state, saveAll } from './state.js'
@@ -17,6 +17,7 @@ import { BONUSES, MULTS, getSource, isLiveReady, getRemoteReleases, reloadHappyH
 import { RELEASES, isReleased } from './releases.js'
 import { FRESH_MS } from './live-messages.js'
 import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
+import { BOSSES, bossDamage, bossDead } from './live-boss.js'
 import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
 import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount } from './firebase.js'
 
@@ -27,7 +28,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests']
+const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -229,8 +230,11 @@ function onClick(e) {
   if (a === 'msgdel') return saveData({ messages: getSource(isAdminLogged()).messages.filter(m => m.id !== el.dataset.id) }, '🗑️ Správa zrušená.')
   if (a === 'codeadd') return addCode()
   if (a === 'questadd') return addQuest()
-  if (a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow') {
+  if (a === 'bossadd') return addBoss()
+  if (a === 'bosshp') return setBossHp(el.dataset.id)
+  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
+    if (a === 'bossdel') return deleteBoss(el.dataset.id)
     if (a === 'questdel') return deleteQuest(el.dataset.id)
     if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
     if (a === 'hhdel') return deleteHour(parseInt(el.dataset.i, 10))
@@ -255,7 +259,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -281,6 +285,7 @@ function tabHtml() {
   if (tab === 'msgs') return msgsHtml()
   if (tab === 'codes') return codesHtml()
   if (tab === 'quests') return questsHtml()
+  if (tab === 'boss') return bossHtml()
   return eventsHtml()
 }
 
@@ -476,6 +481,9 @@ function happyHtml() {
       <select id="admHhItem" class="adm-select">${getAllItems().filter(it => it.event === 'happyhour').map(it =>
         `<option value="${it.id}">${it.type === 'icon' ? it.value + ' ' : ''}${it.name}</option>`).join('')}</select>
     </div>
+    <label class="adm-final"><input type="checkbox" id="admHhBoss"> 🐉 <b>Drak v hodinke</b> · životy
+      <input type="number" min="1" max="100000" id="admHhBossHp" class="adm-hp" value="${BOSSES.dragon.hp}"><br>
+      <small>Kód sa potom ukáže, až keď ho všetci spolu porazia. Vo finále sú údery dvojité.</small></label>
     <button class="adm-wide" data-adm="hhadd">${live ? '📡 Uložiť naživo pre všetkých' : '🧪 Uložiť na skúšku'}</button>
 
     <h3>${live ? 'Naplánované naživo' : 'Skúšobné (len tento počítač)'}</h3>
@@ -484,7 +492,7 @@ function happyHtml() {
       const st = now < s ? 'čaká' : now < e ? 'beží' : 'skončila'
       return `<div class="adm-ev ${st === 'beží' ? 'live' : st === 'čaká' ? 'wait' : 'done'}">
         <span>${fmt(new Date(s)).slice(0, -3)} → ${fmt(new Date(e)).slice(-8, -3)}<br>
-        ${h.final ? '🔥 finále · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
+        ${h.final ? '🔥 finále · ' : ''}${h.boss ? '🐉 · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
         <small>${st} ${st === 'beží' ? `<button class="adm-x" data-adm="hhstop" data-i="${i}" title="Ukončiť hneď">⏹ Stop</button>` : ''}<button class="adm-x" data-adm="hhdel" data-i="${i}" title="Zmazať">✕</button></small></div>`
     }).join('') : '<p class="adm-small">Žiadne.</p>'}
     ${live ? `<h3>🚀 Vydať update hneď (bez hodinky)</h3>
@@ -511,7 +519,7 @@ function deleteHour(i) {
   const hours = getSource(isAdminLogged()).hours
   const h = hours[i]
   if (!h) return render()
-  saveHappyHours(hours.filter(x => x !== h), '🗑️ Hodinka zmazaná.', dropReleases([h]))
+  saveHappyHours(hours.filter(x => x !== h), '🗑️ Hodinka zmazaná.', dropReleases([h]), bossesAfter(hours.filter(x => x !== h)))
 }
 
 // Stop: bežiaca časť skončí teraz a nadväzujúce 🔥 finále sa zruší.
@@ -521,7 +529,15 @@ function stopHour(i) {
   if (!h) return render()
   const fin = hours.filter(x => x !== h && x.final && x.start === h.end)
   const next = hours.filter(x => !fin.includes(x)).map(x => x === h ? { ...h, end: toSec(new Date()) } : x)
-  saveHappyHours(next, '⏹ Hodinka ukončená.', dropReleases(fin))
+  // boss hodinky končí s ňou
+  const bosses = getSource(isAdminLogged()).bosses.map(b => b.id === h.boss && msOf(b.end) > Date.now() ? { ...b, end: toSec(new Date()) } : b)
+  saveHappyHours(next, '⏹ Hodinka ukončená.', dropReleases(fin), bosses)
+}
+
+// Zmazaná hodinka zoberie so sebou aj svojho bossa (ak ho nemá iná jej časť).
+function bossesAfter(hours) {
+  const { hours: before, bosses } = getSource(isAdminLogged())
+  return bosses.filter(b => !(before.some(h => h.boss === b.id) && !hours.some(h => h.boss === b.id) && msOf(b.end) > Date.now()))
 }
 
 function releaseNow(id) {
@@ -542,7 +558,7 @@ function fail(text) {
   f.scrollIntoView({ block: 'nearest' })
 }
 
-function addHappyHour() {
+async function addHappyHour() {
   const startNow = $('admHhNow').checked
   const startStr = startNow ? toSec(new Date()) : $('admHhStart').value + ':00'
   const start = new Date(startStr)
@@ -553,6 +569,7 @@ function addHappyHour() {
   const hasGift = gift.coins || gift.diamonds || gift.event
   const msg = $('admHhMsg').value.split('\n').map(m => m.trim().slice(0, 120)).filter(Boolean).slice(0, 10).join('\n')
   if (isNaN(start.getTime())) { return fail('❌ Zadaj začiatok.') }
+  const dragon = $('admHhBoss').checked
   if (!bonuses.length && !hasGift && !msg) { return fail('❌ Vyber bonus, darček alebo napíš správu.') }
   const end = new Date(start.getTime() + mins * 60000)
   const hour = { start: toSec(start), end: toSec(end), bonuses, mult: parseInt($('admHhMult').value, 10) }
@@ -581,15 +598,23 @@ function addHappyHour() {
     releases = { ...getSource(isAdminLogged()).releases, [rel]: add[add.length - 1].start }
   }
   const live = isAdminLogged()
-  saveHappyHours(getSource(live).hours.concat(add), live ? '✅ Uložené naživo pre všetkých hráčov.' : '🧪 Uložené na skúšku — vidíš to len ty.', releases)
+  let bosses = null
+  if (dragon) {
+    const hp = intOf('admHhBossHp', 100000)
+    if (!hp) return fail('❌ Zadaj drakovi životy.')
+    bosses = await makeBoss('dragon', hp, start.getTime(), end.getTime(), BOSSES.dragon.reward)
+    if (!bosses) return
+    add.forEach(h => { h.boss = bosses[bosses.length - 1].id })
+  }
+  saveHappyHours(getSource(live).hours.concat(add), live ? '✅ Uložené naživo pre všetkých hráčov.' : '🧪 Uložené na skúšku — vidíš to len ty.', releases, bosses)
 }
 
-async function saveHappyHours(hours, okMsg, releases = null) {
+async function saveHappyHours(hours, okMsg, releases = null, bosses = null) {
   // staré (skončené pred viac ako dňom) vyhodíme, nech súbor nerastie
   const keep = hours.filter(h => new Date(h.end).getTime() > Date.now() - 86400000)
     .sort((a, b) => new Date(a.start) - new Date(b.start))
   // vydané updaty (releases) sa nikdy nemažú — bez nich by update hráčom znova zmizol
-  return saveData({ hours: keep, ...(releases ? { releases } : {}) }, okMsg)
+  return saveData({ hours: keep, ...(releases ? { releases } : {}), ...(bosses ? { bosses } : {}) }, okMsg)
 }
 
 // Uloží zmenenú časť živých dát (ostatné časti nechá tak). Vráti true, keď sa to podarilo.
@@ -598,8 +623,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, ...changes }
+  const { hours, releases, messages, codes, quests, bosses } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -798,3 +823,131 @@ async function deleteQuest(id) {
   const q = src.find(x => x.id === id)
   if (await saveData({ quests: src.filter(x => x.id !== id) }, '🗑️ Quest zrušený.') && live && q && q.kind === 'all') deleteCount(id).catch(() => {})
 }
+
+// ---------- ⚔️ bossovia ----------
+
+// Temný kráľ má byť oveľa ťažší ako drak → návrh životov podľa toho, koľko dostal posledný drak.
+function kingHp() {
+  const last = getSource(isAdminLogged()).bosses.filter(b => b.type === 'dragon').pop()
+  const dmg = last ? bossDamage(last) : 0
+  return dmg >= 20 ? Math.round(dmg * 6 / 50) * 50 : BOSSES.king.hp
+}
+
+function weekendEnd() {
+  const d = new Date()
+  d.setDate(d.getDate() + (7 - d.getDay()) % 7) // najbližšia nedeľa (aj dnešná)
+  d.setHours(23, 59, 0, 0)
+  return d.getTime()
+}
+
+function bossHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const act = activeHappyHour()
+  const list = getSource(live).bosses.slice().reverse()
+  const R = BOSSES.king.reward
+  return `
+    ${liveHead(live)}
+    <div class="adm-checks">
+      <label><input type="radio" name="admBType" value="king" checked> 👹 Temný kráľ (extra ťažký)</label>
+      <label><input type="radio" name="admBType" value="dragon"> 🐉 Drak</label>
+    </div>
+    <div class="adm-row">
+      <label class="adm-lbl">❤️ Životy <input type="number" min="1" max="100000" id="admBHp" value="${kingHp()}"></label>
+      <label class="adm-lbl">Trvá
+        <select id="admBLen"><option value="weekend">do nedele do polnoci</option>${act ? '<option value="hour">do konca hodinky</option>' : ''}
+          <option value="30">30 min</option><option value="60">1 hodinu</option><option value="1440">1 deň</option></select></label>
+    </div>
+    <div class="adm-sub">Najvyššia odmena (kto dal menej úderov, dostane z nej časť)</div>
+    <div class="adm-wallet">
+      <label>🪙 Mince<input type="number" min="0" id="admBC" value="${R.coins}"></label>
+      <label>💎 Diamanty<input type="number" min="0" id="admBD" value="${R.diamonds}"></label>
+    </div>
+    <button class="adm-wide" data-adm="bossadd">${live ? '📡 Spustiť bossa všetkým' : '🧪 Spustiť na skúšku'}</button>
+    <p class="adm-small">Začne hneď. Úder = úloha bez chyby a nápovedy (1 až 3 ❤️ podľa obtiažnosti).<br>
+    👹 Celá odmena a ikona od 40 úderov, polovica od 15, inak pätina.<br>
+    🐉 Celá odmena a ikona od 5 úderov, inak polovica. Do hodinky ho pridáš aj na karte Hodinka.</p>
+    <h3>Spustení</h3>
+    ${list.filter(b => BOSSES[b.type]).map(b => {
+      const B = BOSSES[b.type], id = escapeHtml(b.id)
+      const won = bossDead(b.id), over = won || now >= msOf(b.end)
+      const st = won ? '💥 porazený' : over ? 'skončil' : now < msOf(b.start) ? 'čaká' : 'ešte ' + left(msOf(b.end) - now)
+      return `<div class="adm-ev ${over ? 'done' : 'live'}"><span>${B.icon} <b>${B.name}</b> · ${st}<br>dostal ${bossDamage(b)} z ${b.hp} ❤️</span>
+        <small>${over ? '' : `<input type="number" min="1" id="admBHp_${id}" class="adm-hp" value="${b.hp}"><button class="adm-x" data-adm="bosshp" data-id="${id}">Zmeniť ❤️</button>`}
+        <button class="adm-x" data-adm="bossdel" data-id="${id}" title="Zrušiť">✕</button></small></div>`
+    }).join('') || '<p class="adm-small">Žiadni.</p>'}`
+}
+
+// Vytvorí počítadlo a vráti nový zoznam bossov (nový je posledný), alebo null pri chybe.
+async function makeBoss(type, hp, start, end, reward) {
+  if (busy) return null
+  const live = isAdminLogged()
+  const now = Date.now()
+  if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return null }
+  if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return null }
+  const src = getSource(live).bosses
+  if (src.some(b => b.type === type && msOf(b.start) < end && msOf(b.end) > start && !bossDead(b.id))) {
+    fail(`❌ ${BOSSES[type].name} v tom čase už je. Najprv ho zruš.`)
+    return null
+  }
+  const b = { id: 'b' + now.toString(36), type, hp, start: toSec(new Date(start)), end: toSec(new Date(end)), reward }
+  if (!live) b.test = true
+  else {
+    busy = true
+    try { await createCount(b.id) } catch (err) {
+      fail(err.code === 'permission-denied'
+        ? '❌ Boss potrebuje nové pravidlá vo Firebase (Firestore → Rules).'
+        : '❌ Nepodarilo sa vytvoriť životy bossa. Skontroluj internet.')
+      return null
+    } finally { busy = false }
+  }
+  // skončených pred viac ako 7 dňami vyhodíme
+  const old = src.filter(x => now - msOf(x.end) < KEEP_MS)
+  if (live) src.filter(x => !old.includes(x)).forEach(x => deleteCount(x.id).catch(() => {}))
+  return old.concat(b)
+}
+
+async function addBoss() {
+  const type = document.querySelector('[name=admBType]:checked').value
+  const hp = intOf('admBHp', 100000)
+  const len = $('admBLen').value
+  const reward = { coins: intOf('admBC', 100000), diamonds: intOf('admBD', 100000) }
+  const act = activeHappyHour()
+  if (!hp) return fail('❌ Zadaj životy.')
+  if (len === 'hour' && !act) return fail('❌ Hodinka už skončila, vyber iný čas.')
+  const now = Date.now()
+  const end = len === 'hour' ? act.end : len === 'weekend' ? weekendEnd() : now + parseInt(len, 10) * 60000
+  if (end <= now) return fail('❌ Víkend už končí, vyber iný čas.')
+  const bosses = await makeBoss(type, hp, now, end, reward)
+  if (bosses) saveData({ bosses }, `${BOSSES[type].icon} ${BOSSES[type].name} prichádza!`)
+}
+
+function setBossHp(id) {
+  const hp = intOf('admBHp_' + id, 100000)
+  if (!hp) return fail('❌ Zadaj životy.')
+  saveData({ bosses: getSource(isAdminLogged()).bosses.map(b => b.id === id ? { ...b, hp } : b) }, '❤️ Životy zmenené.')
+}
+
+async function deleteBoss(id) {
+  const live = isAdminLogged()
+  const { hours, bosses } = getSource(live)
+  // hodinka bez bossa → jej kód sa ukáže normálne vo finále
+  const free = hours.map(h => {
+    if (h.boss !== id) return h
+    const copy = { ...h }
+    delete copy.boss
+    return copy
+  })
+  if (await saveData({ hours: free, bosses: bosses.filter(b => b.id !== id) }, '🗑️ Boss zrušený.') && live) deleteCount(id).catch(() => {})
+}
+
+// Prepnutie bossa predvyplní jeho životy, odmenu a trvanie.
+document.addEventListener('change', e => {
+  if (e.target.name !== 'admBType') return
+  const type = e.target.value, B = BOSSES[type]
+  $('admBHp').value = type === 'king' ? kingHp() : B.hp
+  $('admBC').value = B.reward.coins
+  $('admBD').value = B.reward.diamonds
+  $('admBLen').value = type === 'king' ? 'weekend' : $('admBLen').querySelector('[value=hour]') ? 'hour' : '60'
+})

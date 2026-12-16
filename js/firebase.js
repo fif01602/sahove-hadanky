@@ -1,5 +1,5 @@
 // 🔥 FIREBASE — živé dáta pre všetkých hráčov (hodinky, vydané updaty, správy, kódy).
-// Všetko je v jednom dokumente live/hodinky: { hours, releases, messages, codes, quests }
+// Všetko je v jednom dokumente live/hodinky: { hours, releases, messages, codes, quests, bosses }
 // (rovnaký tvar ako happy-hour.json). Čítať ho môže každý, zapisovať len admin —
 // stráži to pravidlo vo Firebase (Firestore → Rules), nie tento súbor.
 // firebaseConfig nie je tajný; heslo admina sa do kódu NIKDY nepíše.
@@ -54,7 +54,7 @@ export async function watchLive(cb) {
 }
 
 // ---------- spoločné počítadlá: counters/<id> = { n } ----------
-// Používajú ich globálne questy. Hráč smie len pripočítať 1 až 30 naraz (stráži pravidlo).
+// Používajú ich globálne questy a bossovia (shared-count.js). Hráč smie len pripočítať 1 až 30 naraz (stráži pravidlo).
 
 async function countRef(id) {
   const { fs, ref } = await getDb()

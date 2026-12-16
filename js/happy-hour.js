@@ -28,6 +28,7 @@ import { updateMusic, toggleMusicMute, isMusicMuted } from './hh-music.js'
 import { setReleaseTimes, releaseName } from './releases.js'
 import { setMessages } from './live-messages.js'
 import { setQuests } from './live-quests.js'
+import { setBosses, bossDead, bossName } from './live-boss.js'
 import { watchLive } from './firebase.js'
 
 export const BONUSES = {
@@ -55,7 +56,7 @@ let remote = []      // hodinky, ktoré práve platia (Firebase, inak happy-hour
 let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
 let cloudReady = false // už prišla odpoveď z Firebase?
 let cloud = null     // { hours, releases } z Firebase; null = nepripojené alebo prázdne
-let file = { hours: [], releases: {}, messages: [], codes: [], quests: [] } // happy-hour.json
+let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [] } // happy-hour.json
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
@@ -70,6 +71,7 @@ const clean = data => ({
   messages: Array.isArray(data.messages) ? data.messages : [],
   codes: Array.isArray(data.codes) ? data.codes : [],
   quests: Array.isArray(data.quests) ? data.quests : [],
+  bosses: Array.isArray(data.bosses) ? data.bosses : [],
 })
 
 // Firebase má prednosť; na localhoste sa pridajú aj skúšobné hodinky zo súboru.
@@ -79,6 +81,7 @@ function apply() {
   remote = both('hours')
   setMessages(both('messages'))
   setQuests(both('quests'))
+  setBosses(both('bosses'))
   remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
   setReleaseTimes(remoteReleases)
 }
@@ -123,10 +126,13 @@ function normalize(h) {
     code: normCode(h.code).slice(0, 20),
     codeItem: String(h.codeItem || ''),
     release: String(h.release || ''),
+    boss: String(h.boss || ''), // ⚔️ boss hodinky; kód sa ukáže, až keď padne
   }
 }
 
 const normCode = s => String(s || '').toUpperCase().replace(/[\s-]/g, '')
+
+const codeLocked = h => !!h.boss && !bossDead(h.boss)
 
 // Pre promo.js: kód zo šťastnej hodinky → { item, expired }, alebo null keď taký nie je.
 export function findHappyCode(code) {
@@ -134,7 +140,7 @@ export function findHappyCode(code) {
   const hits = remote.map(normalize).filter(h => h.code && h.code === normCode(code))
   if (!hits.length) return null
   const live = hits.find(h => now >= h.start && now < h.end)
-  if (live) return { item: live.codeItem, expired: false }
+  if (live) return { item: live.codeItem, expired: false, locked: codeLocked(live) }
   if (hits.some(h => now < h.start)) return { item: hits[0].codeItem, notYet: true }
   return { item: hits[0].codeItem, expired: true }
 }
@@ -156,6 +162,9 @@ function nextHappyHour() {
   const now = Date.now()
   return allHours(now).filter(h => h.start > now).sort((a, b) => a.start - b.start)[0] || null
 }
+
+// Beží práve 🔥 finále? (drak vtedy dostáva dvojité údery)
+export const happyFinal = () => { const a = activeHappyHour(); return !!a && a.list.some(h => h.final) }
 
 // Násobič pre daný bonus (najväčší z bežiacich hodiniek s týmto bonusom), inak 1.
 export function happyMult(bonus) {
@@ -291,6 +300,10 @@ function showMsg(el, msgs, i, fallback = '') {
 // Blok s kódom (skrytý, kým hráč neprečíta všetky správy).
 function codeHtml(h) {
   if (!h || !h.code) return ''
+  if (codeLocked(h)) return `<div class="hh-code hh-locked" hidden>
+    <span class="hh-code-ico">🔒</span>
+    <div class="hh-code-text">Kód na limitovanú vec sa ukáže, až keď padne <b>${escapeHtml(bossName(h.boss) || 'boss')}</b>!</div>
+  </div>`
   const it = itemById(h.codeItem)
   const prize = it ? `${it.type === 'icon' ? it.value + ' ' : ''}<b>${escapeHtml(it.name)}</b>` : '<b>limitovanú vec</b>'
   return `<div class="hh-code" hidden>
@@ -330,7 +343,7 @@ function render() {
       // nadväzujúce 🔥 finále (začína presne keď táto časť končí)
       const fin = allHours(now).find(h => h.final && h.start === end)
       const isFinal = happy.some(h => h.final)
-      const key = 'live|' + a.list.map(h => h.id).join(',') + '|' + giftNote + '|' + (fin ? fin.id : '') + '|' + (withCode ? withCode.code : '')
+      const key = 'live|' + a.list.map(h => h.id).join(',') + '|' + giftNote + '|' + (fin ? fin.id : '') + '|' + (withCode ? withCode.code + codeLocked(withCode) : '')
       if (key !== shapeKey) {
         shapeKey = key
         el.className = 'hh-live' + (isFinal ? ' hh-final' : '')
@@ -363,8 +376,9 @@ function render() {
       const i = msgs.length ? msgIndex(key, now) : 0
       // všetky oznamy už videl a nie je kód → banner zmizne; s kódom ostane do konca
       if (i >= msgs.length && !withCode) { shapeKey = ''; el.hidden = true; return }
-      if (key !== shapeKey) {
-        shapeKey = key
+      const look = key + (withCode ? codeLocked(withCode) : '')
+      if (look !== shapeKey) {
+        shapeKey = look
         el.className = 'hh-news'
         el.innerHTML = `<div class="hh-news-row"><span class="hh-icon">📢</span><div class="hh-news-list"><div class="hh-sub"></div>${dotsHtml(msgs.length)}</div></div>${codeHtml(withCode)}`
       }
@@ -419,7 +433,7 @@ export async function initHappyHour() {
 // pre admin panel
 export function getRemoteReleases() { return { ...remoteReleases } }
 export const isLiveReady = () => cloudReady
-export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [] } : file }
+export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [] } : file }
 export const getLiveCodes = () => both('codes') // pre promo.js
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))

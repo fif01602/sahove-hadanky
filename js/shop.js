@@ -123,6 +123,10 @@ const ITEMS = [
   { id: 'frame_lucky',     type: 'frame', name: 'Šťastný',            value: 'frame-lucky', price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
   { id: 'name_lucky',      type: 'name',  name: 'Zlatá horúčka',      value: 'name-lucky',  price: null, currency: 'coins', rarity: 'event', event: 'happyhour' },
 
+  // LIMITOVANÉ (⚔️ spoloční bossovia, live-boss.js) — najvyššia odmena po porážke
+  { id: 'icon_boss_dragon', type: 'icon', name: 'Drakobijec', value: '🐲', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
+  { id: 'icon_boss_king',   type: 'icon', name: 'Kráľobijec', value: '👹', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
+
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
   { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
   { id: 'icon_wheel_envelope', type: 'icon', name: 'Šťastná obálka', value: '🧧', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
