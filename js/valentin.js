@@ -15,7 +15,7 @@ import { launchConfetti, previewEffect } from './confetti.js'
 import { getEventItems, itemById, isOwned, itemPreviewHtml, isEquipped, equipItem } from './shop.js'
 import { applyBoardTheme } from './board-theme.js'
 import { checkAchievements } from './achievements.js'
-import { happyMult } from './happy-hour.js'
+import { happyMult, times } from './happy-hour.js'
 
 export const VALENTIN = {
   id: 'valentin2027',
@@ -76,7 +76,7 @@ function resetDay() {
 
 // Pripíše srdiečka (počas šťastnej hodinky s eventovým bonusom 2×) a vráti, koľko pribudlo.
 function addHearts(n) {
-  n *= happyMult('event')
+  n = times(n, happyMult('event'))
   v().hearts += n
   v().earned += n
   saveAll()

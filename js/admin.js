@@ -6,7 +6,7 @@
 //  • Veci z obchodu, úspechy, resety eventov, prehľad eventov
 //  • 🎉 Šťastná hodinka: prihlásený admin = naživo všetkým hráčom cez Firebase;
 //    neprihlásený na localhoste = skúška len na tomto počítači (happy-hour.json)
-//  • 💬 Správy, 🎟️ Kódy, 🎯 Questy (aj 🌍 globálne) a ⚔️ Bossovia: tiež naživo cez Firebase
+//  • 💬 Správy, 🎟️ Kódy, 🎯 Questy (aj 🌍 globálne), ⚔️ Bossovia a ⚡ Boosty: tiež naživo cez Firebase
 // Otvorenie: Menu → 🛠️ Admin, alebo Ctrl + Shift + A.
 
 import { state, saveAll } from './state.js'
@@ -18,6 +18,7 @@ import { RELEASES, isReleased } from './releases.js'
 import { FRESH_MS } from './live-messages.js'
 import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
 import { BOSSES, bossDamage, bossDead } from './live-boss.js'
+import { BOOST_KINDS, BOOST_MULTS, boostLabel } from './live-boosts.js'
 import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
 import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount } from './firebase.js'
 
@@ -28,7 +29,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss']
+const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss', 'boost']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -231,6 +232,8 @@ function onClick(e) {
   if (a === 'codeadd') return addCode()
   if (a === 'questadd') return addQuest()
   if (a === 'bossadd') return addBoss()
+  if (a === 'boostadd') return addBoosts()
+  if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
   if (a === 'bosshp') return setBossHp(el.dataset.id)
   if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
@@ -259,7 +262,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -286,6 +289,7 @@ function tabHtml() {
   if (tab === 'codes') return codesHtml()
   if (tab === 'quests') return questsHtml()
   if (tab === 'boss') return bossHtml()
+  if (tab === 'boost') return boostHtml()
   return eventsHtml()
 }
 
@@ -623,8 +627,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests, bosses } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, bosses, ...changes }
+  const { hours, releases, messages, codes, quests, bosses, boosts } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, boosts, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -951,3 +955,40 @@ document.addEventListener('change', e => {
   $('admBD').value = B.reward.diamonds
   $('admBLen').value = type === 'king' ? 'weekend' : $('admBLen').querySelector('[value=hour]') ? 'hour' : '60'
 })
+
+// ---------- ⚡ boosty ----------
+
+function boostHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const list = getSource(live).boosts.filter(b => BONUSES[b.bonus] && msOf(b.end) > now)
+  return `
+    ${liveHead(live)}
+    <div class="adm-checks">${BOOST_KINDS.map(id =>
+      `<label><input type="checkbox" class="adm-bo" value="${id}" ${id === 'coins' ? 'checked' : ''}> ${BONUSES[id].icon} ${BONUSES[id].label('N')}</label>`).join('')}</div>
+    <div class="adm-row">
+      <label class="adm-lbl">Násobič (N)
+        <select id="admBoMult">${BOOST_MULTS.map(m => `<option value="${m}" ${m === 2 ? 'selected' : ''}>${String(m).replace('.', ',')}×</option>`).join('')}</select></label>
+      <label class="adm-lbl">Trvá
+        <select id="admBoLen"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option>
+          <option value="30">30 min</option><option value="60">1 hodinu</option><option value="180">3 hodiny</option><option value="1440">1 deň</option></select></label>
+    </div>
+    <button class="adm-wide" data-adm="boostadd">⚡ ${live ? 'Spustiť všetkým' : 'Spustiť na skúšku'}</button>
+    <p class="adm-small">Začne hneď, aj bez šťastnej hodinky. Keď spustíš znova ten istý druh, nový nahradí starý.
+    S hodinkou sa nenásobí, platí vyšší násobič.<br>
+    Pri 1,5× sa polovica zaokrúhli náhodne: 1 minca dá raz 1, raz 2.</p>
+    <h3>Bežia</h3>
+    ${list.map(b => `<div class="adm-ev live"><span>${BONUSES[b.bonus].icon} ${boostLabel(b)}</span>
+      <small>do ${fmt(new Date(b.end)).slice(-8, -3)} <button class="adm-x" data-adm="boostdel" data-id="${escapeHtml(b.id)}">⏹ Stop</button></small></div>`).join('') || '<p class="adm-small">Žiadne.</p>'}`
+}
+
+function addBoosts() {
+  const kinds = [...document.querySelectorAll('.adm-bo:checked')].map(c => c.value)
+  if (!kinds.length) return fail('❌ Vyber aspoň jeden boost.')
+  const now = Date.now()
+  const start = toSec(new Date(now)), end = toSec(new Date(now + parseInt($('admBoLen').value, 10) * 60000))
+  const mult = parseFloat($('admBoMult').value)
+  const rest = getSource(isAdminLogged()).boosts.filter(b => msOf(b.end) > now && !kinds.includes(b.bonus))
+  saveData({ boosts: rest.concat(kinds.map(bonus => ({ id: bonus + now.toString(36), bonus, mult, start, end }))) }, '⚡ Boost beží!')
+}

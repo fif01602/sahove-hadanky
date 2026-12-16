@@ -1,5 +1,5 @@
 import { state } from './state.js'
-import { happyMult } from './happy-hour.js'
+import { happyMult, times } from './happy-hour.js'
 import { boostMult } from './coin-boost.js'
 import { updateBonusPoints } from './stats-ui.js'
 import { areAnimationsOn } from './settings.js'
@@ -16,7 +16,7 @@ export function getCoinReward(puzzleRating) {
 // Pripíše mince za aktuálne vyriešené puzzle a vráti, koľko ich pribudlo.
 export function awardPuzzleCoins() {
   // 🎉 šťastná hodinka / ⚡ boost z Vianočného obchodu — nenásobia sa, platí vyšší
-  const reward = getCoinReward(state.currentPuzzle.rating) * Math.max(happyMult('coins'), boostMult())
+  const reward = times(getCoinReward(state.currentPuzzle.rating), Math.max(happyMult('coins'), boostMult()))
   addCoins(reward)
   return reward
 }
@@ -39,7 +39,7 @@ export function updateCoinsDisplay() {
 // noBonus = true → bez násobiča šťastnej hodinky (napr. darček z hodinky)
 export function addDiamonds(amount, noBonus = false) {
   if (amount <= 0) return
-  if (!noBonus) amount *= happyMult('diamonds') // 🎉 šťastná hodinka
+  if (!noBonus) amount = times(amount, happyMult('diamonds')) // 🎉 šťastná hodinka
   state.diamonds += amount
   state.diamondsEarnedTotal += amount
   localStorage.setItem('diamonds', state.diamonds)

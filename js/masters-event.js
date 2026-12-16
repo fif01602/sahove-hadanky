@@ -15,7 +15,7 @@ import { showAchievementPopup } from './popup.js'
 import { checkAchievements } from './achievements.js'
 import { getEventItems, itemById, isOwned, avatarHtml, nameHtml, renderProfile, CURRENCY_ICON } from './shop.js'
 import { applyBoardTheme } from './board-theme.js'
-import { happyMult } from './happy-hour.js'
+import { happyMult, times } from './happy-hour.js'
 import { WEEKLY_GAMES } from './weekly-games-data.js'
 import { startWeeklyGame } from './masters.js'
 
@@ -145,7 +145,7 @@ function claimPassRewards() {
 // Volajú iné moduly (partie majstrov, denná výzva, puzzle týždňa, úlohy)
 export function addPassStars(amount, source, noBonus = false) {
   if (!isMastersEventActive() || amount <= 0) return
-  if (!noBonus) amount *= happyMult('event') // 🎉 šťastná hodinka
+  if (!noBonus) amount = times(amount, happyMult('event')) // 🎉 šťastná hodinka
   const before = passLevel()
   state.passStars += amount
   const got = claimPassRewards()

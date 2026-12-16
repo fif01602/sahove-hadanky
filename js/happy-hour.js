@@ -29,6 +29,7 @@ import { setReleaseTimes, releaseName } from './releases.js'
 import { setMessages } from './live-messages.js'
 import { setQuests } from './live-quests.js'
 import { setBosses, bossDead, bossName } from './live-boss.js'
+import { setBoosts, liveBoost } from './live-boosts.js'
 import { watchLive } from './firebase.js'
 
 export const BONUSES = {
@@ -56,7 +57,7 @@ let remote = []      // hodinky, ktoré práve platia (Firebase, inak happy-hour
 let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
 let cloudReady = false // už prišla odpoveď z Firebase?
 let cloud = null     // { hours, releases } z Firebase; null = nepripojené alebo prázdne
-let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [] } // happy-hour.json
+let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [] } // happy-hour.json
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
@@ -72,6 +73,7 @@ const clean = data => ({
   codes: Array.isArray(data.codes) ? data.codes : [],
   quests: Array.isArray(data.quests) ? data.quests : [],
   bosses: Array.isArray(data.bosses) ? data.bosses : [],
+  boosts: Array.isArray(data.boosts) ? data.boosts : [],
 })
 
 // Firebase má prednosť; na localhoste sa pridajú aj skúšobné hodinky zo súboru.
@@ -82,6 +84,7 @@ function apply() {
   setMessages(both('messages'))
   setQuests(both('quests'))
   setBosses(both('bosses'))
+  setBoosts(both('boosts'))
   remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
   setReleaseTimes(remoteReleases)
 }
@@ -166,11 +169,19 @@ function nextHappyHour() {
 // Beží práve 🔥 finále? (drak vtedy dostáva dvojité údery)
 export const happyFinal = () => { const a = activeHappyHour(); return !!a && a.list.some(h => h.final) }
 
-// Násobič pre daný bonus (najväčší z bežiacich hodiniek s týmto bonusom), inak 1.
+// Násobič pre daný bonus (najväčší z bežiacich hodiniek a ⚡ boostov), inak 1.
 export function happyMult(bonus) {
   const a = activeHappyHour()
-  if (!a) return 1
-  return Math.max(1, ...a.list.filter(h => h.bonuses.includes(bonus)).map(h => h.mult))
+  const boost = liveBoost(bonus)
+  if (!a) return boost
+  return Math.max(boost, ...a.list.filter(h => h.bonuses.includes(bonus)).map(h => h.mult))
+}
+
+// Celé číslo aj pri 1,5×: polovica sa zaokrúhli náhodne hore alebo dole,
+// takže 1 minca dá raz 1, raz 2 a v priemere presne 1,5.
+export function times(n, mult) {
+  const x = n * mult, whole = Math.floor(x)
+  return whole + (Math.random() < x - whole ? 1 : 0)
 }
 
 // Cena v bežnom obchode počas výpredaja (−50 %).
@@ -433,7 +444,7 @@ export async function initHappyHour() {
 // pre admin panel
 export function getRemoteReleases() { return { ...remoteReleases } }
 export const isLiveReady = () => cloudReady
-export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [] } : file }
+export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [] } : file }
 export const getLiveCodes = () => both('codes') // pre promo.js
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))
