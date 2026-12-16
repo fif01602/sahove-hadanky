@@ -3,13 +3,14 @@
 // písmená, bez medzier) — zo zdrojového kódu sa nedajú prečítať.
 // Každý kód sa dá na jednom zariadení uplatniť len raz (state.redeemedCodes).
 //
-// Nový kód: hash vyrobí  python promo_hash.py KÓD  (v koreni repozitára)
+// Najjednoduchšie: admin panel → karta Kódy (naživo cez Firebase, bez pushu).
+// Stály kód priamo v appke: hash vyrobí  python promo_hash.py KÓD  (v koreni repozitára)
 // a do PROMO_CODES pridáš riadok s odmenou a platnosťou.
 
 import { state, saveAll } from './state.js'
 import { addCoins, addDiamonds } from './coins.js'
 import { MAX_FREEZERS } from './day-streak.js'
-import { findHappyCode } from './happy-hour.js'
+import { findHappyCode, getLiveCodes } from './happy-hour.js'
 
 // reward: { coins, diamonds, items: [id…], freezers }
 // from / until: miestny čas (ISO); bez nich platí stále
@@ -29,9 +30,18 @@ const PROMO_CODES = [
 
 export const SECRET_HASHES = PROMO_CODES.filter(c => c.secret).map(c => c.hash)
 
+export const isBuiltInCode = hash => PROMO_CODES.some(c => c.hash === hash)
+
+// Kód vytvorený v admin paneli: { hash, reward: { coins, diamonds, freezers, items }, until }
+function liveCode(hash) {
+  const c = getLiveCodes().find(x => x && x.hash === hash)
+  if (!c) return null
+  return { hash, until: c.until, reward: c.reward || {} }
+}
+
 export const normalizeCode = s => (s || '').toUpperCase().replace(/[\s-]/g, '')
 
-async function sha256(text) {
+export async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
@@ -45,13 +55,23 @@ export async function redeemCode(raw, itemName) {
   if (!crypto.subtle) return { ok: false, html: '❌ Kódy v tomto prehliadači nefungujú.' }
   const hash = await sha256(code)
   const entry = PROMO_CODES.find(c => c.hash === hash && (!c.localOnly || isLocal()))
+    || liveCode(hash)
   if (!entry) return redeemHappyCode(code, itemName)
   const now = Date.now()
   if (entry.from && now < new Date(entry.from).getTime()) return { ok: false, html: '⏳ Tento kód ešte neplatí. Skús to neskôr!' }
   if (entry.until && now > new Date(entry.until).getTime()) return { ok: false, html: '⌛ Platnosť tohto kódu už skončila.' }
   if (state.redeemedCodes.includes(hash)) return { ok: false, html: '✔ Tento kód si už použil.' }
 
-  const r = entry.reward
+  const got = grantReward(entry.reward, itemName)
+  state.redeemedCodes.push(hash)
+  saveAll()
+  return { ok: true, html: `🎉 Kód uplatnený! Získavaš: <b>${got.join(' · ') || 'nič nové (všetko už máš)'}</b>` }
+}
+
+// Pripíše odmenu a vráti zoznam textov, čo hráč dostal (používajú aj živé questy).
+export function grantReward(reward, itemName) {
+  const n = v => Math.max(0, Math.min(100000, parseInt(v, 10) || 0))
+  const r = { coins: n((reward || {}).coins), diamonds: n((reward || {}).diamonds), freezers: n((reward || {}).freezers), items: (reward || {}).items }
   const got = []
   if (r.coins) { addCoins(r.coins); got.push(`🪙 ${r.coins}`) }
   if (r.diamonds) { addDiamonds(r.diamonds, true); got.push(`💎 ${r.diamonds}`) }
@@ -62,9 +82,8 @@ export async function redeemCode(raw, itemName) {
   for (const id of r.items || []) {
     if (!state.ownedItems.includes(id)) { state.ownedItems.push(id); got.push(`🎁 ${itemName(id)}`) }
   }
-  state.redeemedCodes.push(hash)
   saveAll()
-  return { ok: true, html: `🎉 Kód uplatnený! Získavaš: <b>${got.join(' · ') || 'nič nové (všetko už máš)'}</b>` }
+  return got
 }
 
 export function promoTabHtml() {

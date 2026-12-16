@@ -334,3 +334,55 @@
   box-shadow: inset 0 0 0 1px rgba(191, 219, 254, 0.6), 0 0 14px rgba(139, 92, 246, 0.5);
   animation: hhCodeIn 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
 }
+
+/* ---------- 💬 správy od admina (live-messages.js) ---------- */
+#liveMsg {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 370;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 12px 18px;
+  border-radius: 16px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  border: 1.5px solid rgba(147, 197, 253, 0.85);
+  background: linear-gradient(125deg, #1d4ed8, #6d28d9);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  animation: lmIn 0.4s ease-out;
+}
+#livePin {
+  width: min(560px, calc(100% - 24px));
+  margin: -4px auto 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  border: 1.5px solid rgba(147, 197, 253, 0.6);
+  background: linear-gradient(125deg, rgba(29, 78, 216, 0.75), rgba(109, 40, 217, 0.75));
+}
+#liveMsg[hidden], #livePin[hidden] { display: none; }
+@keyframes lmIn { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { #liveMsg { animation: none; } }
+
+/* ---------- 🎯 živé questy (live-quests.js) ---------- */
+#liveQuests { display: flex; flex-direction: column; gap: 8px; width: min(560px, calc(100% - 24px)); margin: -4px auto 14px; }
+#liveQuests[hidden] { display: none; }
+.lq { padding: 10px 14px; border-radius: 14px; color: #fff; font-size: 13px; text-align: left; border: 1.5px solid rgba(167, 139, 250, 0.75); background: linear-gradient(125deg, #4c1d95, #6d28d9); }
+.lq-all { border-color: rgba(94, 234, 212, 0.8); background: linear-gradient(125deg, #115e59, #1d4ed8); }
+.lq-top, .lq-bottom { display: flex; justify-content: space-between; gap: 10px; }
+.lq-left, .lq-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lq-text { margin: 4px 0 7px; font-size: 15px; font-weight: bold; }
+.lq-track { height: 10px; margin-bottom: 6px; border-radius: 99px; overflow: hidden; background: rgba(0, 0, 0, 0.35); }
+.lq-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #fde047, #fb923c); transition: width 0.5s; }
+.lq-all .lq-fill { background: linear-gradient(90deg, #5eead4, #a3e635); }

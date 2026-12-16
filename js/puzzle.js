@@ -16,6 +16,7 @@ import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
 import { petSolve, petMistake } from './pet.js'
+import { liveQuestSolve } from './live-quests.js'
 import { recordSolveTime } from './day-stats.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
@@ -329,6 +330,7 @@ export function onDrop(source, target) {
       classTrack('rush')
       valEarn(1) // 💘 Valentín
       petSolve() // 🐾 maznáčik
+      liveQuestSolve({ rush: true, clean: true, theme: state.currentPuzzle.theme }) // 🎯 živé questy
       recordStreakSolve()
       if (state.rushVariant !== 'survival') updateQuestProgress('rush_solve')
       soundSolved()
@@ -375,6 +377,7 @@ export function onDrop(source, target) {
         state.solvedPuzzleIds.push(state.currentPuzzle.fen)
         updateTotalSolved()
         petSolve() // 🐾 maznáčik
+        liveQuestSolve({ clean: !state.hintTaken && !state.solutionShown && !state.mistakeTaken, theme: state.currentPuzzle.theme, seconds: state.timer })
         classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.hintTaken && !state.solutionShown && !state.mistakeTaken })
         if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) {
           coinsEarned = awardPuzzleCoins()
@@ -439,6 +442,7 @@ export function onDrop(source, target) {
       classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.dailyPuzzleMistake })
       if (!state.dailyPuzzleMistake) valEarn(1) // 💘 Valentín
       petSolve() // 🐾 maznáčik
+      liveQuestSolve({ clean: !state.dailyPuzzleMistake, theme: state.currentPuzzle.theme })
       recordSolveFeats()
       recordStreakSolve()
       updateQuestProgress('solve')

@@ -1,47 +1,85 @@
-// 🛠️ ADMIN PANEL — nástroje na testovanie. Funguje LEN na localhoste (SPUSTIT.bat),
-// na webe sa tlačidlo ani okno vôbec neukážu. Mení len dáta v tomto prehliadači.
+// 🛠️ ADMIN PANEL
+// Na localhoste (SPUSTIT.bat) sú všetky karty; testovacie menia len dáta v tomto prehliadači.
+// Na webe (aj v mobile) sa otvorí cez adresu ?admin a po prihlásení sú tam len živé karty a Eventy.
 //  • Čas: posun času (appka „myslí“, že je iný dátum) — viď js/admin-time.js
 //  • Peňaženka: mince, 💎, 🎁, 🏆, 💝, lístky, zmrazovače
 //  • Veci z obchodu, úspechy, resety eventov, prehľad eventov
-//  • 🎉 Šťastná hodinka: naplánuje hodinku do happy-hour.json (uloží lokálny server, potom push)
+//  • 🎉 Šťastná hodinka: prihlásený admin = naživo všetkým hráčom cez Firebase;
+//    neprihlásený na localhoste = skúška len na tomto počítači (happy-hour.json)
+//  • 💬 Správy, 🎟️ Kódy a 🎯 Questy (aj 🌍 globálne): tiež naživo cez Firebase
 // Otvorenie: Menu → 🛠️ Admin, alebo Ctrl + Shift + A.
 
 import { state, saveAll } from './state.js'
 import { CALENDAR } from './event-calendar.js'
 import { getAllItems } from './shop.js'
 import { ACHIEVEMENTS } from './achievements.js'
-import { BONUSES, MULTS, getRemoteHours, getRemoteReleases, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
+import { BONUSES, MULTS, getSource, isLiveReady, getRemoteReleases, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
 import { RELEASES, isReleased } from './releases.js'
+import { FRESH_MS } from './live-messages.js'
+import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
+import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
+import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount } from './firebase.js'
 
 const $ = id => document.getElementById(id)
 const isLocal = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 const RealDate = window.__adminRealDate || Date
 const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
-let tab = 'time'
+let tab = isLocal() ? 'time' : 'happy'
+let busy = false
+const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
 
+// Na webe je panel skrytý; ukáže sa cez ?admin alebo na zariadení, kde sa už admin prihlásil.
+const webAdmin = () => new URLSearchParams(location.search).has('admin') || localStorage.getItem('adminDevice') === '1'
+const canOpen = () => isLocal() || webAdmin()
+
 export function initAdmin() {
-  if (!isLocal()) return
+  if (!canOpen()) return
   const btn = $('adminBtn')
   if (btn) btn.style.display = ''
   $('adminModal').addEventListener('click', onClick)
+  $('adminModal').addEventListener('submit', onLogin)
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); openAdmin() }
+    if (isLocal() && e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); openAdmin() }
     if (e.key === 'Escape' && $('adminModal').classList.contains('open')) closeAdmin()
   })
   if (offset()) showTimeBadge()
+  if (!isLocal() && new URLSearchParams(location.search).has('admin')) openAdmin()
 }
 
 export function openAdmin() {
-  if (!isLocal()) return
+  if (!canOpen()) return
   $('adminModal').classList.add('open')
   $('adminBackdrop').classList.add('open')
   render()
   clearInterval(tick)
   tick = setInterval(() => { if (tab === 'time' || tab === 'events') render() }, 1000)
+  if (!isAdminLogged()) restoreAdmin().then(ok => { if (ok) render() }).catch(() => {})
+}
+
+async function onLogin(e) {
+  e.preventDefault()
+  if (busy) return
+  busy = true
+  const email = $('admEmail').value.trim(), pass = $('admPass').value
+  $('admLoginBtn').textContent = '⏳ Prihlasujem…'
+  try {
+    await loginAdmin(email, pass)
+    localStorage.setItem('adminDevice', '1')
+    flash = '✅ Si prihlásený.'
+  } catch (err) {
+    const c = err.code || err.message || ''
+    flash = c.includes('network') || c.includes('fetch') ? '❌ Firebase sa nedá načítať. Skontroluj internet.'
+      : c.includes('too-many') ? '❌ Príliš veľa pokusov. Skús to o chvíľu.'
+      : c === 'not-admin' ? '❌ Tento účet nie je admin (nesedí User UID).'
+      : c.includes('invalid') || c.includes('wrong') || c.includes('not-found') ? '❌ Zlý e-mail alebo heslo.'
+      : '❌ Prihlásenie zlyhalo: ' + escapeHtml(c)
+  }
+  busy = false
+  render()
 }
 
 export function closeAdmin() {
@@ -182,8 +220,23 @@ function onClick(e) {
     return render()
   }
 
+  if (a === 'logout') {
+    return logoutAdmin().then(() => { localStorage.removeItem('adminDevice'); flash = '👋 Odhlásené.' })
+      .catch(() => { flash = '❌ Odhlásenie sa nepodarilo.' }).then(render)
+  }
   if (a === 'hhadd') return addHappyHour()
-  if (a === 'hhdel') return saveHappyHours(getRemoteHours().filter((_, i) => i !== parseInt(el.dataset.i, 10)), '🗑️ Hodinka zmazaná.')
+  if (a === 'msgadd') return addMessage()
+  if (a === 'msgdel') return saveData({ messages: getSource(isAdminLogged()).messages.filter(m => m.id !== el.dataset.id) }, '🗑️ Správa zrušená.')
+  if (a === 'codeadd') return addCode()
+  if (a === 'questadd') return addQuest()
+  if (a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow') {
+    if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
+    if (a === 'questdel') return deleteQuest(el.dataset.id)
+    if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
+    if (a === 'hhdel') return deleteHour(parseInt(el.dataset.i, 10))
+    if (a === 'hhstop') return stopHour(parseInt(el.dataset.i, 10))
+    return releaseNow(el.dataset.id)
+  }
 
   if (a === 'reset') {
     const r = RESETS[el.dataset.r]
@@ -202,7 +255,8 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const tabs = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy']]
+  const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
   if (focused && focused.startsWith('adm') && (tab === 'time' || tab === 'events')) return
@@ -211,9 +265,9 @@ function render() {
       <h2>🛠️ Admin panel</h2>
       <button class="adm-close" data-adm="close" title="Zavrieť">✕</button>
     </div>
-    <p class="adm-note">Len pre teba (localhost). Mení iba dáta v tomto prehliadači — ostatných hráčov sa to netýka.</p>
+    <p class="adm-note">${LIVE_TABS.includes(tab) ? (isAdminLogged() ? '🟢 Prihlásený — zmeny tu vidia hneď VŠETCI hráči.' : '⚪ Neprihlásený.') : isLocal() ? 'Táto karta mení iba dáta v tomto prehliadači — ostatných hráčov sa netýka.' : 'Prehľad eventov.'}</p>
     <div class="adm-tabs">${tabs.map(([id, l]) => `<button class="${tab === id ? 'active' : ''}" data-adm="tab" data-tab="${id}">${l}</button>`).join('')}</div>
-    ${flash ? `<div class="adm-flash">${flash}</div>` : ''}
+    ${flash ? `<div class="adm-flash adm-top ${/^❌/.test(flash) ? '' : 'adm-ok'}">${flash}</div>` : ''}
     <div class="adm-body">${tabHtml()}</div>`
 }
 
@@ -224,6 +278,9 @@ function tabHtml() {
   if (tab === 'ach') return achHtml()
   if (tab === 'reset') return resetHtml()
   if (tab === 'happy') return happyHtml()
+  if (tab === 'msgs') return msgsHtml()
+  if (tab === 'codes') return codesHtml()
+  if (tab === 'quests') return questsHtml()
   return eventsHtml()
 }
 
@@ -342,20 +399,41 @@ function left(ms) {
 
 // ---------- 🎉 šťastná hodinka ----------
 
+function loginHtml() {
+  return `
+    <form class="adm-login">
+      <b>🔑 Prihlásenie admina</b>
+      <input type="email" id="admEmail" placeholder="e-mail" autocomplete="username" required>
+      <input type="password" id="admPass" placeholder="heslo" autocomplete="current-password" required>
+      <button type="submit" id="admLoginBtn" class="adm-wide">Prihlásiť sa</button>
+    </form>`
+}
+
+// Hore na živých kartách: prihlásený = naživo, inak prihlásenie + skúška.
+function liveHead(live) {
+  return live
+    ? `<div class="adm-row adm-live"><span>🟢 Naživo: čo tu uložíš, uvidia hráči do pár sekúnd. Nič netreba pushovať.</span><button data-adm="logout">Odhlásiť</button></div>
+         ${offset() ? '<div class="adm-flash">⏰ Máš posunutý čas. Pred ukladaním naživo ho vráť na skutočný (karta Čas).</div>' : ''}`
+      : `${loginHtml()}<p class="adm-small">🧪 Bez prihlásenia sa všetko uloží <b>len na skúšku na tomto počítači</b>, hráči to neuvidia.</p>`
+}
+
 function happyHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
   const now = Date.now()
   const start = new Date(Math.ceil((now + 10 * 60000) / (5 * 60000)) * 5 * 60000) // o ~10 min, zaokrúhlené na 5 min
   const act = activeHappyHour()
-  const list = getRemoteHours()
+  const list = getSource(live).hours
+  const rels = getRemoteReleases()
   return `
-    <p class="adm-small">Hodinku uloží lokálny server do <b>happy-hour.json</b>. Potom ju treba <b>pushnúť</b> na web —
-    hráčom sa spustí do pár minút. Preto ju naplánuj aspoň ~10 minút dopredu.</p>
+    ${liveHead(live)}
     <div class="adm-time-now ${act ? 'shifted' : ''}">${act
       ? `🎉 Práve beží: <b>${act.list.map(h => describeHour(h) || '📢 ' + escapeHtml(h.msgs.join(' / '))).join(' + ')}</b>`
       : 'Teraz nebeží žiadna hodinka.'}
       <div class="adm-small">Pravidelná: každý piatok a nedeľu 18:00–19:00 (🪙 2× mince · 🎁 2× eventová mena)</div></div>
 
     <h3>Nová hodinka / oznam</h3>
+    <label class="adm-final adm-now"><input type="checkbox" id="admHhNow"> ▶️ <b>Spustiť hneď</b> po uložení (čas začiatku sa nepoužije)</label>
     <div class="adm-row">
       <label class="adm-lbl">Začiatok <input type="datetime-local" id="admHhStart" value="${toInput(start)}"></label>
       <label class="adm-lbl">Dĺžka
@@ -387,36 +465,86 @@ function happyHtml() {
     <div class="adm-row">
       <select id="admHhRelease" class="adm-select">
         <option value="">— nevydávať nič —</option>
-        ${RELEASES.filter(r => !getRemoteReleases()[r.id]).map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
+        ${RELEASES.filter(r => !rels[r.id]).map(r => `<option value="${r.id}">${r.name}</option>`).join('')}
       </select>
     </div>
-    ${Object.keys(getRemoteReleases()).length ? `<p class="adm-small">Naplánované / vydané: ${Object.entries(getRemoteReleases()).map(([id, t]) =>
-      `${escapeHtml((RELEASES.find(r => r.id === id) || { name: id }).name)} — ${fmt(new Date(t)).slice(0, -3)} ${isReleased(id) ? '✅' : '⏳'}`).join(' · ')}</p>` : ''}
+    ${Object.keys(rels).length ? `<p class="adm-small">Naplánované / vydané: ${Object.entries(rels).map(([id, t]) =>
+      `${escapeHtml((RELEASES.find(r => r.id === id) || { name: id }).name)} — ${fmt(new Date(t)).slice(0, -3)} ${new Date(t).getTime() <= now ? '✅' : '⏳'}`).join(' · ')}</p>` : ''}
     <div class="adm-sub">🎟️ Kód na limitovanú vec — ukáže sa <b>až vo 🔥 finále</b> (bez finále po prečítaní správ) a platí len kým beží</div>
     <div class="adm-row">
       <input type="text" id="admHhCode" maxlength="20" placeholder="napr. HODINKA5X (nepovinné)" style="text-transform:uppercase">
       <select id="admHhItem" class="adm-select">${getAllItems().filter(it => it.event === 'happyhour').map(it =>
         `<option value="${it.id}">${it.type === 'icon' ? it.value + ' ' : ''}${it.name}</option>`).join('')}</select>
     </div>
-    <button class="adm-wide" data-adm="hhadd">➕ Pridať</button>
+    <button class="adm-wide" data-adm="hhadd">${live ? '📡 Uložiť naživo pre všetkých' : '🧪 Uložiť na skúšku'}</button>
 
-    <h3>Naplánované v súbore</h3>
+    <h3>${live ? 'Naplánované naživo' : 'Skúšobné (len tento počítač)'}</h3>
     ${list.length ? list.map((h, i) => {
       const s = new Date(h.start).getTime(), e = new Date(h.end).getTime()
       const st = now < s ? 'čaká' : now < e ? 'beží' : 'skončila'
       return `<div class="adm-ev ${st === 'beží' ? 'live' : st === 'čaká' ? 'wait' : 'done'}">
         <span>${fmt(new Date(s)).slice(0, -3)} → ${fmt(new Date(e)).slice(-8, -3)}<br>
         ${h.final ? '🔥 finále · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
-        <small>${st} <button class="adm-x" data-adm="hhdel" data-i="${i}" title="Zmazať">✕</button></small></div>`
-    }).join('') : '<p class="adm-small">Žiadne.</p>'}`
+        <small>${st} ${st === 'beží' ? `<button class="adm-x" data-adm="hhstop" data-i="${i}" title="Ukončiť hneď">⏹ Stop</button>` : ''}<button class="adm-x" data-adm="hhdel" data-i="${i}" title="Zmazať">✕</button></small></div>`
+    }).join('') : '<p class="adm-small">Žiadne.</p>'}
+    ${live ? `<h3>🚀 Vydať update hneď (bez hodinky)</h3>
+    ${RELEASES.filter(r => !rels[r.id] || new Date(rels[r.id]).getTime() > now).map(r =>
+      `<div class="adm-ev"><span>${r.name}</span><small><button class="adm-x" data-adm="relnow" data-id="${r.id}">Vydať teraz</button></small></div>`).join('') || '<p class="adm-small">Všetko je vydané.</p>'}
+    <p class="adm-small">Vydanie sa nedá vrátiť späť — hráčom update ostane navždy.</p>` : ''}`
 }
 
 function escapeHtml(t) {
   return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
 
+const toSec = d => toInput(d) + ':' + pad(d.getSeconds())
+const msOf = t => new Date(t).getTime()
+
+// Hodinka zmizne → jej ešte nevydaný update sa tiež odplánuje.
+function dropReleases(gone) {
+  const releases = { ...getSource(isAdminLogged()).releases }
+  gone.forEach(h => { if (h.release && msOf(releases[h.release]) > Date.now()) delete releases[h.release] })
+  return releases
+}
+
+function deleteHour(i) {
+  const hours = getSource(isAdminLogged()).hours
+  const h = hours[i]
+  if (!h) return render()
+  saveHappyHours(hours.filter(x => x !== h), '🗑️ Hodinka zmazaná.', dropReleases([h]))
+}
+
+// Stop: bežiaca časť skončí teraz a nadväzujúce 🔥 finále sa zruší.
+function stopHour(i) {
+  const hours = getSource(isAdminLogged()).hours
+  const h = hours[i]
+  if (!h) return render()
+  const fin = hours.filter(x => x !== h && x.final && x.start === h.end)
+  const next = hours.filter(x => !fin.includes(x)).map(x => x === h ? { ...h, end: toSec(new Date()) } : x)
+  saveHappyHours(next, '⏹ Hodinka ukončená.', dropReleases(fin))
+}
+
+function releaseNow(id) {
+  const src = getSource(true)
+  saveHappyHours(src.hours, '🚀 Update vydaný všetkým.', { ...src.releases, [id]: toSec(new Date()) })
+}
+
+// Chybu ukáže bez prekreslenia, aby sa nestratil vyplnený formulár.
+function fail(text) {
+  const m = $('adminModal')
+  let f = m.querySelector('.adm-flash.adm-top')
+  if (!f) {
+    f = document.createElement('div')
+    f.className = 'adm-flash adm-top'
+    m.querySelector('.adm-body').before(f)
+  }
+  f.textContent = text
+  f.scrollIntoView({ block: 'nearest' })
+}
+
 function addHappyHour() {
-  const startStr = $('admHhStart').value
+  const startNow = $('admHhNow').checked
+  const startStr = startNow ? toSec(new Date()) : $('admHhStart').value + ':00'
   const start = new Date(startStr)
   const mins = parseInt($('admHhLen').value, 10)
   const bonuses = [...document.querySelectorAll('.adm-hh-b:checked')].map(c => c.value)
@@ -424,23 +552,23 @@ function addHappyHour() {
   const gift = { coins: n('admHhGc'), diamonds: n('admHhGd'), event: n('admHhGe') }
   const hasGift = gift.coins || gift.diamonds || gift.event
   const msg = $('admHhMsg').value.split('\n').map(m => m.trim().slice(0, 120)).filter(Boolean).slice(0, 10).join('\n')
-  if (!startStr || isNaN(start.getTime())) { flash = '❌ Zadaj začiatok.'; return render() }
-  if (!bonuses.length && !hasGift && !msg) { flash = '❌ Vyber bonus, darček alebo napíš správu.'; return render() }
+  if (isNaN(start.getTime())) { return fail('❌ Zadaj začiatok.') }
+  if (!bonuses.length && !hasGift && !msg) { return fail('❌ Vyber bonus, darček alebo napíš správu.') }
   const end = new Date(start.getTime() + mins * 60000)
-  const hour = { start: toInput(start) + ':00', end: toInput(end) + ':00', bonuses, mult: parseInt($('admHhMult').value, 10) }
+  const hour = { start: toSec(start), end: toSec(end), bonuses, mult: parseInt($('admHhMult').value, 10) }
   if (hasGift) hour.gift = gift
   if (msg) hour.msg = msg
   const code = $('admHhCode').value.toUpperCase().replace(/[\s-]/g, '').slice(0, 20)
-  if (code && !/^[A-Z0-9ÁČĎÉÍĽĹŇÓÔŔŠŤÚÝŽ]+$/.test(code)) { flash = '❌ Kód môže mať len písmená a čísla.'; return render() }
+  if (code && !/^[A-Z0-9ÁČĎÉÍĽĹŇÓÔŔŠŤÚÝŽ]+$/.test(code)) { return fail('❌ Kód môže mať len písmená a čísla.') }
   const add = [hour]
   // 🔥 finále: hodinka sa rozdelí na dve nadväzujúce časti, druhá s vyšším násobičom
   if ($('admHhFinal').checked) {
     const finMin = parseInt($('admHhFinalMin').value, 10)
-    if (!bonuses.length) { flash = '❌ Finále potrebuje aspoň jeden bonus.'; return render() }
-    if (finMin >= mins) { flash = '❌ Finále musí byť kratšie ako celá hodinka.'; return render() }
+    if (!bonuses.length) { return fail('❌ Finále potrebuje aspoň jeden bonus.') }
+    if (finMin >= mins) { return fail('❌ Finále musí byť kratšie ako celá hodinka.') }
     const split = new Date(end.getTime() - finMin * 60000)
-    hour.end = toInput(split) + ':00'
-    add.push({ start: hour.end, end: toInput(end) + ':00', bonuses, mult: parseInt($('admHhFinalMult').value, 10), final: true })
+    hour.end = toSec(split)
+    add.push({ start: hour.end, end: toSec(end), bonuses, mult: parseInt($('admHhFinalMult').value, 10), final: true })
   }
   // 🎟️ kód patrí poslednej časti (finále), takže sa ukáže a platí až vo finále
   if (code) Object.assign(add[add.length - 1], { code, codeItem: $('admHhItem').value })
@@ -448,26 +576,225 @@ function addHappyHour() {
   const rel = $('admHhRelease').value
   let releases = null
   if (rel) {
-    if (!$('admHhFinal').checked) { flash = '❌ Update sa vydáva vo finále — zaškrtni 🔥 Finále.'; return render() }
+    if (!$('admHhFinal').checked) { return fail('❌ Update sa vydáva vo finále — zaškrtni 🔥 Finále.') }
     add[add.length - 1].release = rel
-    releases = { ...getRemoteReleases(), [rel]: add[add.length - 1].start }
+    releases = { ...getSource(isAdminLogged()).releases, [rel]: add[add.length - 1].start }
   }
-  saveHappyHours(getRemoteHours().concat(add), '✅ Uložené do happy-hour.json. Teraz napíš Claudovi „pushni“, aby sa to dostalo na web.', releases)
+  const live = isAdminLogged()
+  saveHappyHours(getSource(live).hours.concat(add), live ? '✅ Uložené naživo pre všetkých hráčov.' : '🧪 Uložené na skúšku — vidíš to len ty.', releases)
 }
 
 async function saveHappyHours(hours, okMsg, releases = null) {
   // staré (skončené pred viac ako dňom) vyhodíme, nech súbor nerastie
   const keep = hours.filter(h => new Date(h.end).getTime() > Date.now() - 86400000)
     .sort((a, b) => new Date(a.start) - new Date(b.start))
+  // vydané updaty (releases) sa nikdy nemažú — bez nich by update hráčom znova zmizol
+  return saveData({ hours: keep, ...(releases ? { releases } : {}) }, okMsg)
+}
+
+// Uloží zmenenú časť živých dát (ostatné časti nechá tak). Vráti true, keď sa to podarilo.
+async function saveData(changes, okMsg) {
+  const live = isAdminLogged()
+  if (busy) return false
+  if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
+  if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
+  const { hours, releases, messages, codes, quests } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, ...changes }
+  busy = true
   try {
-    // vydané updaty (releases) sa nikdy nemažú — bez nich by update hráčom znova zmizol
-    const body = { hours: keep, releases: releases || getRemoteReleases() }
-    const res = await fetch('admin/happy-hour', { method: 'POST', body: JSON.stringify(body, null, 2) })
-    if (!res.ok) throw new Error(res.status)
-    await reloadHappyHours()
-    flash = okMsg
-  } catch {
-    flash = '❌ Nepodarilo sa uložiť. Beží appka cez SPUSTIT.bat? (Ak si server spustil pred touto zmenou, zavri jeho okno a spusti SPUSTIT.bat znova.)'
+    if (live) await saveLive(body)
+    else {
+      const res = await fetch('admin/happy-hour', { method: 'POST', body: JSON.stringify(body, null, 2) })
+      if (!res.ok) throw new Error(res.status)
+      await reloadHappyHours()
+    }
+  } catch (err) {
+    busy = false
+    fail(!live ? '❌ Nepodarilo sa uložiť. Beží appka cez SPUSTIT.bat?'
+      : err.code === 'permission-denied' ? '❌ Firebase zápis odmietol. Treba skontrolovať User UID v pravidlách (Firestore → Rules).'
+      : '❌ Nepodarilo sa uložiť naživo. Skontroluj internet a či sa zmena neobjavila v zozname.')
+    return false
   }
+  busy = false
+  flash = okMsg
   render()
+  return true
+}
+
+// ---------- 💬 správy ----------
+
+function msgsHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const list = getSource(live).messages.slice().reverse()
+  return `
+    ${liveHead(live)}
+    <textarea id="admMsgText" class="adm-textarea" rows="3" maxlength="200" placeholder="Ahojte! O 10 minút začína hodinka 🎉"></textarea>
+    <label class="adm-final adm-now"><input type="checkbox" id="admMsgPin"> 📌 <b>Pripnúť</b> — bude svietiť, kým ju nezrušíš</label>
+    <button class="adm-wide" data-adm="msgadd">${live ? '📡 Poslať všetkým' : '🧪 Poslať na skúšku'}</button>
+    <p class="adm-small">Nepripnutá správa svieti 10 sekúnd a každý ju uvidí raz. Keď pošleš viac správ, ukážu sa po rade.
+    Uvidia ju aj tí, čo otvoria appku do hodiny.</p>
+    <h3>Poslané</h3>
+    ${list.map(m => {
+      const on = m.pin || now - msOf(m.at) < FRESH_MS
+      return `<div class="adm-ev ${on ? 'live' : 'done'}"><span>${m.pin ? '📌 ' : ''}${escapeHtml(m.text)}</span>
+        <small>${fmt(new Date(m.at)).slice(-8, -3)} <button class="adm-x" data-adm="msgdel" data-id="${escapeHtml(m.id)}" title="Zrušiť">✕</button></small></div>`
+    }).join('') || '<p class="adm-small">Žiadne.</p>'}`
+}
+
+function addMessage() {
+  const text = $('admMsgText').value.replace(/\s+/g, ' ').trim().slice(0, 200)
+  if (!text) return fail('❌ Napíš správu.')
+  const pin = $('admMsgPin').checked
+  // staršie ako deň vyhodíme (pripnuté ostanú)
+  const old = getSource(isAdminLogged()).messages.filter(m => m.pin || Date.now() - msOf(m.at) < 86400000)
+  const id = 'm' + Date.now().toString(36)
+  saveData({ messages: old.concat({ id, text, at: toSec(new Date()), pin }) }, pin ? '📌 Správa pripnutá.' : '💬 Správa odoslaná.')
+}
+
+// ---------- 🎟️ kódy ----------
+// Do Firebase ide len hash, aby sa kód nedal prečítať. Jeho text si pamätá len
+// zariadenie, na ktorom vznikol (adminCodeNames).
+
+const codeNames = () => JSON.parse(localStorage.getItem('adminCodeNames') || '{}')
+
+function rewardText(r) {
+  const out = []
+  if (r.coins) out.push(`🪙 ${r.coins}`)
+  if (r.diamonds) out.push(`💎 ${r.diamonds}`)
+  if (r.freezers) out.push(`❄️ ${r.freezers}`)
+  ;(r.items || []).forEach(id => { const it = getAllItems().find(x => x.id === id); out.push('🎁 ' + escapeHtml(it ? it.name : id)) })
+  return out.join(' · ')
+}
+
+// Políčka odmeny — rovnaké pre kódy aj questy.
+function rewardInputs() {
+  const items = getAllItems().filter(it => it.price !== 0)
+  return `
+    <div class="adm-sub">Odmena</div>
+    <div class="adm-wallet">
+      <label>🪙 Mince<input type="number" min="0" id="admRewC" value="0"></label>
+      <label>💎 Diamanty<input type="number" min="0" id="admRewD" value="0"></label>
+      <label>❄️ Zmrazovače<input type="number" min="0" id="admRewF" value="0"></label>
+    </div>
+    <div class="adm-row"><select id="admRewItem" class="adm-select"><option value="">— žiadna vec z obchodu —</option>
+      ${items.map(it => `<option value="${it.id}">${it.type === 'icon' ? it.value + ' ' : ''}${escapeHtml(it.name)}${it.event ? ' (limitované)' : ''}</option>`).join('')}</select></div>`
+}
+
+const intOf = (id, max) => Math.max(0, Math.min(max, parseInt($(id).value, 10) || 0))
+const readReward = () => ({ coins: intOf('admRewC', 100000), diamonds: intOf('admRewD', 100000), freezers: intOf('admRewF', 10), items: $('admRewItem').value ? [$('admRewItem').value] : [] })
+
+function codesHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const names = codeNames()
+  const list = getSource(live).codes.slice().reverse()
+  return `
+    ${liveHead(live)}
+    <div class="adm-row">
+      <label class="adm-lbl">Kód <input type="text" id="admCode" maxlength="20" placeholder="napr. ZIMA2026" autocomplete="off" style="text-transform:uppercase"></label>
+      <label class="adm-lbl">Platí
+        <select id="admCodeLen"><option value="1">1 hodinu</option><option value="24" selected>1 deň</option><option value="72">3 dni</option>
+        <option value="168">týždeň</option><option value="720">30 dní</option><option value="0">stále</option></select></label>
+    </div>
+    ${rewardInputs()}
+    <button class="adm-wide" data-adm="codeadd">${live ? '📡 Vytvoriť kód pre všetkých' : '🧪 Vytvoriť na skúšku'}</button>
+    <p class="adm-small">Hráč ho zadá v Obchod → Kódy, každý raz. Samotný kód sa hráčom neukáže — pošli ho v správe alebo inak.</p>
+    <h3>Vytvorené</h3>
+    ${list.map(c => {
+      const over = c.until && now > msOf(c.until)
+      return `<div class="adm-ev ${over ? 'done' : 'live'}"><span><b>${escapeHtml(names[c.hash] || 'kód z iného zariadenia')}</b><br>${rewardText(c.reward || {})}</span>
+        <small>${over ? 'skončil' : c.until ? 'ešte ' + left(msOf(c.until) - now) : 'stále'} <button class="adm-x" data-adm="codedel" data-id="${escapeHtml(c.hash)}" title="Zrušiť">✕</button></small></div>`
+    }).join('') || '<p class="adm-small">Žiadne.</p>'}`
+}
+
+async function addCode() {
+  const code = normalizeCode($('admCode').value)
+  const reward = readReward()
+  const hrs = parseInt($('admCodeLen').value, 10)
+  if (!/^[A-Z0-9ÁÄČĎÉÍĽĹŇÓÔŔŠŤÚÝŽ]{4,20}$/.test(code)) return fail('❌ Kód musí mať 4 až 20 písmen alebo číslic.')
+  if (!rewardText(reward)) return fail('❌ Vyber aspoň jednu odmenu.')
+  const hash = await sha256(code)
+  const src = getSource(isAdminLogged())
+  if (isBuiltInCode(hash) || src.codes.some(c => c.hash === hash) || src.hours.some(h => h.code === code)) return fail('❌ Taký kód už existuje. Vymysli iný.')
+  const entry = { hash, reward }
+  if (hrs) entry.until = toSec(new Date(Date.now() + hrs * 3600000))
+  // kódy, čo skončili pred viac ako 30 dňami, vyhodíme
+  const old = src.codes.filter(c => !c.until || Date.now() - msOf(c.until) < 30 * 86400000)
+  localStorage.setItem('adminCodeNames', JSON.stringify({ ...codeNames(), [hash]: code }))
+  saveData({ codes: old.concat(entry) }, `🎟️ Kód <b>${escapeHtml(code)}</b> je vytvorený.`)
+}
+
+// ---------- 🎯 questy ----------
+
+function questsHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const act = activeHappyHour()
+  const list = getSource(live).quests.slice().reverse()
+  return `
+    ${liveHead(live)}
+    <div class="adm-checks">
+      <label><input type="radio" name="admQKind" value="me" checked> 🎯 Osobný (každý sám)</label>
+      <label><input type="radio" name="admQKind" value="all"> 🌍 Globálny (všetci spolu)</label>
+    </div>
+    <div class="adm-row">
+      <label class="adm-lbl">Čo treba robiť
+        <select id="admQType">${Object.entries(QUEST_TYPES).map(([id, t]) => `<option value="${id}">${t.icon} ${t.name}</option>`).join('')}</select></label>
+      <label class="adm-lbl">Koľko <input type="number" min="1" max="100000" id="admQTarget" value="10"></label>
+      <label class="adm-lbl">Trvá
+        <select id="admQLen">${act ? '<option value="hour">do konca hodinky</option>' : ''}
+          <option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hodinu</option>
+          <option value="180">3 hodiny</option><option value="1440">1 deň</option><option value="4320">3 dni</option><option value="10080">týždeň</option></select></label>
+    </div>
+    ${rewardInputs()}
+    <button class="adm-wide" data-adm="questadd">${live ? '📡 Spustiť quest všetkým' : '🧪 Spustiť na skúšku'}</button>
+    <p class="adm-small">Začne hneď. Pri 🌍 globálnom dostane odmenu každý, kto pomohol aspoň jednou úlohou, a spoločný pásik sa obnovuje raz za minútu.</p>
+    <h3>Spustené</h3>
+    ${list.map(q => {
+      const on = now < msOf(q.end)
+      const n = q.kind === 'all' ? ` · <b>${questCount(q)} / ${q.target}</b>` : ''
+      return `<div class="adm-ev ${on ? 'live' : 'done'}"><span>${q.kind === 'all' ? '🌍' : '🎯'} ${escapeHtml(questText(q))}${n}<br>${rewardText(q.reward || {})}</span>
+        <small>${on ? 'ešte ' + left(msOf(q.end) - now) : 'skončil'} <button class="adm-x" data-adm="questdel" data-id="${escapeHtml(q.id)}" title="Zrušiť">✕</button></small></div>`
+    }).join('') || '<p class="adm-small">Žiadne.</p>'}`
+}
+
+async function addQuest() {
+  if (busy) return
+  const live = isAdminLogged()
+  const kind = document.querySelector('[name=admQKind]:checked').value
+  const target = intOf('admQTarget', 100000)
+  const reward = readReward()
+  const len = $('admQLen').value
+  if (!target) return fail('❌ Zadaj, koľko treba splniť.')
+  if (!rewardText(reward)) return fail('❌ Vyber aspoň jednu odmenu.')
+  const act = activeHappyHour()
+  if (len === 'hour' && !act) return fail('❌ Hodinka už skončila, vyber iný čas.')
+  if (live && offset()) return fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).')
+  const now = Date.now()
+  const end = len === 'hour' ? act.end : now + parseInt(len, 10) * 60000
+  const q = { id: 'q' + now.toString(36), kind, type: $('admQType').value, target, start: toSec(new Date(now)), end: toSec(new Date(end)), reward }
+  if (!live) q.test = true
+  if (live && kind === 'all') {
+    busy = true
+    try { await createCount(q.id) } catch (err) {
+      return fail(err.code === 'permission-denied'
+        ? '❌ Globálny quest potrebuje nové pravidlá vo Firebase (Firestore → Rules).'
+        : '❌ Nepodarilo sa vytvoriť počítadlo. Skontroluj internet.')
+    } finally { busy = false }
+  }
+  const src = getSource(live).quests
+  const old = src.filter(x => now - msOf(x.end) < KEEP_MS)
+  if (live) src.filter(x => !old.includes(x) && x.kind === 'all').forEach(x => deleteCount(x.id).catch(() => {}))
+  saveData({ quests: old.concat(q) }, kind === 'all' ? '🌍 Globálny quest beží!' : '🎯 Quest beží!')
+}
+
+async function deleteQuest(id) {
+  const live = isAdminLogged()
+  const src = getSource(live).quests
+  const q = src.find(x => x.id === id)
+  if (await saveData({ quests: src.filter(x => x.id !== id) }, '🗑️ Quest zrušený.') && live && q && q.kind === 'all') deleteCount(id).catch(() => {})
 }

@@ -1,4 +1,4 @@
-/* 🛠️ ADMIN PANEL (admin.js) — len localhost. Okno je .mx-modal z minigames.css */
+/* 🛠️ ADMIN PANEL (admin.js) — localhost, na webe cez ?admin. Okno je .mx-modal z minigames.css */
 
 .mx-modal.adm-modal { width: min(560px, calc(100vw - 24px)); text-align: left; z-index: 400; }
 #adminBackdrop { z-index: 390; }
@@ -130,3 +130,11 @@
   resize: vertical;
 }
 .adm-select { padding: 7px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.25); background: rgba(0,0,0,0.3); color: inherit; font: inherit; }
+
+/* 🔑 prihlásenie (Firebase) */
+.adm-login { display: flex; flex-direction: column; gap: 8px; padding: 12px; margin: 8px 0; border-radius: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.12); }
+.adm-login input { padding: 10px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.3); color: inherit; font: inherit; font-size: 16px; }
+.adm-live { padding: 8px 10px; border-radius: 9px; font-size: 13px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.5); }
+.adm-live span { flex: 1; min-width: 180px; }
+.adm-now { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.45); }
+.adm-flash.adm-ok { background: rgba(34, 197, 94, 0.2); }

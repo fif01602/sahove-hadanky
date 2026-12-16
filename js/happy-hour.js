@@ -1,10 +1,10 @@
 // 🎉 ŠŤASTNÁ HODINKA — dočasné bonusy, darčeky a oznamy pre všetkých hráčov.
-// Server nemáme, preto appka každú minútu stiahne malý súbor happy-hour.json
-// z webu. Admin ho zmení v admin paneli (localhost) a pushne na GitHub →
-// do pár minút sa hodinka spustí všetkým, ktorí majú appku otvorenú.
+// Hodinky prichádzajú naživo z Firebase (firebase.js) — admin ich uloží v admin
+// paneli a hráčom sa ukážu do pár sekúnd. Súbor happy-hour.json je záloha, keď
+// Firebase nejde, a na localhoste slúži na skúšanie len na tomto počítači.
 // Okrem toho sú pravidelné hodinky každý týždeň (REGULAR: piatok a nedeľa).
 //
-// Jedna hodinka v happy-hour.json:
+// Jedna hodinka:
 //   { start, end, bonuses: [...], mult: 2|3|5|10, gift: { coins, diamonds, event }, msg }
 // msg môže mať viac riadkov — každý riadok = jedna správa; v banneri sa ukážu po rade,
 // každá 10 s a len RAZ (počíta sa pre hráča od chvíle, keď ich prvýkrát uvidí).
@@ -26,6 +26,9 @@ import { state, saveAll } from './state.js'
 import { itemById } from './shop.js'
 import { updateMusic, toggleMusicMute, isMusicMuted } from './hh-music.js'
 import { setReleaseTimes, releaseName } from './releases.js'
+import { setMessages } from './live-messages.js'
+import { setQuests } from './live-quests.js'
+import { watchLive } from './firebase.js'
 
 export const BONUSES = {
   coins:    { icon: '🪙', label: m => `${m}× mince` },
@@ -48,8 +51,12 @@ const POLL_MS = 60 * 1000
 const MSG_MS = 10 * 1000   // jedna správa svieti 10 sekúnd, potom príde ďalšia
 const SOON_MS = 60 * 60 * 1000 // ohlásiť hodinku hodinu vopred
 
-let remote = []      // hodinky zo súboru happy-hour.json
+let remote = []      // hodinky, ktoré práve platia (Firebase, inak happy-hour.json)
 let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
+let cloudReady = false // už prišla odpoveď z Firebase?
+let cloud = null     // { hours, releases } z Firebase; null = nepripojené alebo prázdne
+let file = { hours: [], releases: {}, messages: [], codes: [], quests: [] } // happy-hour.json
+const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
 
@@ -57,14 +64,31 @@ const $ = id => document.getElementById(id)
 
 // ---------- dáta ----------
 
+const clean = data => ({
+  hours: Array.isArray(data.hours) ? data.hours.filter(h => h && h.start && h.end) : [],
+  releases: data.releases && typeof data.releases === 'object' ? data.releases : {},
+  messages: Array.isArray(data.messages) ? data.messages : [],
+  codes: Array.isArray(data.codes) ? data.codes : [],
+  quests: Array.isArray(data.quests) ? data.quests : [],
+})
+
+// Firebase má prednosť; na localhoste sa pridajú aj skúšobné hodinky zo súboru.
+const both = key => !cloud ? file[key] : isLocal ? cloud[key].concat(file[key]) : cloud[key]
+
+function apply() {
+  remote = both('hours')
+  setMessages(both('messages'))
+  setQuests(both('quests'))
+  remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
+  setReleaseTimes(remoteReleases)
+}
+
 async function load() {
   try {
     const res = await fetch('happy-hour.json?t=' + Date.now(), { cache: 'no-store' })
     if (!res.ok) return
-    const data = await res.json()
-    remote = Array.isArray(data.hours) ? data.hours.filter(h => h && h.start && h.end) : []
-    remoteReleases = data.releases && typeof data.releases === 'object' ? data.releases : {}
-    setReleaseTimes(remoteReleases)
+    file = clean(await res.json())
+    apply()
   } catch { /* offline alebo súbor chýba — nevadí */ }
 }
 
@@ -386,13 +410,16 @@ export async function initHappyHour() {
   })
   await load()
   render()
-  setInterval(load, POLL_MS)
+  setInterval(() => { if (!cloud) load() }, POLL_MS)
+  watchLive(data => { cloudReady = true; cloud = data ? clean(data) : null; apply(); render() })
   clearInterval(tick)
   tick = setInterval(render, 1000)
 }
 
 // pre admin panel
-export function getRemoteHours() { return remote.slice() }
 export function getRemoteReleases() { return { ...remoteReleases } }
+export const isLiveReady = () => cloudReady
+export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [] } : file }
+export const getLiveCodes = () => both('codes') // pre promo.js
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))
