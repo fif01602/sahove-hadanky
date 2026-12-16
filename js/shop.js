@@ -126,6 +126,9 @@ const ITEMS = [
   // LIMITOVANÉ (⚔️ spoloční bossovia, live-boss.js) — najvyššia odmena po porážke
   { id: 'icon_boss_dragon', type: 'icon', name: 'Drakobijec', value: '🐲', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
   { id: 'icon_boss_king',   type: 'icon', name: 'Kráľobijec', value: '👹', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
+  { id: 'icon_boss_ice',    type: 'icon', name: 'Lámač ľadu', value: '🧊', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
+  { id: 'icon_boss_bunny',  type: 'icon', name: 'Lovec zajacov', value: '🥕', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
+  { id: 'icon_boss_kraken', type: 'icon', name: 'Krotiteľ krakena', value: '🐙', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
 
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
   { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },

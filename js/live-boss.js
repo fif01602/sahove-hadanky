@@ -6,6 +6,11 @@
 //   🐉 drak       — boss šťastnej hodinky; vo 🔥 finále dvojité údery; od polovice životov zúri.
 //                   Kód na limitovanú vec sa ukáže, až keď padne (happy-hour.js → h.boss).
 //   👹 Temný kráľ — extra ťažký na celý víkend; 3 fázy, v každej sa oplatí iné.
+//   🥶 Ľadový obor — každý 5. (neskôr každý 3.) tvoj úder prelomí ľad: 3×
+//   🐰 Zlý zajac  — je rýchly: úlohy do 20 sekúnd a Puzzle Rush 2× (keď zúri 3×)
+//   🐙 Kraken     — 8 chápadiel; ťažké úlohy (nad 2000) 2×
+// Vo 🔥 finále hodinky sú údery dvojité pri všetkých okrem kráľa.
+// Nový boss: pridaj ho sem (hit = schopnosť) a jeho ikonu do shop.js.
 // Odmenu po porážke dostane každý, kto zasiahol; koľko, závisí od počtu úderov (tiers).
 
 import { mine, total, reached, known, contribute, claimOnce, syncIfDue } from './shared-count.js'
@@ -16,6 +21,10 @@ import { happyFinal } from './happy-hour.js'
 import { showAchievementPopup } from './popup.js'
 import { soundAchievement } from './audio.js'
 
+const isFast = (i, max) => i.rush || (i.seconds > 0 && i.seconds <= max)
+
+// hit(úder) → násobič; úder = { n: fáza, theme, seconds, rush, rating, hits: koľký môj úder }
+// len = predvolené trvanie v admin paneli
 export const BOSSES = {
   dragon: {
     icon: '🐉', name: 'Drak', hp: 200, reward: { coins: 100, diamonds: 10 }, item: 'icon_boss_dragon',
@@ -24,6 +33,7 @@ export const BOSSES = {
     phase: part => part > 0.5
       ? { n: 1, text: 'Rieš úlohy bez chyby a zasiahni ho!' }
       : { n: 2, text: '🔥 Drak zúri! Ešte kúsok!' },
+    hit: () => 1, len: 'hour',
   },
   king: {
     icon: '👹', name: 'Temný kráľ', hp: 1000, reward: { coins: 300, diamonds: 25 }, item: 'icon_boss_king',
@@ -32,6 +42,36 @@ export const BOSSES = {
     phase: part => part > 2 / 3 ? { n: 1, text: '1. fáza · každá úloha bez chyby ho zasiahne' }
       : part > 1 / 3 ? { n: 2, text: '🛡️ 2. fáza: štít · matové úlohy dávajú 2×' }
       : { n: 3, text: '⚡ 3. fáza: hnev · úlohy do 30 sekúnd a Puzzle Rush dávajú 2×' },
+    hit: i => (i.n === 2 && String(i.theme).includes('mate')) || (i.n === 3 && isFast(i, 30)) ? 2 : 1,
+    len: 'weekend',
+  },
+  ice: {
+    icon: '🥶', name: 'Ľadový obor', hp: 600, reward: { coins: 200, diamonds: 15 }, item: 'icon_boss_ice',
+    won: 'Ľadový obor sa roztopil!', lost: 'Ľadový obor odišiel do hôr…',
+    tiers: [{ hits: 25, share: 1, name: '🥇 zlato', item: true }, { hits: 10, share: 0.5, name: '🥈 striebro' }, { hits: 1, share: 0.2, name: '🥉 bronz' }],
+    phase: part => part > 0.5
+      ? { n: 1, text: '🧊 Každý tvoj 5. úder prelomí ľad: 3×' }
+      : { n: 2, text: '💦 Ľad praská! Každý tvoj 3. úder dáva 3×' },
+    hit: i => i.hits % (i.n === 1 ? 5 : 3) === 0 ? 3 : 1,
+    len: 'weekend',
+  },
+  bunny: {
+    icon: '🐰', name: 'Zlý zajac', hp: 150, reward: { coins: 80, diamonds: 8 }, item: 'icon_boss_bunny',
+    won: 'Zlý zajac je porazený!', lost: 'Zlý zajac ušiel do nory…',
+    tiers: [{ hits: 5, share: 1, name: '🥇 lovec', item: true }, { hits: 1, share: 0.5, name: '🥈 pomocník' }],
+    phase: part => part > 0.5
+      ? { n: 1, text: '💨 Je rýchly! Úlohy do 20 sekúnd a Puzzle Rush dávajú 2×' }
+      : { n: 2, text: '🥕 Zajac zúri! Rýchle úlohy dávajú 3×' },
+    hit: i => isFast(i, 20) ? i.n + 1 : 1,
+    len: 'hour',
+  },
+  kraken: {
+    icon: '🐙', name: 'Kraken', hp: 400, reward: { coins: 150, diamonds: 12 }, item: 'icon_boss_kraken',
+    won: 'Kraken je porazený!', lost: 'Kraken sa ponoril do hlbín…',
+    tiers: [{ hits: 15, share: 1, name: '🥇 zlato', item: true }, { hits: 5, share: 0.5, name: '🥈 striebro' }, { hits: 1, share: 0.2, name: '🥉 bronz' }],
+    phase: part => ({ n: part > 0.5 ? 1 : 2, text: `🌊 Ostáva chápadiel: ${Math.ceil(part * 8)} · ťažké úlohy (nad 2000) dávajú 2×` }),
+    hit: i => i.rating > 2000 ? 2 : 1,
+    len: '1440',
   },
 }
 
@@ -43,6 +83,7 @@ const msOf = t => new Date(t).getTime()
 const isOn = (b, now) => now >= msOf(b.start) && now < msOf(b.end)
 const hpLeft = b => Math.max(0, b.hp - total(b.id, b.test))
 const dead = b => reached(b.id, b.hp, b.test)
+const doubled = b => b.type !== 'king' && happyFinal()
 const phaseOf = b => BOSSES[b.type].phase(hpLeft(b) / b.hp)
 
 export const bossDamage = b => total(b.id, b.test)
@@ -60,10 +101,8 @@ export function hitBoss({ clean, theme, seconds, rush, rating }) {
   const now = Date.now()
   bosses.filter(b => isOn(b, now) && hpLeft(b) > 0).forEach(b => {
     let dmg = getCoinReward(rating)
-    const { n } = phaseOf(b)
-    if (b.type === 'dragon' && happyFinal()) dmg *= 2
-    if (b.type === 'king' && n === 2 && String(theme).includes('mate')) dmg *= 2
-    if (b.type === 'king' && n === 3 && (rush || (seconds > 0 && seconds <= 30))) dmg *= 2
+    dmg *= BOSSES[b.type].hit({ n: phaseOf(b).n, theme, seconds, rush, rating: parseInt(rating, 10) || 0, hits: (mine(b.id).hits || 0) + 1 })
+    if (doubled(b)) dmg *= 2
     contribute(b.id, dmg, b.test)
     render(now)
     showHit(b, dmg)
@@ -118,7 +157,8 @@ function render(now) {
   const list = bosses.filter(b => now >= msOf(b.start) && (now < msOf(b.end) || (now < msOf(b.end) + DONE_MS && known(b.id, b.test))))
   el.hidden = !list.length
   const stateOf = b => dead(b) ? 'won' : now >= msOf(b.end) ? 'lost' : 'p' + phaseOf(b).n
-  const key = list.map(b => b.id + stateOf(b)).join()
+  const textOf = b => phaseOf(b).text
+  const key = list.map(b => b.id + stateOf(b) + textOf(b)).join()
   if (key !== shape) {
     shape = key
     el.innerHTML = list.map(b => {
@@ -129,7 +169,7 @@ function render(now) {
         <div class="lb-main">
           <div class="lb-top"><b>${over ? B[st] : B.name}</b><span class="lb-left"></span></div>
           ${over ? '' : `<div class="lb-track"><div class="lb-fill"></div><span class="lb-hp"></span></div>
-          <div class="lb-text">${phaseOf(b).text}<span class="lb-x2" hidden> · 🔥 finále: údery 2×</span></div>`}
+          <div class="lb-text">${textOf(b)}<span class="lb-x2" hidden> · 🔥 finále: údery 2×</span></div>`}
           <div class="lb-me"></div>
         </div></div>`
     }).join('')
@@ -141,7 +181,7 @@ function render(now) {
       box.querySelector('.lb-left').textContent = '⏳ ' + fmtLeft(msOf(b.end) - now)
       fill.style.width = hp / b.hp * 100 + '%'
       box.querySelector('.lb-hp').textContent = known(b.id, b.test) ? `❤️ ${hp} / ${b.hp}` : '❤️ …'
-      box.querySelector('.lb-x2').hidden = !(b.type === 'dragon' && happyFinal())
+      box.querySelector('.lb-x2').hidden = !doubled(b)
     }
     const me = m.hits ? `⚔️ Tvoje údery: ${m.hits} (−${m.n} ❤️) · ${tierText(b, m.hits)}` : fill ? '⚔️ Ešte si ho nezasiahol' : ''
     const line = box.querySelector('.lb-me')

@@ -7,6 +7,7 @@
 
 import { mine, total, reached, contribute, claimOnce, syncIfDue } from './shared-count.js'
 import { hitBoss } from './live-boss.js'
+import { statSolve } from './live-stats.js'
 import { grantReward } from './promo.js'
 import { itemById } from './shop.js'
 import { showAchievementPopup } from './popup.js'
@@ -43,6 +44,7 @@ export function setQuests(list) {
 
 // Volá puzzle.js po vyriešení úlohy (každá úloha sa ráta len prvýkrát).
 export function liveQuestSolve({ clean = false, theme = '', seconds = 0, rush = false, rating = 0 } = {}) {
+  statSolve() // 📊 anonymný počet úloh
   hitBoss({ clean, theme, seconds, rush, rating }) // ⚔️ drak / Temný kráľ
   const now = Date.now()
   const did = {

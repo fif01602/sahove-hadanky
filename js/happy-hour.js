@@ -30,6 +30,7 @@ import { setMessages } from './live-messages.js'
 import { setQuests } from './live-quests.js'
 import { setBosses, bossDead, bossName } from './live-boss.js'
 import { setBoosts, liveBoost } from './live-boosts.js'
+import { setStatsUntil } from './live-stats.js'
 import { watchLive } from './firebase.js'
 
 export const BONUSES = {
@@ -74,6 +75,7 @@ const clean = data => ({
   quests: Array.isArray(data.quests) ? data.quests : [],
   bosses: Array.isArray(data.bosses) ? data.bosses : [],
   boosts: Array.isArray(data.boosts) ? data.boosts : [],
+  statsUntil: String(data.statsUntil || ''), // 📊 dokedy sú pripravené počítadlá (live-stats.js)
 })
 
 // Firebase má prednosť; na localhoste sa pridajú aj skúšobné hodinky zo súboru.
@@ -85,6 +87,7 @@ function apply() {
   setQuests(both('quests'))
   setBosses(both('bosses'))
   setBoosts(both('boosts'))
+  if (cloud) setStatsUntil(cloud.statsUntil)
   remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
   setReleaseTimes(remoteReleases)
 }

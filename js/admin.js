@@ -19,8 +19,9 @@ import { FRESH_MS } from './live-messages.js'
 import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
 import { BOSSES, bossDamage, bossDead } from './live-boss.js'
 import { BOOST_KINDS, BOOST_MULTS, boostLabel } from './live-boosts.js'
+import { SDAYS, dayKey, statIds, readStats } from './live-stats.js'
 import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
-import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount } from './firebase.js'
+import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount, getCount } from './firebase.js'
 
 const $ = id => document.getElementById(id)
 const isLocal = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1'
@@ -29,7 +30,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss', 'boost']
+const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss', 'boost', 'stats']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -59,7 +60,8 @@ export function openAdmin() {
   render()
   clearInterval(tick)
   tick = setInterval(() => { if (tab === 'time' || tab === 'events') render() }, 1000)
-  if (!isAdminLogged()) restoreAdmin().then(ok => { if (ok) render() }).catch(() => {})
+  if (!isAdminLogged()) restoreAdmin().then(ok => { if (ok) { if (tab === 'stats') loadStats(); else render(); statsKeepAlive() } }).catch(() => {})
+  else statsKeepAlive()
 }
 
 async function onLogin(e) {
@@ -72,6 +74,8 @@ async function onLogin(e) {
     await loginAdmin(email, pass)
     localStorage.setItem('adminDevice', '1')
     flash = '✅ Si prihlásený.'
+    statsKeepAlive()
+    if (tab === 'stats') loadStats()
   } catch (err) {
     const c = err.code || err.message || ''
     flash = c.includes('network') || c.includes('fetch') ? '❌ Firebase sa nedá načítať. Skontroluj internet.'
@@ -167,7 +171,8 @@ function onClick(e) {
   const a = el.dataset.adm
   flash = ''
   if (a === 'close') return closeAdmin()
-  if (a === 'tab') { tab = el.dataset.tab; return render() }
+  if (a === 'tab') { tab = el.dataset.tab; if (tab === 'stats') loadStats(); return render() }
+  if (a === 'statsreload') return loadStats()
 
   if (a === 'settime') return setTime($('admTimeInput').value)
   if (a === 'jump') return setTime(el.dataset.at)
@@ -262,7 +267,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['stats', '📊 Hráči']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -290,6 +295,7 @@ function tabHtml() {
   if (tab === 'quests') return questsHtml()
   if (tab === 'boss') return bossHtml()
   if (tab === 'boost') return boostHtml()
+  if (tab === 'stats') return statsHtml()
   return eventsHtml()
 }
 
@@ -485,11 +491,12 @@ function happyHtml() {
       <select id="admHhItem" class="adm-select">${getAllItems().filter(it => it.event === 'happyhour').map(it =>
         `<option value="${it.id}">${it.type === 'icon' ? it.value + ' ' : ''}${it.name}</option>`).join('')}</select>
     </div>
-    <label class="adm-final"><input type="checkbox" id="admHhBoss"> 🐉 <b>Drak v hodinke</b> · životy
-      <input type="number" min="1" max="100000" id="admHhBossHp" class="adm-hp" value="${BOSSES.dragon.hp}"><br>
+    <label class="adm-final">⚔️ <b>Boss v hodinke</b>
+      <select id="admHhBoss"><option value="">— žiadny —</option>${Object.entries(BOSSES).filter(([t]) => t !== 'king').map(([t, B]) => `<option value="${t}">${B.icon} ${B.name}</option>`).join('')}</select>
+      · životy <input type="number" min="1" max="100000" id="admHhBossHp" class="adm-hp" value="${BOSSES.dragon.hp}"><br>
       <small>Kód sa potom ukáže, až keď ho všetci spolu porazia. Vo finále sú údery dvojité.</small></label>
     <div class="adm-row">${repeatSelect('admHhRepeat')}</div>
-    <p class="adm-small">Pri opakovaní bude 🎟️ kód a 🚀 update len v prvej hodinke (každý kód sa dá použiť raz). Drak, finále, darček aj správy budú v každej.</p>
+    <p class="adm-small">Pri opakovaní bude 🎟️ kód a 🚀 update len v prvej hodinke (každý kód sa dá použiť raz). Boss, finále, darček aj správy budú v každej.</p>
     <button class="adm-wide" data-adm="hhadd">${live ? '📡 Uložiť naživo pre všetkých' : '🧪 Uložiť na skúšku'}</button>
 
     <h3>${live ? 'Naplánované naživo' : 'Skúšobné (len tento počítač)'}</h3>
@@ -498,7 +505,7 @@ function happyHtml() {
       const st = now < s ? 'čaká' : now < e ? 'beží' : 'skončila'
       return `<div class="adm-ev ${st === 'beží' ? 'live' : st === 'čaká' ? 'wait' : 'done'}">
         <span>${fmt(new Date(s)).slice(0, -3)} → ${fmt(new Date(e)).slice(-8, -3)}<br>
-        ${h.final ? '🔥 finále · ' : ''}${h.boss ? '🐉 · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
+        ${h.final ? '🔥 finále · ' : ''}${h.boss ? '⚔️ boss · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
         <small>${st} ${st === 'beží' ? `<button class="adm-x" data-adm="hhstop" data-i="${i}" title="Ukončiť hneď">⏹ Stop</button>` : ''}<button class="adm-x" data-adm="hhdel" data-i="${i}" title="Zmazať">✕</button></small></div>`
     }).join('') : '<p class="adm-small">Žiadne.</p>'}
     ${live ? `<h3>🚀 Vydať update hneď (bez hodinky)</h3>
@@ -586,7 +593,7 @@ async function addHappyHour() {
   const hasGift = gift.coins || gift.diamonds || gift.event
   const msg = $('admHhMsg').value.split('\n').map(m => m.trim().slice(0, 120)).filter(Boolean).slice(0, 10).join('\n')
   if (isNaN(start.getTime())) { return fail('❌ Zadaj začiatok.') }
-  const dragon = $('admHhBoss').checked
+  const boss = $('admHhBoss').value
   if (!bonuses.length && !hasGift && !msg) { return fail('❌ Vyber bonus, darček alebo napíš správu.') }
   const end = new Date(start.getTime() + mins * 60000)
   const hour = { start: toSec(start), end: toSec(end), bonuses, mult: parseInt($('admHhMult').value, 10) }
@@ -617,7 +624,7 @@ async function addHappyHour() {
   const live = isAdminLogged()
   const weeks = parseInt($('admHhRepeat').value, 10)
   const hp = intOf('admHhBossHp', 100000)
-  if (dragon && !hp) return fail('❌ Zadaj drakovi životy.')
+  if (boss && !hp) return fail('❌ Zadaj bossovi životy.')
   const all = []
   let bosses = null
   for (let i = 0; i < weeks; i++) {
@@ -627,8 +634,8 @@ async function addHappyHour() {
       if (i) { delete x.code; delete x.codeItem; delete x.release }
       return x
     })
-    if (dragon) {
-      bosses = await makeBoss('dragon', hp, plusWeeks(start, i).getTime(), plusWeeks(end, i).getTime(), BOSSES.dragon.reward, bosses)
+    if (boss) {
+      bosses = await makeBoss(boss, hp, plusWeeks(start, i).getTime(), plusWeeks(end, i).getTime(), BOSSES[boss].reward, bosses)
       if (!bosses) return
       copy.forEach(h => { h.boss = bosses[bosses.length - 1].id })
     }
@@ -651,8 +658,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests, bosses, boosts } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, bosses, boosts, ...changes }
+  const { hours, releases, messages, codes, quests, bosses, boosts, statsUntil = '' } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, boosts, statsUntil, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -877,6 +884,13 @@ function nextFriday() {
   return d.getTime() > Date.now() ? d : plusWeeks(d, 1)
 }
 
+// Schopnosť a odmeny vybraného bossa.
+function bossInfo(type) {
+  const B = BOSSES[type]
+  return [1, 0.5, 0.1].map(part => B.phase(part).text).filter((t, i, all) => all.indexOf(t) === i && (type !== 'kraken' || !i)).join('<br>') +
+    '<br>🎁 ' + B.tiers.map(t => `od ${t.hits} ${t.hits === 1 ? 'úderu' : 'úderov'} ${t.share * 100} % odmeny${t.item ? ' + ikona' : ''}`).join(' · ')
+}
+
 function bossHtml() {
   const live = isAdminLogged()
   if (!live && !isLocal()) return loginHtml()
@@ -886,10 +900,9 @@ function bossHtml() {
   const R = BOSSES.king.reward
   return `
     ${liveHead(live)}
-    <div class="adm-checks">
-      <label><input type="radio" name="admBType" value="king" checked> 👹 Temný kráľ (extra ťažký)</label>
-      <label><input type="radio" name="admBType" value="dragon"> 🐉 Drak</label>
-    </div>
+    <div class="adm-checks">${Object.entries(BOSSES).map(([t, B]) =>
+      `<label><input type="radio" name="admBType" value="${t}" ${t === 'king' ? 'checked' : ''}> ${B.icon} ${B.name}</label>`).join('')}</div>
+    <p class="adm-small" id="admBInfo">${bossInfo('king')}</p>
     <div class="adm-row">
       <label class="adm-lbl">❤️ Životy <input type="number" min="1" max="100000" id="admBHp" value="${kingHp()}"></label>
       <label class="adm-lbl">Trvá
@@ -908,8 +921,7 @@ function bossHtml() {
     </div>
     <button class="adm-wide" data-adm="bossadd">${live ? '📡 Uložiť bossa pre všetkých' : '🧪 Spustiť na skúšku'}</button>
     <p class="adm-small">Úder = úloha bez chyby a nápovedy (1 až 3 ❤️ podľa obtiažnosti).<br>
-    👹 Celá odmena a ikona od 40 úderov, polovica od 15, inak pätina.<br>
-    🐉 Celá odmena a ikona od 5 úderov, inak polovica. Do hodinky ho pridáš aj na karte Hodinka.</p>
+    Bossa do hodinky (aj s kódom) pridáš na karte Hodinka.</p>
     <h3>Spustení a naplánovaní</h3>
     ${list.filter(b => BOSSES[b.type]).map(b => {
       const B = BOSSES[b.type], id = escapeHtml(b.id)
@@ -999,12 +1011,15 @@ async function deleteBoss(id) {
 // Prepnutie bossa predvyplní jeho životy, odmenu a trvanie.
 document.addEventListener('change', e => {
   if (e.target.id === 'admBStart') $('admBNow').checked = false // vybral si čas → nespúšťať hneď
+  if (e.target.id === 'admHhBoss' && e.target.value) $('admHhBossHp').value = BOSSES[e.target.value].hp
   if (e.target.name !== 'admBType') return
   const type = e.target.value, B = BOSSES[type]
   $('admBHp').value = type === 'king' ? kingHp() : B.hp
   $('admBC').value = B.reward.coins
   $('admBD').value = B.reward.diamonds
-  $('admBLen').value = type === 'king' ? 'weekend' : $('admBLen').querySelector('[value=hour]') ? 'hour' : '60'
+  $('admBInfo').innerHTML = bossInfo(type)
+  const len = $('admBLen'), has = v => !!len.querySelector(`[value="${v}"]`)
+  len.value = has(B.len) ? B.len : '60'
 })
 
 // ---------- ⚡ boosty ----------
@@ -1042,4 +1057,71 @@ function addBoosts() {
   const mult = parseFloat($('admBoMult').value)
   const rest = getSource(isAdminLogged()).boosts.filter(b => msOf(b.end) > now && !kinds.includes(b.bonus))
   saveData({ boosts: rest.concat(kinds.map(bonus => ({ id: bonus + now.toString(36), bonus, mult, start, end }))) }, '⚡ Boost beží!')
+}
+
+// ---------- 📊 hráči ----------
+
+let stats = null // posledné načítané dni
+let statsErr = ''
+
+function statsHtml() {
+  if (!isAdminLogged()) return isLocal() ? loginHtml() + '<p class="adm-small">Počty hráčov vidí len prihlásený admin.</p>' : loginHtml()
+  if (statsErr) return `<div class="adm-flash">${statsErr}</div><button class="adm-wide" data-adm="statsreload">🔄 Skúsiť znova</button>`
+  if (!stats) return '<p class="adm-small">⏳ Načítavam…</p>'
+  const max = Math.max(1, ...stats.map(d => d.players))
+  const dayName = shift => {
+    if (!shift) return 'dnes'
+    if (shift === -1) return 'včera'
+    const d = new Date()
+    d.setDate(d.getDate() + shift)
+    return ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'][d.getDay()] + ` ${d.getDate()}. ${d.getMonth() + 1}.`
+  }
+  // návrh kráľa: priemer úloh za celé dni s hráčmi × 2 dni víkendu
+  const full = stats.filter(d => d.shift < 0 && d.players)
+  const avg = full.reduce((a, d) => a + d.solves, 0) / (full.length || 1)
+  const t = stats[0]
+  return `
+    <div class="adm-time-now">Dnes hrá <b>${t.players}</b> · vyriešené úlohy <b>${t.solves}</b></div>
+    <h3>Posledných 7 dní</h3>
+    ${stats.map(d => `<div class="adm-stat"><span>${dayName(d.shift)}</span><div><i style="width:${d.players / max * 100}%"></i></div><small>👤 ${d.players} · 🧩 ${d.solves}</small></div>`).join('')}
+    <p class="adm-small">${full.length >= 2
+      ? `👹 Tip: podľa týchto dní by mal mať Temný kráľ na víkend asi <b>${Math.max(50, Math.round(avg * 2 / 50) * 50)} ❤️</b>.`
+      : '👹 Keď tu budú aspoň 2 celé dni, navrhnem ti životy pre Temného kráľa.'}</p>
+    <button class="adm-wide" data-adm="statsreload">🔄 Obnoviť</button>
+    <p class="adm-small">Bez mien, iba počty. Kto hrá na mobile aj na počítači, ráta sa dvakrát. Úlohy prichádzajú asi s 5-minútovým oneskorením. Hranie cez SPUSTIT.bat sa neráta.</p>`
+}
+
+async function loadStats() {
+  if (!isAdminLogged()) return
+  stats = null
+  statsErr = ''
+  if (tab === 'stats') render()
+  try {
+    await prepareStats()
+    stats = await readStats(7)
+  } catch { statsErr = '❌ Počty sa nepodarilo načítať. Skontroluj internet.' }
+  if (tab === 'stats') render()
+}
+
+// Hráči nesmú počítadlá vytvárať, preto ich admin pripraví na 60 dní dopredu.
+let preparing = null
+function prepareStats() {
+  preparing = preparing || doPrepare().finally(() => { preparing = null })
+  return preparing
+}
+
+async function doPrepare() {
+  if (!isAdminLogged() || !isLiveReady() || offset()) return
+  const until = getSource(true).statsUntil || ''
+  if (until >= dayKey(SDAYS / 2)) return // ešte je zásoba aspoň na mesiac
+  const days = Array.from({ length: SDAYS + 1 }, (_, i) => dayKey(i)).filter(d => d > until)
+  // už existujúce (nenulové) počítadlo nesmieme vynulovať
+  await Promise.all(days.flatMap(statIds).map(async id => { if (!await getCount(id)) await createCount(id) }))
+  await saveLive({ ...getSource(true), statsUntil: days[days.length - 1] })
+}
+
+// Stačí otvoriť panel ako prihlásený a počítadlá sa pripravia samé.
+function statsKeepAlive() {
+  if (!isLiveReady()) { setTimeout(statsKeepAlive, 3000); return } // živé dáta ešte neprišli
+  prepareStats().catch(() => {})
 }

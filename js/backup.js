@@ -16,7 +16,7 @@ const UNDO_KEY = 'backupUndo'
 const MAX_FILE = 10 * 1024 * 1024
 
 // Patrí k zariadeniu alebo k testovaniu, nie k hráčovi — nezálohuje sa a pri načítaní sa nemení.
-const SKIP = new Set(['adminTimeOffset', 'adminDevice', 'adminCodeNames', 'liveMsgSeen', 'mastersUnlockAll', 'releasedUpdates', 'releaseTimes', LAST_KEY, 'skipgc'])
+const SKIP = new Set(['adminTimeOffset', 'adminDevice', 'adminCodeNames', 'liveMsgSeen', 'statsDay', 'statsPend', 'mastersUnlockAll', 'releasedUpdates', 'releaseTimes', LAST_KEY, 'skipgc'])
 const isSkipped = k => SKIP.has(k) || k.endsWith('Preview')
 
 const $ = id => document.getElementById(id)

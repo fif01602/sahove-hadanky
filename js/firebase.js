@@ -1,5 +1,5 @@
 // 🔥 FIREBASE — živé dáta pre všetkých hráčov (hodinky, vydané updaty, správy, kódy).
-// Všetko je v jednom dokumente live/hodinky: { hours, releases, messages, codes, quests, bosses, boosts }
+// Všetko je v jednom dokumente live/hodinky: { hours, releases, messages, codes, quests, bosses, boosts, statsUntil }
 // (rovnaký tvar ako happy-hour.json). Čítať ho môže každý, zapisovať len admin —
 // stráži to pravidlo vo Firebase (Firestore → Rules), nie tento súbor.
 // firebaseConfig nie je tajný; heslo admina sa do kódu NIKDY nepíše.

@@ -392,6 +392,9 @@
 #liveBoss[hidden], .lb-x2[hidden] { display: none; }
 .lb { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 16px; color: #fff; font-size: 13px; text-align: left; border: 1.5px solid rgba(74, 222, 128, 0.75); background: linear-gradient(125deg, #14532d, #3f6212 60%, #713f12); }
 .lb-king { border-color: rgba(192, 132, 252, 0.85); background: linear-gradient(125deg, #1e0536, #4a044e 55%, #7f1d1d); }
+.lb-ice { border-color: rgba(186, 230, 253, 0.9); background: linear-gradient(125deg, #0c4a6e, #0369a1 60%, #1e3a8a); }
+.lb-bunny { border-color: rgba(251, 207, 232, 0.9); background: linear-gradient(125deg, #831843, #9d174d 55%, #78350f); }
+.lb-kraken { border-color: rgba(94, 234, 212, 0.85); background: linear-gradient(125deg, #042f2e, #155e75 60%, #312e81); }
 .lb-king.lb-p2 { background: linear-gradient(125deg, #1e0536, #1e3a8a); }
 .lb-dragon.lb-p2, .lb-king.lb-p3 { border-color: rgba(252, 165, 165, 0.95); background: linear-gradient(125deg, #7f1d1d, #c2410c); box-shadow: 0 0 20px rgba(239, 68, 68, 0.5); }
 .lb-lost { filter: saturate(0.35); }
