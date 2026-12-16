@@ -221,6 +221,12 @@ export const ACHIEVEMENTS = [
   { id: 'ev_advent_10',  label: '📅 Adventník',          desc: 'Otvoril si 10 okienok adventného kalendára',      level: 2, check: () => state.adventOpened.length >= 10 },
   { id: 'ev_advent_24',  label: '📅 Celý advent',        desc: 'Otvoril si všetkých 24 okienok adventného kalendára', title: 'Adventník', level: 4, check: () => state.adventOpened.length >= 24 },
 
+  // 🐾 Šachový maznáčik
+  { id: 'pet_hatch',  label: '🐣 Vyliahol sa!',        desc: 'Tvoj maznáčik sa vyliahol z vajíčka',       level: 1, check: () => !!state.pet.type && state.pet.xp >= 5 },
+  { id: 'pet_big',    label: '🐾 Dobrá opatera',       desc: 'Tvoj maznáčik vyrástol na veľkého',         level: 3, check: () => !!state.pet.type && state.pet.xp >= 150 },
+  { id: 'pet_legend', label: '✨ Legendárny maznáčik', desc: 'Tvoj maznáčik dosiahol najvyššie štádium',  title: 'Najlepší opatrovník', level: 4, check: () => !!state.pet.type && state.pet.xp >= 500 },
+  { id: 'pet_style',  label: '🎩 Módna prehliadka',    desc: 'Maznáčik má na sebe čiapku, okuliare aj ozdobu na krku', level: 2, check: () => ['hat', 'eyes', 'neck'].every(k => state.pet.wear[k]) },
+
   // 🎡 Koleso šťastia
   { id: 'wheel_10',      label: '🎡 Točí sa to!',       desc: 'Zatočil si kolesom šťastia 10-krát',             level: 1, check: () => (state.wheel.spins || 0) >= 10 },
   { id: 'wheel_jackpot', label: '🍀 Jackpot!',           desc: 'Na kolese šťastia ti padol jackpot',             title: 'Šťastlivec', level: 3, check: () => (state.wheel.jackpots || 0) >= 1 },

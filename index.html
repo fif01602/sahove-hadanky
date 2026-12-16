@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
   <link rel="stylesheet" href="css/wheel.css">
+  <link rel="stylesheet" href="css/pet.css">
   <link rel="stylesheet" href="css/tour.css">
   <link rel="stylesheet" href="css/xmas-tree.css">
   <link rel="stylesheet" href="css/advent.css">
@@ -171,6 +172,8 @@
   <div id="valBackdrop" data-action="closeValentin"></div>
   <div id="valModal" class="glass" role="dialog" aria-label="Valentínsky event"></div>
   <div id="yearRecap" role="dialog" aria-label="Tvoj šachový rok 2026"></div>
+  <div id="petBackdrop" class="mx-backdrop" data-action="closePet"></div>
+  <div id="petModal" class="glass mx-modal pt-modal" role="dialog" aria-label="Šachový maznáčik"></div>
   <div id="wheelBackdrop" class="mx-backdrop" data-action="closeWheel"></div>
   <div id="wheelModal" class="glass mx-modal wl-modal" role="dialog" aria-label="Koleso šťastia"></div>
   <div id="adminBackdrop" class="mx-backdrop" data-action="closeAdmin"></div>
@@ -226,6 +229,9 @@
       </button>
       <button id="albumBtn" data-action="openAlbum" style="display:none">
         🃏 Album kariet
+      </button>
+      <button id="petBtn" data-action="openPet" style="display:none">
+        🐾 Maznáčik
       </button>
       <button id="wheelBtn" data-action="openWheel" style="display:none">
         🎡 Koleso šťastia
@@ -289,6 +295,12 @@
     <div id="board"></div>
     <!-- Exploring Masters: panel vedľa šachovnice (na úzkych obrazovkách pod ňou) -->
     <div id="mastersInfo" class="glass"></div>
+  </div>
+
+  <!-- 🐾 maznáčik: na širokej obrazovke v ľavom dolnom rohu, na úzkej pod šachovnicou -->
+  <div id="petCorner" hidden>
+    <button id="petCornerBody" data-action="openPet" title="Môj maznáčik"></button>
+    <div id="petSay" hidden></div>
   </div>
 
   <div id="aiInfo" class="glass" style="margin: 12px auto;">

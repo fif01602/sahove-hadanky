@@ -42,6 +42,7 @@ import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
 import { initYearRecap, openYearRecap } from './year-recap.js'
 import { initWheel, openWheel, closeWheel } from './wheel.js'
+import { initPet, openPet, closePet } from './pet.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
 import { initDuel, openDuel, closeDuel, checkDuelLink } from './duel.js'
 import { initTourney, openTourney, closeTourney, checkTourneyLink } from './tourney.js'
@@ -134,6 +135,8 @@ const actions = {
   openYearRecap,
   openWheel,
   closeWheel,
+  openPet,
+  closePet,
   cycleTheme,
   cycleBoardTheme,
   startDailyChallenge,
@@ -256,6 +259,7 @@ initHappyHour()
 initCoinBoost()
 initYearRecap()
 initWheel()
+initPet()
 initTipOfDay()
 initEndgames()
 initAcademy(openEndgames)

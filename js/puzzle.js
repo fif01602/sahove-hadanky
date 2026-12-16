@@ -15,6 +15,7 @@ import { awardPuzzleCoins } from './coins.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
+import { petSolve, petMistake } from './pet.js'
 import { recordSolveTime } from './day-stats.js'
 import { recordStreakSolve } from './day-streak.js'
 import { bossWrongMove, bossSolved } from './boss.js'
@@ -286,6 +287,7 @@ export function onDrop(source, target) {
 
     recordThemeAttempt(state.currentPuzzle.theme, false)
     state.mistakeTaken = true
+    petMistake() // 🐾 maznáčik povzbudí
     if (state.bossMode) {
       bossWrongMove() // puzzle týždňa: zlý ťah = stratený pokus, rating sa nemení
       return
@@ -326,6 +328,7 @@ export function onDrop(source, target) {
       classTrack('solve', { theme: state.currentPuzzle.theme, clean: true }) // 🏫 triedne výzvy
       classTrack('rush')
       valEarn(1) // 💘 Valentín
+      petSolve() // 🐾 maznáčik
       recordStreakSolve()
       if (state.rushVariant !== 'survival') updateQuestProgress('rush_solve')
       soundSolved()
@@ -371,6 +374,7 @@ export function onDrop(source, target) {
       if (!state.solvedPuzzleIds.includes(state.currentPuzzle.fen)) {
         state.solvedPuzzleIds.push(state.currentPuzzle.fen)
         updateTotalSolved()
+        petSolve() // 🐾 maznáčik
         classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.hintTaken && !state.solutionShown && !state.mistakeTaken })
         if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) {
           coinsEarned = awardPuzzleCoins()
@@ -434,6 +438,7 @@ export function onDrop(source, target) {
       const dailyCoins = state.dailyPuzzleMistake ? 0 : awardPuzzleCoins() // po chybe bez mincí
       classTrack('solve', { theme: state.currentPuzzle.theme, clean: !state.dailyPuzzleMistake })
       if (!state.dailyPuzzleMistake) valEarn(1) // 💘 Valentín
+      petSolve() // 🐾 maznáčik
       recordSolveFeats()
       recordStreakSolve()
       updateQuestProgress('solve')
