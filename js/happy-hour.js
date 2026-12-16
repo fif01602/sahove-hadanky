@@ -2,7 +2,7 @@
 // Server nemáme, preto appka každú minútu stiahne malý súbor happy-hour.json
 // z webu. Admin ho zmení v admin paneli (localhost) a pushne na GitHub →
 // do pár minút sa hodinka spustí všetkým, ktorí majú appku otvorenú.
-// Okrem toho je jedna pravidelná hodinka každý týždeň (REGULAR).
+// Okrem toho sú pravidelné hodinky každý týždeň (REGULAR: piatok a nedeľa).
 //
 // Jedna hodinka v happy-hour.json:
 //   { start, end, bonuses: [...], mult: 2|3|5|10, gift: { coins, diamonds, event }, msg }
@@ -38,8 +38,11 @@ export const BONUSES = {
 export const MULTS = [2, 3, 5, 10]
 export const SALE = 0.5
 
-// Pravidelná hodinka: každú nedeľu 18:00–19:00 (miestny čas)
-const REGULAR = { weekday: 0, fromHour: 18, toHour: 19, bonuses: ['coins', 'event'], mult: 2, msg: 'Nedeľná šťastná hodinka' }
+// Pravidelné hodinky (miestny čas; weekday: 0 = nedeľa … 6 = sobota)
+const REGULAR = [
+  { weekday: 5, fromHour: 18, toHour: 19, bonuses: ['coins', 'event'], mult: 2, msg: 'Piatková šťastná hodinka' },
+  { weekday: 0, fromHour: 18, toHour: 19, bonuses: ['coins', 'event'], mult: 2, msg: 'Nedeľná šťastná hodinka' },
+]
 
 const POLL_MS = 60 * 1000
 const MSG_MS = 10 * 1000   // jedna správa svieti 10 sekúnd, potom príde ďalšia
@@ -65,15 +68,17 @@ async function load() {
   } catch { /* offline alebo súbor chýba — nevadí */ }
 }
 
-// Najbližšia pravidelná hodinka (práve bežiaca alebo budúca).
+// Najbližší termín každej pravidelnej hodinky (práve bežiaci alebo budúci).
 function regularAround(now) {
-  const d = new Date(now)
-  d.setHours(REGULAR.fromHour, 0, 0, 0)
-  d.setDate(d.getDate() + (REGULAR.weekday - d.getDay() + 7) % 7)
-  let start = d.getTime()
-  const len = (REGULAR.toHour - REGULAR.fromHour) * 3600000
-  if (start + len <= now) { d.setDate(d.getDate() + 7); start = d.getTime() } // tohtotýždňová už skončila
-  return [{ id: 'regular-' + start, start, end: start + len, bonuses: REGULAR.bonuses, mult: REGULAR.mult, gift: null, msg: REGULAR.msg, msgs: [REGULAR.msg] }]
+  return REGULAR.map(r => {
+    const d = new Date(now)
+    d.setHours(r.fromHour, 0, 0, 0)
+    d.setDate(d.getDate() + (r.weekday - d.getDay() + 7) % 7)
+    const len = (r.toHour - r.fromHour) * 3600000
+    if (d.getTime() + len <= now) d.setDate(d.getDate() + 7) // tohtotýždňová už skončila
+    const start = d.getTime()
+    return { id: 'regular-' + start, start, end: start + len, bonuses: r.bonuses, mult: r.mult, gift: null, msg: r.msg, msgs: [r.msg] }
+  })
 }
 
 const num = v => Math.max(0, Math.min(100000, parseInt(v, 10) || 0))
@@ -326,7 +331,7 @@ function render() {
       el.querySelector('.hh-left').textContent = fmtLeft(end - now)
       updateMusic(true, isFinal) // 🎵 hudba (vo finále rýchlejšia)
       const fallback = isFinal ? 'Posledné minúty — najväčšie bonusy!' : 'Bonusy pre všetkých hráčov'
-      showMsg(el, msgs, msgs.length ? msgIndex('live|' + msgs.join('|'), now) : 0, fallback)
+      showMsg(el, msgs, msgs.length ? msgIndex('live|' + new Date(now).toDateString() + '|' + msgs.join('|'), now) : 0, fallback)
       el.querySelector('.hh-bar-fill').style.width = Math.max(0, Math.min(100, (end - now) / (end - start) * 100)) + '%'
     } else {
       updateMusic(false)

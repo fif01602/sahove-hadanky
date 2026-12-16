@@ -353,7 +353,7 @@ function happyHtml() {
     <div class="adm-time-now ${act ? 'shifted' : ''}">${act
       ? `🎉 Práve beží: <b>${act.list.map(h => describeHour(h) || '📢 ' + escapeHtml(h.msgs.join(' / '))).join(' + ')}</b>`
       : 'Teraz nebeží žiadna hodinka.'}
-      <div class="adm-small">Pravidelná: každú nedeľu 18:00–19:00 (🪙 2× mince · 🎁 2× eventová mena)</div></div>
+      <div class="adm-small">Pravidelná: každý piatok a nedeľu 18:00–19:00 (🪙 2× mince · 🎁 2× eventová mena)</div></div>
 
     <h3>Nová hodinka / oznam</h3>
     <div class="adm-row">
