@@ -4,8 +4,9 @@
 
 import { state } from './state.js'
 import { getTodayString } from './utils.js'
+import { inviteLink } from './invite.js'
 
-const SITE_URL = 'https://fif01602.github.io/sahove-hadanky/'
+export const SITE_URL = 'https://fif01602.github.io/sahove-hadanky/'
 
 export function hasSharableDaily() {
   return !!state.lastDailyShare && state.lastDailyShare.date === getTodayString()
@@ -28,14 +29,18 @@ export function buildShareText() {
     '♟ Šachové úlohy · Denná výzva ' + formatDate(r.date),
     r.grid + '  ' + r.score + '/' + r.total + (r.perfect ? ' 💎' : ''),
     '🔥 Séria dní: ' + daysLabel(state.dayStreak),
-    SITE_URL,
+    inviteLink(),
   ].join('\n')
 }
 
 // btn = tlačidlo, na ktorom sa na chvíľu ukáže výsledok („Skopírované“)
 export async function shareDailyResult(btn) {
   if (!hasSharableDaily()) return
-  const text = buildShareText()
+  return shareText(buildShareText(), btn)
+}
+
+// Na mobile otvorí systémové zdieľanie, inak skopíruje text do schránky.
+export async function shareText(text, btn) {
   const original = btn ? btn.innerHTML : ''
   const flash = label => {
     if (!btn) return

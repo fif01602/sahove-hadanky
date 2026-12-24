@@ -17,6 +17,7 @@ import { checkAchievements } from './achievements.js'
 import { isUpdate1412Released, onUpdate1412Release } from './update-1412.js'
 import { giveCard } from './album.js'
 import { classTrack } from './class-challenge.js'
+import { inviteParam } from './invite.js'
 
 const SITE_URL = 'https://fif01602.github.io/sahove-hadanky/'
 const TIME_LIMIT = 600 // sekúnd na celý turnaj
@@ -540,7 +541,7 @@ async function share() {
   const t = state.tourney
   if (!t || !t.done) return
   const text = `🏆 Týždenný turnaj (${weekLabel(t.week)}): ${t.score}/${MAX_SCORE} b. · ${t.solved}/${PUZZLES} úloh za ${fmt(t.secs)}\n` +
-    `Zahraj si tie isté úlohy a porovnajme sa: ${SITE_URL}?turnaj=${encodeResult(t)}`
+    `Zahraj si tie isté úlohy a porovnajme sa: ${SITE_URL}?turnaj=${encodeResult(t)}${inviteParam()}`
   if (navigator.share && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ text }); return } catch (e) { if (e.name === 'AbortError') return }
   }

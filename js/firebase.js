@@ -114,3 +114,28 @@ export async function saveLive(data) {
   const { fs, ref } = await getDb()
   await withTimeout(fs.setDoc(ref, data))
 }
+
+// ---------- 🤝 pozvánky: invites/<kód> = { n: koľko kamarátov sa pridalo } ----------
+// Kód si vytvorí hráč sám (n: 0); nový kamarát smie pripočítať len 1 (stráži pravidlo).
+
+async function inviteRef(code) {
+  const { fs, ref } = await getDb()
+  return { fs, ref: fs.doc(ref.firestore, 'invites', code) }
+}
+
+// null = dokument ešte neexistuje
+export async function getInvite(code) {
+  const c = await inviteRef(code)
+  const snap = await withTimeout(c.fs.getDocFromServer(c.ref))
+  return snap.exists() ? snap.data().n || 0 : null
+}
+
+export async function createInvite(code) {
+  const c = await inviteRef(code)
+  await withTimeout(c.fs.setDoc(c.ref, { n: 0 }))
+}
+
+export async function addInvite(code) {
+  const c = await inviteRef(code)
+  await withTimeout(c.fs.updateDoc(c.ref, { n: c.fs.increment(1) }))
+}

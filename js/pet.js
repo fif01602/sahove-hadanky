@@ -14,6 +14,8 @@ import { launchConfetti } from './confetti.js'
 import { soundCorrect, soundWrong, soundAchievement } from './audio.js'
 import { showAchievementPopup } from './popup.js'
 import { checkAchievements } from './achievements.js'
+import { shareText } from './share.js'
+import { inviteLink, isInviteReleased } from './invite.js'
 
 const ID = 'maznacik'
 const HOUR = 3600000
@@ -271,7 +273,7 @@ function render() {
     const tabs = [['care', '🍖 Starostlivosť'], ['wear', '🎩 Oblečenie'], ['set', '⚙️ Nastavenia']]
     body = `
       <div class="pt-stage"><button class="pt-pet" data-pet="pat" title="Pohladkať">${petHtml()}</button></div>
-      <div class="pt-title"><b>${escapeHtml(p().name)}</b> · ${STAGES[petStage()].name}</div>
+      <div class="pt-title"><b>${escapeHtml(p().name)}</b> · ${STAGES[petStage()].name}${isInviteReleased() ? ' <button class="pt-share" data-pet="share" title="Ukázať kamarátom">📤</button>' : ''}</div>
       <div class="pt-mood">${MOOD_TEXT[mood()]}</div>
       <div class="pt-tabs">${tabs.map(([id, l]) => `<button class="${tab === id ? 'active' : ''}" data-pet="tab" data-id="${id}">${l}</button>`).join('')}</div>
       ${message ? `<div class="pt-msg">${message}</div>` : ''}
@@ -440,6 +442,11 @@ export function initPet() {
       return
     }
     if (a === 'play') { startGame(); return }
+    if (a === 'share') {
+      const P = PETS[p().type]
+      shareText(`🐾 Môj maznáčik ${p().name} ${P.emoji} ${petStage() ? 'je už ' + STAGES[petStage()].name.toLowerCase() : 'je zatiaľ vajíčko 🥚'}! (⭐ ${Math.floor(p().xp)} XP)\nRastie, keď riešim šachové úlohy ♟ Vychovaj si aj ty svojho:\n${inviteLink()}`, b)
+      return
+    }
     if (a === 'tab') tab = id
     else if (a === 'adopt') adopt()
     else if (a === 'feed') feed(id)

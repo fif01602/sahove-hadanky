@@ -11,6 +11,7 @@ import { soundCorrect, soundWrong, soundSolved } from './audio.js'
 import { launchConfetti } from './confetti.js'
 import { checkAchievements } from './achievements.js'
 import { isRivalsReleased } from './rivals.js' // vychádza v tom istom update (12. 12.)
+import { inviteParam } from './invite.js'
 
 const SITE_URL = 'https://fif01602.github.io/sahove-hadanky/'
 const PUZZLES = 10
@@ -359,8 +360,8 @@ function finish() {
 
   const code = encodeChallenge(run.seed, run.band, score, secs)
   run.shareText = ch
-    ? `⚔️ Blitz duel: ${esc(ch.name)} ${ch.score}/${PUZZLES} (${fmt(ch.secs)}) vs ja ${score}/${PUZZLES} (${fmt(secs)})\nZahraj si tie isté úlohy: ${SITE_URL}?duel=${code}`
-    : `⚔️ Vyzývam ťa na Blitz duel v Šachových úlohách!\nMám ${score}/${PUZZLES} za ${fmt(secs)} — prekonáš ma?\n${SITE_URL}?duel=${code}`
+    ? `⚔️ Blitz duel: ${esc(ch.name)} ${ch.score}/${PUZZLES} (${fmt(ch.secs)}) vs ja ${score}/${PUZZLES} (${fmt(secs)})\nZahraj si tie isté úlohy: ${SITE_URL}?duel=${code}${inviteParam()}`
+    : `⚔️ Vyzývam ťa na Blitz duel v Šachových úlohách!\nMám ${score}/${PUZZLES} za ${fmt(secs)} — prekonáš ma?\n${SITE_URL}?duel=${code}${inviteParam()}`
 
   $('duelModal').innerHTML = head('⚔️ Koniec duelu') + `
     <div class="duel-final">${score}/${PUZZLES}</div>

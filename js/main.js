@@ -42,6 +42,8 @@ import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
 import { initYearRecap, openYearRecap } from './year-recap.js'
 import { initWheel, openWheel, closeWheel } from './wheel.js'
+import { initInvite, openInvite, closeInvite } from './invite.js'
+import { initInstall, openInstall, closeInstall } from './install.js'
 import { initPet, openPet, closePet } from './pet.js'
 import { initBackup, openBackup, closeBackup } from './backup.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
@@ -135,6 +137,10 @@ const actions = {
   closeAdmin,
   openYearRecap,
   openWheel,
+  openInvite,
+  openInstall,
+  closeInstall,
+  closeInvite,
   closeWheel,
   openPet,
   closePet,
@@ -262,6 +268,8 @@ initHappyHour()
 initCoinBoost()
 initYearRecap()
 initWheel()
+initInvite()
+initInstall()
 initPet()
 initBackup()
 initTipOfDay()

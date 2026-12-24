@@ -20,6 +20,8 @@ import { itemById } from './shop.js'
 import { happyFinal } from './happy-hour.js'
 import { showAchievementPopup } from './popup.js'
 import { soundAchievement } from './audio.js'
+import { shareText } from './share.js'
+import { inviteLink, isInviteReleased } from './invite.js'
 
 const isFast = (i, max) => i.rush || (i.seconds > 0 && i.seconds <= max)
 
@@ -158,7 +160,7 @@ function render(now) {
   el.hidden = !list.length
   const stateOf = b => dead(b) ? 'won' : now >= msOf(b.end) ? 'lost' : 'p' + phaseOf(b).n
   const textOf = b => phaseOf(b).text
-  const key = list.map(b => b.id + stateOf(b) + textOf(b)).join()
+  const key = list.map(b => b.id + stateOf(b) + textOf(b)).join() + isInviteReleased()
   if (key !== shape) {
     shape = key
     el.innerHTML = list.map(b => {
@@ -171,6 +173,7 @@ function render(now) {
           ${over ? '' : `<div class="lb-track"><div class="lb-fill"></div><span class="lb-hp"></span></div>
           <div class="lb-text">${textOf(b)}<span class="lb-x2" hidden> · 🔥 finále: údery 2×</span></div>`}
           <div class="lb-me"></div>
+          ${over && isInviteReleased() ? `<button class="lb-share" data-lbshare="${b.id}">📤 Pochváliť sa kamarátom</button>` : ''}
         </div></div>`
     }).join('')
   }
@@ -188,6 +191,20 @@ function render(now) {
     if (line.textContent !== me) line.textContent = me
   })
 }
+
+// 📤 výsledok bossa ako správa pre kamarátov (s mojím pozývacím odkazom)
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-lbshare]')
+  if (!btn) return
+  const b = bosses.find(x => x.id === btn.dataset.lbshare)
+  if (!b) return
+  const B = BOSSES[b.type], m = mine(b.id), hits = m.hits || 0
+  const tier = hits ? B.tiers.find(t => hits >= t.hits) : null
+  const lines = dead(b)
+    ? [`⚔️ ${B.won} ${B.icon}`, hits ? `Moje údery: ${hits} (−${m.n} ❤️)${tier ? ' · ' + tier.name : ''}` : 'Porazili sme ho spolu!', 'Pridaj sa nabudúce — rieš šachové úlohy a bojuj s nami! ♟']
+    : [`${B.icon} ${B.lost}`, hits ? `Moje údery: ${hits} (−${m.n} ❤️)` : '', 'Pomôž nám nabudúce — každá vyriešená úloha je úder! ♟']
+  shareText(lines.filter(Boolean).concat(inviteLink()).join('\n'), btn)
+})
 
 // „−3“ vyletí z bossa a obrázok sa zatrasie.
 function showHit(b, dmg) {

@@ -130,6 +130,15 @@ const ITEMS = [
   { id: 'icon_boss_bunny',  type: 'icon', name: 'Lovec zajacov', value: '🥕', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
   { id: 'icon_boss_kraken', type: 'icon', name: 'Krotiteľ krakena', value: '🐙', price: null, currency: 'coins', rarity: 'event', event: 'boss' },
 
+  // LIMITOVANÉ (🤝 Pozvi kamaráta, invite.js) — za pozvaných kamarátov
+  { id: 'icon_invite_hello',  type: 'icon', name: 'Nováčik',        value: '👋', price: null, currency: 'coins', rarity: 'event', event: 'pozvi' },
+  { id: 'icon_invite_friend', type: 'icon', name: 'Dobrý kamarát',  value: '🤝', price: null, currency: 'coins', rarity: 'event', event: 'pozvi' },
+  { id: 'icon_invite_star',   type: 'icon', name: 'Ambasádor',      value: '📣', price: null, currency: 'coins', rarity: 'event', event: 'pozvi' },
+  { id: 'icon_invite_crown',  type: 'icon', name: 'Hviezda klubu',  value: '🌟', price: null, currency: 'coins', rarity: 'event', event: 'pozvi' },
+
+  // LIMITOVANÉ (📱 Hra ako appka, install.js) — za prvé spustenie z plochy
+  { id: 'icon_app_phone', type: 'icon', name: 'Appkár', value: '📱', price: null, currency: 'coins', rarity: 'event', event: 'appka' },
+
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
   { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
   { id: 'icon_wheel_envelope', type: 'icon', name: 'Šťastná obálka', value: '🧧', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },

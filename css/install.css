@@ -1,0 +1,18 @@
+/* 📱 HRA AKO APPKA (install.js) — okno je .mx-modal z minigames.css */
+.mx-modal.in-modal {
+  width: min(420px, calc(100vw - 24px));
+  background: radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.45), transparent 60%), linear-gradient(180deg, #2e1065, #0f172a);
+  border-color: rgba(167, 139, 250, 0.6);
+}
+.in-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.in-head h2 { font-size: 22px; color: #ddd6fe; }
+.in-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+.in-icon { text-align: center; margin: 4px 0 8px; }
+.in-icon img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.in-intro { text-align: center; line-height: 1.4; margin-bottom: 10px; }
+.in-steps { margin: 0 0 10px 18px; line-height: 1.6; }
+.in-k { display: inline-block; padding: 0 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.15); }
+.in-go { display: block; width: 100%; margin-bottom: 10px; }
+.in-msg { text-align: center; color: #bbf7d0; margin-bottom: 8px; }
+.in-reward { background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 12px; padding: 8px 10px; text-align: center; }
+.in-reward.on { background: rgba(74, 222, 128, 0.15); border-color: rgba(74, 222, 128, 0.45); }

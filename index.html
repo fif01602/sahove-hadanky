@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Šachové úlohy</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e1b4b">
+  <link rel="icon" href="img/app/icon-192.png">
+  <link rel="apple-touch-icon" href="img/app/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Šach. úlohy">
   <script src="js/admin-time.js"></script>
   <link rel="stylesheet" href="css/chessboard.min.css">
   <link rel="stylesheet" href="css/base.css">
@@ -26,6 +32,8 @@
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
   <link rel="stylesheet" href="css/wheel.css">
+  <link rel="stylesheet" href="css/invite.css">
+  <link rel="stylesheet" href="css/install.css">
   <link rel="stylesheet" href="css/pet.css">
   <link rel="stylesheet" href="css/backup.css">
   <link rel="stylesheet" href="css/tour.css">
@@ -183,6 +191,10 @@
   <div id="backupModal" class="glass mx-modal bk-modal" role="dialog" aria-label="Záloha profilu"></div>
   <div id="petBackdrop" class="mx-backdrop" data-action="closePet"></div>
   <div id="petModal" class="glass mx-modal pt-modal" role="dialog" aria-label="Šachový maznáčik"></div>
+  <div id="installBackdrop" class="mx-backdrop" data-action="closeInstall"></div>
+  <div id="installModal" class="glass mx-modal in-modal" role="dialog" aria-label="Hra ako appka"></div>
+  <div id="inviteBackdrop" class="mx-backdrop" data-action="closeInvite"></div>
+  <div id="inviteModal" class="glass mx-modal iv-modal" role="dialog" aria-label="Pozvi kamaráta"></div>
   <div id="wheelBackdrop" class="mx-backdrop" data-action="closeWheel"></div>
   <div id="wheelModal" class="glass mx-modal wl-modal" role="dialog" aria-label="Koleso šťastia"></div>
   <div id="adminBackdrop" class="mx-backdrop" data-action="closeAdmin"></div>
@@ -241,6 +253,12 @@
       </button>
       <button id="petBtn" data-action="openPet" style="display:none">
         🐾 Maznáčik
+      </button>
+      <button id="installBtn" data-action="openInstall" style="display:none">
+        📱 Hra ako appka
+      </button>
+      <button id="inviteBtn" data-action="openInvite" style="display:none">
+        🤝 Pozvi kamaráta
       </button>
       <button id="wheelBtn" data-action="openWheel" style="display:none">
         🎡 Koleso šťastia

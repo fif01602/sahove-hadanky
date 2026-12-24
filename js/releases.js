@@ -12,6 +12,8 @@ export const RELEASES = [
   { id: 'koleso', name: '🎡 Koleso šťastia' },
   { id: 'maznacik', name: '🐾 Šachový maznáčik' },
   { id: 'zaloha', name: '💾 Záloha profilu' },
+  { id: 'pozvi', name: '🤝 Pozvi kamaráta' },
+  { id: 'appka', name: '📱 Hra ako appka' },
 ]
 
 const KEY_DONE = 'releasedUpdates'   // id updatov, ktoré už u hráča vyšli

@@ -5,6 +5,7 @@
 //                odmenu dostane každý, kto pomohol aspoň jednou úlohou
 // test = skúška bez prihlásenia na localhoste (počíta sa len u mňa).
 
+import { inviteSolve } from './invite.js'
 import { mine, total, reached, contribute, claimOnce, syncIfDue } from './shared-count.js'
 import { hitBoss } from './live-boss.js'
 import { statSolve } from './live-stats.js'
@@ -45,6 +46,7 @@ export function setQuests(list) {
 // Volá puzzle.js po vyriešení úlohy (každá úloha sa ráta len prvýkrát).
 export function liveQuestSolve({ clean = false, theme = '', seconds = 0, rush = false, rating = 0 } = {}) {
   statSolve() // 📊 anonymný počet úloh
+  inviteSolve() // 🤝 nový hráč z pozvánky
   hitBoss({ clean, theme, seconds, rush, rating }) // ⚔️ drak / Temný kráľ
   const now = Date.now()
   const did = {
