@@ -44,6 +44,7 @@ import { initYearRecap, openYearRecap } from './year-recap.js'
 import { initWheel, openWheel, closeWheel } from './wheel.js'
 import { initInvite, openInvite, closeInvite } from './invite.js'
 import { initInstall, openInstall, closeInstall } from './install.js'
+import { initSeason, openSeason, closeSeason } from './season.js'
 import { initPet, openPet, closePet } from './pet.js'
 import { initBackup, openBackup, closeBackup } from './backup.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
@@ -139,6 +140,8 @@ const actions = {
   openWheel,
   openInvite,
   openInstall,
+  openSeason,
+  closeSeason,
   closeInstall,
   closeInvite,
   closeWheel,
@@ -270,6 +273,7 @@ initYearRecap()
 initWheel()
 initInvite()
 initInstall()
+initSeason()
 initPet()
 initBackup()
 initTipOfDay()

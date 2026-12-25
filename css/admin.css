@@ -143,3 +143,11 @@
 .adm-stat div { height: 14px; border-radius: 99px; overflow: hidden; background: rgba(0, 0, 0, 0.3); }
 .adm-stat i { display: block; height: 100%; border-radius: 99px; background: #a78bfa; }
 .adm-stat small { font-variant-numeric: tabular-nums; }
+
+/* 🚀 karta Updaty */
+.adm-rel span { width: 100%; }
+.adm-rel-acts { margin-top: 6px; flex-wrap: wrap; gap: 6px; align-items: center; }
+.adm-rel-acts input[type="datetime-local"] { flex: 1; min-width: 170px; }
+.adm-rel-acts a.adm-x { text-decoration: none; }
+.adm-warn { color: #fde68a; }
+#adminModal input[type="datetime-local"]:disabled { opacity: 0.4; }

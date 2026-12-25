@@ -30,6 +30,7 @@ import { setMessages } from './live-messages.js'
 import { setQuests } from './live-quests.js'
 import { setBosses, bossDead, bossName } from './live-boss.js'
 import { setBoosts, liveBoost } from './live-boosts.js'
+import { setSeasons } from './season.js'
 import { setStatsUntil } from './live-stats.js'
 import { watchLive } from './firebase.js'
 
@@ -58,7 +59,7 @@ let remote = []      // hodinky, ktoré práve platia (Firebase, inak happy-hour
 let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
 let cloudReady = false // už prišla odpoveď z Firebase?
 let cloud = null     // { hours, releases } z Firebase; null = nepripojené alebo prázdne
-let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [] } // happy-hour.json
+let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [] } // happy-hour.json
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
@@ -75,6 +76,7 @@ const clean = data => ({
   quests: Array.isArray(data.quests) ? data.quests : [],
   bosses: Array.isArray(data.bosses) ? data.bosses : [],
   boosts: Array.isArray(data.boosts) ? data.boosts : [],
+  seasons: Array.isArray(data.seasons) ? data.seasons.filter(x => x && x.id && x.start && x.end) : [],
   statsUntil: String(data.statsUntil || ''), // 📊 dokedy sú pripravené počítadlá (live-stats.js)
 })
 
@@ -87,6 +89,7 @@ function apply() {
   setQuests(both('quests'))
   setBosses(both('bosses'))
   setBoosts(both('boosts'))
+  setSeasons(both('seasons'))
   if (cloud) setStatsUntil(cloud.statsUntil)
   remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
   setReleaseTimes(remoteReleases)
@@ -447,7 +450,7 @@ export async function initHappyHour() {
 // pre admin panel
 export function getRemoteReleases() { return { ...remoteReleases } }
 export const isLiveReady = () => cloudReady
-export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [] } : file }
+export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [] } : file }
 export const getLiveCodes = () => both('codes') // pre promo.js
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))

@@ -15,6 +15,7 @@ import { getAllItems } from './shop.js'
 import { ACHIEVEMENTS } from './achievements.js'
 import { BONUSES, MULTS, getSource, isLiveReady, getRemoteReleases, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
 import { RELEASES, isReleased } from './releases.js'
+import { PER_TIER } from './season.js'
 import { FRESH_MS } from './live-messages.js'
 import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
 import { BOSSES, bossDamage, bossDead } from './live-boss.js'
@@ -30,7 +31,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'msgs', 'codes', 'quests', 'boss', 'boost', 'stats']
+const LIVE_TABS = ['happy', 'rel', 'msgs', 'codes', 'quests', 'boss', 'boost', 'stats']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -232,6 +233,9 @@ function onClick(e) {
       .catch(() => { flash = '❌ Odhlásenie sa nepodarilo.' }).then(render)
   }
   if (a === 'hhadd') return addHappyHour()
+  if (a === 'relplan') return planRelease(el.dataset.id)
+  if (a === 'ssadd') return addSeason()
+  if (a === 'ssweek') return seasonWeek(el.dataset.id)
   if (a === 'msgadd') return addMessage()
   if (a === 'msgdel') return saveData({ messages: getSource(isAdminLogged()).messages.filter(m => m.id !== el.dataset.id) }, '🗑️ Správa zrušená.')
   if (a === 'codeadd') return addCode()
@@ -240,13 +244,16 @@ function onClick(e) {
   if (a === 'boostadd') return addBoosts()
   if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
   if (a === 'bosshp') return setBossHp(el.dataset.id)
-  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow') {
+  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
     if (a === 'bossdel') return deleteBoss(el.dataset.id)
     if (a === 'questdel') return deleteQuest(el.dataset.id)
     if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
     if (a === 'hhdel') return deleteHour(parseInt(el.dataset.i, 10))
     if (a === 'hhstop') return stopHour(parseInt(el.dataset.i, 10))
+    if (a === 'relcancel') return cancelRelease(el.dataset.id)
+    if (a === 'ssdel') return deleteSeason(el.dataset.id)
+    if (a === 'ssstop') return stopSeason(el.dataset.id)
     return releaseNow(el.dataset.id)
   }
 
@@ -267,7 +274,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['stats', '📊 Hráči']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['rel', '🌟 Sezóny'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['stats', '📊 Hráči']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -290,6 +297,7 @@ function tabHtml() {
   if (tab === 'ach') return achHtml()
   if (tab === 'reset') return resetHtml()
   if (tab === 'happy') return happyHtml()
+  if (tab === 'rel') return relHtml()
   if (tab === 'msgs') return msgsHtml()
   if (tab === 'codes') return codesHtml()
   if (tab === 'quests') return questsHtml()
@@ -508,10 +516,7 @@ function happyHtml() {
         ${h.final ? '🔥 finále · ' : ''}${h.boss ? '⚔️ boss · ' : ''}${describeHour(h) || '📢 oznam'}${h.code ? ` · 🎟️ <b>${escapeHtml(h.code)}</b>` : ''} ${h.msg ? h.msg.split('\n').map(m => `<i>„${escapeHtml(m)}“</i>`).join(' ') : ''}</span>
         <small>${st} ${st === 'beží' ? `<button class="adm-x" data-adm="hhstop" data-i="${i}" title="Ukončiť hneď">⏹ Stop</button>` : ''}<button class="adm-x" data-adm="hhdel" data-i="${i}" title="Zmazať">✕</button></small></div>`
     }).join('') : '<p class="adm-small">Žiadne.</p>'}
-    ${live ? `<h3>🚀 Vydať update hneď (bez hodinky)</h3>
-    ${RELEASES.filter(r => !rels[r.id] || new Date(rels[r.id]).getTime() > now).map(r =>
-      `<div class="adm-ev"><span>${r.name}</span><small><button class="adm-x" data-adm="relnow" data-id="${r.id}">Vydať teraz</button></small></div>`).join('') || '<p class="adm-small">Všetko je vydané.</p>'}
-    <p class="adm-small">Vydanie sa nedá vrátiť späť — hráčom update ostane navždy.</p>` : ''}`
+    <p class="adm-small">🚀 Vydať update hneď alebo na presný čas: karta <b>🚀 Updaty</b>.</p>`
 }
 
 function escapeHtml(t) {
@@ -554,8 +559,160 @@ function bossesAfter(hours) {
 }
 
 function releaseNow(id) {
-  const src = getSource(true)
-  saveHappyHours(src.hours, '🚀 Update vydaný všetkým.', { ...src.releases, [id]: toSec(new Date()) })
+  const src = getSource(isAdminLogged())
+  saveData({ releases: { ...src.releases, [id]: toSec(new Date()) } }, '🚀 Update vydaný všetkým: ' + releaseLabel(id))
+}
+
+// ---------- 🚀 updaty ----------
+
+const REL_NOTES = { pozvi: '⚠️ Pred vydaním musia byť vo Firebase nové pravidlá (invites).' }
+const releaseLabel = id => (RELEASES.find(r => r.id === id) || { name: id }).name
+
+function relHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const { releases, hours } = getSource(live)
+  const now = Date.now()
+  const def = new Date(nextFriday().getTime() - 10 * 60000) // piatok 18:50 = typické finále
+  const rows = RELEASES.map(r => {
+    const t = releases[r.id] ? msOf(releases[r.id]) : 0
+    const hour = hours.find(h => h.release === r.id && msOf(h.end) > now)
+    const ss = (getSource(live).seasons || []).find(x => (x.updates || []).includes(r.id))
+    const done = t && t <= now
+    const status = done ? `✅ Vydané ${fmt(new Date(t)).slice(0, -3)}`
+      : t ? `⏳ Vyjde ${fmt(new Date(t)).slice(0, -3)}${hour ? ' · 🔥 vo finále hodinky' : ''}${ss ? ` · 🌟 v sezóne ${escapeHtml(ss.name)}` : ''}`
+      : '🙈 Skryté — hráči ho nevidia'
+    const preview = isLocal() ? ` <a class="adm-x" href="?release=${r.id}" title="Ukáže update len u teba (localhost)">👀 Náhľad</a>` : ''
+    const acts = done ? '' : `
+      <div class="adm-row adm-rel-acts">
+        ${t ? `<button class="adm-x" data-adm="relcancel" data-id="${r.id}">✕ Zrušiť plán</button>`
+          : `<input type="datetime-local" id="admRel-${r.id}" value="${toInput(def)}"><button class="adm-x" data-adm="relplan" data-id="${r.id}">⏰ Naplánovať</button>`}
+        <button class="adm-x" data-adm="relnow" data-id="${r.id}">🚀 Vydať teraz</button>${preview}
+      </div>`
+    return { done, t, html: `<div class="adm-ev ${done ? 'done' : t ? 'wait' : ''} adm-rel"><span><b>${r.name}</b><br><small>${status}</small>${!done && REL_NOTES[r.id] ? `<br><small class="adm-warn">${REL_NOTES[r.id]}</small>` : ''}${acts}</span></div>` }
+  })
+  const waiting = rows.filter(x => !x.done).sort((a, b) => (a.t || Infinity) - (b.t || Infinity))
+  const done = rows.filter(x => x.done).sort((a, b) => b.t - a.t)
+  return `
+    ${liveHead(live)}
+    ${seasonHtml(live)}
+    <h3>🚀 Jednotlivé updaty</h3>
+    <p class="adm-small">Update je na webe hotový, ale skrytý. Tu ho vydáš <b>hneď</b> alebo na <b>presný čas</b>. Vo 🔥 finále hodinky ho vydáš na karte 🎉 Hodinka.</p>
+    <h3>Čakajú (${waiting.length})</h3>
+    ${waiting.map(x => x.html).join('') || '<p class="adm-small">Všetko je vydané. 🎉</p>'}
+    <h3>Vydané (${done.length})</h3>
+    ${done.map(x => x.html).join('') || '<p class="adm-small">Zatiaľ nič.</p>'}
+    <p class="adm-small">⚠️ Vydanie sa nedá vrátiť späť — hráčom update ostane navždy. Naplánované vydanie sa dá zrušiť, kým nepríde jeho čas.</p>`
+}
+
+// ---------- 🌟 sezóny ----------
+
+const SEASON_ICONS = ['❄️', '🌸', '☀️', '🍂', '🎄', '🐣', '🏆', '🚀', '🐉', '🌟']
+
+function seasonHtml(live) {
+  const { releases, hours, seasons = [] } = getSource(live)
+  const now = Date.now()
+  const free = RELEASES.filter(r => !releases[r.id])
+  const finals = hours.filter(h => h.final && msOf(h.start) > now).sort((a, b) => msOf(a.start) - msOf(b.start))
+  const list = seasons.slice().sort((a, b) => msOf(b.start) - msOf(a.start))
+  return `
+    <h3>🌟 Nová sezóna</h3>
+    <p class="adm-small">Sezóna = balík updatov, ktoré vyjdu <b>naraz</b>, + 🎟️ sezónny pass (body za úlohy, odmeny na stupňoch, na konci limitovaná ikona sezóny).</p>
+    <div class="adm-row">
+      <label class="adm-lbl">Názov <input type="text" id="admSsName" maxlength="30" placeholder="napr. Zimná sezóna"></label>
+      <label class="adm-lbl">Ikona <select id="admSsIcon">${SEASON_ICONS.map(i => `<option>${i}</option>`).join('')}</select></label>
+    </div>
+    <div class="adm-sub">🆕 Updaty v sezóne (vyjdú, keď sezóna začne)</div>
+    <div class="adm-checks">${free.map(r => `<label><input type="checkbox" class="adm-ss-u" value="${r.id}"> ${r.name}</label>`).join('') || '<span class="adm-small">Žiadne skryté updaty — sezóna bude len s passom.</span>'}</div>
+    <div class="adm-row">
+      <label class="adm-lbl">Začiatok
+        <select id="admSsWhen">
+          <option value="now">▶️ hneď</option>
+          <option value="at">⏰ presný čas ↓</option>
+          ${finals.map(h => `<option value="h${msOf(h.start)}">🔥 finále hodinky ${fmt(new Date(h.start)).slice(0, -3)}</option>`).join('')}
+        </select></label>
+      <label class="adm-lbl">Čas <input type="datetime-local" id="admSsStart" value="${toInput(new Date(nextFriday().getTime() - 10 * 60000))}"></label>
+    </div>
+    <div class="adm-row">
+      <label class="adm-lbl">Dĺžka <select id="admSsWeeks">${[1, 2, 3, 4, 6, 8].map(w => `<option value="${w}" ${w === 4 ? 'selected' : ''}>${w} ${w === 1 ? 'týždeň' : w < 5 ? 'týždne' : 'týždňov'}</option>`).join('')}</select></label>
+      <label class="adm-lbl">Stupne passu <select id="admSsTiers">${[10, 20, 30].map(t => `<option value="${t}" ${t === 20 ? 'selected' : ''}>${t} (${t * PER_TIER} bodov)</option>`).join('')}</select></label>
+    </div>
+    <button class="adm-wide" data-adm="ssadd">${live ? '📡 Uložiť sezónu naživo' : '🧪 Uložiť na skúšku'}</button>
+    <h3>Sezóny</h3>
+    ${list.map(x => {
+      const st = now < msOf(x.start) ? 'wait' : now < msOf(x.end) ? 'live' : 'done'
+      const ups = (x.updates || []).map(id => escapeHtml((RELEASES.find(r => r.id === id) || { name: id }).name)).join(', ')
+      return `<div class="adm-ev ${st}"><span><b>${escapeHtml(x.icon || '🌟')} ${escapeHtml(x.name)}</b> · ${x.tiers || 20} stupňov<br>
+        <small>${fmt(new Date(x.start)).slice(0, -3)} → ${fmt(new Date(x.end)).slice(0, -3)}${ups ? ' · 🆕 ' + ups : ''}</small></span>
+        <small>${st === 'wait' ? 'čaká' : st === 'live' ? 'beží' : 'skončila'}
+        ${st !== 'done' ? `<button class="adm-x" data-adm="ssweek" data-id="${x.id}" title="Predĺžiť o týždeň">+1 týž.</button>` : ''}
+        ${st === 'live' ? `<button class="adm-x" data-adm="ssstop" data-id="${x.id}">⏹ Ukončiť</button>` : ''}
+        ${st === 'wait' ? `<button class="adm-x" data-adm="ssdel" data-id="${x.id}" title="Zmazať (updaty ostanú skryté)">✕</button>` : ''}</small></div>`
+    }).join('') || '<p class="adm-small">Zatiaľ žiadna.</p>'}`
+}
+
+function addSeason() {
+  const live = isAdminLogged()
+  const src = getSource(live)
+  const name = $('admSsName').value.trim()
+  if (!name) return fail('❌ Napíš názov sezóny.')
+  const when = $('admSsWhen').value
+  const start = when === 'now' ? new Date() : when === 'at' ? new Date($('admSsStart').value) : new Date(parseInt(when.slice(1), 10))
+  if (isNaN(start.getTime())) return fail('❌ Zlý dátum začiatku.')
+  if (when === 'at' && start.getTime() <= Date.now()) return fail('❌ Začiatok už bol. Vyber čas v budúcnosti alebo „hneď“.')
+  const end = plusWeeks(start, parseInt($('admSsWeeks').value, 10))
+  const seasons = src.seasons || []
+  const clash = seasons.find(x => msOf(x.start) < end.getTime() && start.getTime() < msOf(x.end))
+  if (clash) return fail(`❌ V tom čase už je sezóna ${clash.icon || ''} ${clash.name}. Naraz môže bežať len jedna.`)
+  const updates = [...document.querySelectorAll('.adm-ss-u:checked')].map(c => c.value)
+  const season = { id: 's' + Date.now().toString(36), name, icon: $('admSsIcon').value, start: toSec(start), end: toSec(end), updates, tiers: parseInt($('admSsTiers').value, 10) }
+  const releases = { ...src.releases }
+  updates.forEach(id => { releases[id] = season.start })
+  saveData({ seasons: seasons.concat(season), releases }, `${live ? '✅' : '🧪'} Sezóna ${season.icon} ${name} uložená — začne ${fmt(start).slice(0, -3)}${updates.length ? ` a vyjde ${updates.length} ${updates.length === 1 ? 'update' : updates.length < 5 ? 'updaty' : 'updatov'}` : ''}.`)
+}
+
+// Nezačatá sezóna sa zmaže a jej updaty ostanú skryté.
+function deleteSeason(id) {
+  const src = getSource(isAdminLogged())
+  const x = (src.seasons || []).find(y => y.id === id)
+  if (!x) return render()
+  if (msOf(x.start) <= Date.now()) return fail('❌ Sezóna už začala — dá sa len ukončiť.')
+  const releases = { ...src.releases }
+  ;(x.updates || []).forEach(u => { if (releases[u] === x.start) delete releases[u] })
+  saveData({ seasons: src.seasons.filter(y => y.id !== id), releases }, '🗑️ Sezóna zmazaná, jej updaty sú znova skryté.')
+}
+
+function stopSeason(id) {
+  const src = getSource(isAdminLogged())
+  saveData({ seasons: src.seasons.map(y => y.id === id ? { ...y, end: toSec(new Date()) } : y) }, '⏹ Sezóna ukončená.')
+}
+
+function seasonWeek(id) {
+  const src = getSource(isAdminLogged())
+  const x = src.seasons.find(y => y.id === id)
+  if (!x) return render()
+  const end = plusWeeks(new Date(x.end), 1)
+  const clash = src.seasons.find(y => y.id !== id && msOf(y.start) < end.getTime() && msOf(x.start) < msOf(y.end))
+  if (clash) return fail(`❌ Potom začína sezóna ${clash.icon || ''} ${clash.name}.`)
+  saveData({ seasons: src.seasons.map(y => y.id === id ? { ...y, end: toSec(end) } : y) }, `⏳ Sezóna predĺžená do ${fmt(end).slice(0, -3)}.`)
+}
+
+function planRelease(id) {
+  const input = $('admRel-' + id)
+  const d = new Date(input ? input.value : '')
+  if (isNaN(d.getTime())) return fail('❌ Zlý dátum.')
+  if (d.getTime() <= Date.now()) return fail('❌ Čas už bol. Vyber čas v budúcnosti alebo daj 🚀 Vydať teraz.')
+  const src = getSource(isAdminLogged())
+  saveData({ releases: { ...src.releases, [id]: toSec(d) } }, `⏰ ${releaseLabel(id)} vyjde ${fmt(d).slice(0, -3)}.`)
+}
+
+function cancelRelease(id) {
+  const src = getSource(isAdminLogged())
+  if (src.releases[id] && msOf(src.releases[id]) <= Date.now()) return fail('❌ Tento update už vyšiel, nedá sa vrátiť.')
+  const releases = { ...src.releases }
+  delete releases[id]
+  const hours = src.hours.map(h => h.release === id ? (({ release, ...rest }) => rest)(h) : h)
+  saveData({ releases, hours }, '✕ Plán zrušený — ' + releaseLabel(id) + ' je znova skrytý.')
 }
 
 // Chybu ukáže bez prekreslenia, aby sa nestratil vyplnený formulár.
@@ -658,8 +815,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests, bosses, boosts, statsUntil = '' } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, bosses, boosts, statsUntil, ...changes }
+  const { hours, releases, messages, codes, quests, bosses, boosts, seasons = [], statsUntil = '' } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, boosts, seasons, statsUntil, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -909,7 +1066,7 @@ function bossHtml() {
         <select id="admBLen"><option value="weekend">do nedele 18:00</option>${act ? '<option value="hour">do konca hodinky</option>' : ''}
           <option value="30">30 min</option><option value="60">1 hodinu</option><option value="1440">1 deň</option></select></label>
     </div>
-    <label class="adm-final adm-now"><input type="checkbox" id="admBNow" checked> ▶️ <b>Spustiť hneď</b> (inak v čase nižšie)</label>
+    <label class="adm-final adm-now"><input type="checkbox" id="admBNow"> ▶️ <b>Spustiť hneď</b> (čas začiatku sa nepoužije)</label>
     <div class="adm-row">
       <label class="adm-lbl">Začiatok <input type="datetime-local" id="admBStart" value="${toInput(nextFriday())}"></label>
       ${repeatSelect('admBRepeat')}
@@ -1009,8 +1166,19 @@ async function deleteBoss(id) {
 }
 
 // Prepnutie bossa predvyplní jeho životy, odmenu a trvanie.
+// Spustiť hneď ↔ čas začiatku: zaškrtnuté políčko čas vypne (zošedne), zmena času políčko odškrtne.
+const NOW_PAIRS = { admBStart: 'admBNow', admHhStart: 'admHhNow' }
+function syncNow(id) {
+  const box = $(NOW_PAIRS[id]), input = $(id)
+  if (box && input) input.disabled = box.checked
+}
+document.addEventListener('input', e => {
+  if (NOW_PAIRS[e.target.id]) $(NOW_PAIRS[e.target.id]).checked = false
+})
 document.addEventListener('change', e => {
-  if (e.target.id === 'admBStart') $('admBNow').checked = false // vybral si čas → nespúšťať hneď
+  if (NOW_PAIRS[e.target.id]) $(NOW_PAIRS[e.target.id]).checked = false // vybral si čas → nespúšťať hneď
+  const pair = Object.keys(NOW_PAIRS).find(k => NOW_PAIRS[k] === e.target.id)
+  if (pair) syncNow(pair)
   if (e.target.id === 'admHhBoss' && e.target.value) $('admHhBossHp').value = BOSSES[e.target.value].hp
   if (e.target.name !== 'admBType') return
   const type = e.target.value, B = BOSSES[type]

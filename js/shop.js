@@ -239,6 +239,8 @@ export function redeemPromo(code) {
 let pendingBuyId = null // druhý klik na cenu = potvrdenie nákupu
 let message = ''
 
+// 🌟 sezóny pridávajú svoje ikony za behu (season.js)
+export const addItem = item => { if (!ITEMS.some(i => i.id === item.id)) ITEMS.push(item) }
 export const itemById = id => ITEMS.find(i => i.id === id)
 export const isOwned = item => item.price === 0 || state.ownedItems.includes(item.id)
 const balance = currency => ({ coins: state.coins, diamonds: state.diamonds, gifts: state.giftCoins, trophies: state.trophies }[currency])

@@ -1,0 +1,34 @@
+/* 🌟 SEZÓNY (season.js) — okno je .mx-modal z minigames.css */
+.mx-modal.ss-modal {
+  width: min(460px, calc(100vw - 24px));
+  background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.35), transparent 60%), linear-gradient(180deg, #0c4a6e, #0f172a);
+  border-color: rgba(125, 211, 252, 0.6);
+}
+.ss-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.ss-head h2 { font-size: 22px; color: #e0f2fe; }
+.ss-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+
+.ss-hero { font-size: 72px; text-align: center; line-height: 1.1; animation: ss-pop 0.6s ease-out; }
+@keyframes ss-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ss-title { text-align: center; font-size: 24px; color: #fde68a; margin: 4px 0 10px; }
+.ss-news { margin: 4px 0 10px 20px; line-height: 1.7; font-size: 16px; }
+.ss-intro { line-height: 1.4; margin: 4px 0 8px; }
+.ss-go { display: block; width: 100%; margin-top: 8px; }
+.ss-link { display: block; margin: 10px auto 0; padding: 4px 12px; font-size: 13px; border-radius: 10px; }
+
+.ss-top { display: flex; align-items: center; gap: 10px; }
+.ss-big { font-size: 44px; }
+.ss-level { margin: 8px 0 4px; font-size: 16px; }
+.ss-bar { position: relative; height: 22px; border-radius: 11px; background: rgba(0, 0, 0, 0.35); overflow: hidden; }
+.ss-bar div { height: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.4s; }
+.ss-bar span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+.ss-small { font-size: 12px; opacity: 0.75; margin: 6px 0; }
+
+.ss-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+.ss-tier { position: relative; border-radius: 10px; padding: 6px 2px 4px; text-align: center; background: rgba(255, 255, 255, 0.07); border: 1px solid transparent; }
+.ss-tier small { position: absolute; top: 2px; left: 5px; font-size: 10px; opacity: 0.7; }
+.ss-tier span { display: block; font-size: 22px; }
+.ss-tier b { display: block; font-size: 10px; font-weight: 500; opacity: 0.85; line-height: 1.2; }
+.ss-tier.on { background: rgba(74, 222, 128, 0.2); }
+.ss-tier.next { border-color: #fde68a; }
+.ss-tier.last { background: rgba(250, 204, 21, 0.22); border-color: rgba(250, 204, 21, 0.6); }
