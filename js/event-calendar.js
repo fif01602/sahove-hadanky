@@ -55,9 +55,13 @@ function status(e, now) {
   return { cls: 'live', text: '🟢 Už je v hre' }
 }
 
+// Staré položky v kalendári zavadzajú: update zmizne 3 dni po vydaní, event 3 dni po skončení.
+const KEEP_MS = 3 * 86400000
+const visible = (e, now) => now < new Date(e.end || e.start).getTime() + KEEP_MS
+
 function render() {
   const now = Date.now()
-  const rows = CALENDAR.map(e => {
+  const rows = CALENDAR.filter(e => visible(e, now)).map(e => {
     const st = status(e, now)
     const dates = e.end
       ? `${fmtDate(e.start)} – ${e.endLabel || fmtDate(e.end)}`
