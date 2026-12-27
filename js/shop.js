@@ -139,6 +139,10 @@ const ITEMS = [
   // LIMITOVANÉ (📱 Hra ako appka, install.js) — za prvé spustenie z plochy
   { id: 'icon_app_phone', type: 'icon', name: 'Appkár', value: '📱', price: null, currency: 'coins', rarity: 'event', event: 'appka' },
 
+  // LIMITOVANÉ (🥂 Silvester, silvester.js · 🎯 Predsavzatie, resolution.js)
+  { id: 'icon_silv_2027', type: 'icon', name: 'Silvester 2027',   value: '🥂', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
+  { id: 'icon_goal_2027', type: 'icon', name: 'Predsavzatie 2027', value: '🎯', price: null, currency: 'coins', rarity: 'event', event: 'predsavzatie' },
+
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
   { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },
   { id: 'icon_wheel_envelope', type: 'icon', name: 'Šťastná obálka', value: '🧧', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },

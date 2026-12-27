@@ -7,6 +7,7 @@
 
 import { inviteSolve } from './invite.js'
 import { seasonSolve } from './season.js'
+import { resolutionSolve } from './resolution.js'
 import { mine, total, reached, contribute, claimOnce, syncIfDue } from './shared-count.js'
 import { hitBoss } from './live-boss.js'
 import { statSolve } from './live-stats.js'
@@ -49,6 +50,7 @@ export function liveQuestSolve({ clean = false, theme = '', seconds = 0, rush = 
   statSolve() // 📊 anonymný počet úloh
   inviteSolve() // 🤝 nový hráč z pozvánky
   seasonSolve({ clean }) // 🌟 sezónny pass
+  resolutionSolve({ clean }) // 🎯 novoročné predsavzatie
   hitBoss({ clean, theme, seconds, rush, rating }) // ⚔️ drak / Temný kráľ
   const now = Date.now()
   const did = {
