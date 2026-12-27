@@ -9,7 +9,7 @@ export const CALENDAR = [
   { icon: '♟️', name: 'Súperi + Blitz duel', kind: 'Update', start: '2026-12-12T20:00:00' },
   { icon: '🏫', name: 'Triedna výzva', kind: 'Mini update', start: '2026-12-13T10:00:00' },
   { icon: '🎆', name: 'Ohňostroj', kind: 'Mini update', start: '2026-12-24T20:00:00' },
-  { icon: '🥂', name: 'Silvester', kind: 'Mini event', start: '2026-12-31T00:00:00', end: '2027-01-02T00:00:00', endLabel: '1. 1. 2027' },
+  { icon: '🥂', name: 'Silvester — spoločný ohňostroj', kind: 'Mini event', start: '2026-12-31T00:00:00', end: '2027-01-02T00:00:00', endLabel: '1. 1. 2027' },
   { icon: '🎯', name: 'Novoročné predsavzatie', kind: 'Mini event', start: '2027-01-01T00:00:00', end: '2027-02-01T00:00:00', endLabel: '31. 1. 2027' },
   { icon: '🏛️', name: 'Exploring Masters', kind: 'Nový herný mód + event Majstri šachu', start: '2027-01-06T20:00:00', end: '2027-02-16T20:00:00' },
   { icon: '🎓', name: 'Šachová akadémia', kind: 'Nový herný mód', start: '2027-01-30T20:00:00' },

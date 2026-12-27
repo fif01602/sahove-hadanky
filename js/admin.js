@@ -16,6 +16,7 @@ import { ACHIEVEMENTS } from './achievements.js'
 import { BONUSES, MULTS, getSource, isLiveReady, getRemoteReleases, reloadHappyHours, activeHappyHour, describeHour } from './happy-hour.js'
 import { RELEASES, isReleased } from './releases.js'
 import { PER_TIER } from './season.js'
+import { SILV_COUNTER, NEW_YEAR } from './silvester.js'
 import { FRESH_MS } from './live-messages.js'
 import { QUEST_TYPES, KEEP_MS, questText, questCount } from './live-quests.js'
 import { BOSSES, bossDamage, bossDead } from './live-boss.js'
@@ -1292,4 +1293,13 @@ async function doPrepare() {
 function statsKeepAlive() {
   if (!isLiveReady()) { setTimeout(statsKeepAlive, 3000); return } // živé dáta ešte neprišli
   prepareStats().catch(() => {})
+  prepareSilvester().catch(() => {})
+}
+
+// 🎆 počítadlo kvapiek pre silvestrovský ohňostroj — hráči ho nevedia vytvoriť sami
+let silvReady = false
+async function prepareSilvester() {
+  if (silvReady || !isAdminLogged() || Date.now() >= new Date(NEW_YEAR).getTime()) return
+  if (!await getCount(SILV_COUNTER)) await createCount(SILV_COUNTER) // existujúce kvapky nevynulujeme
+  silvReady = true
 }

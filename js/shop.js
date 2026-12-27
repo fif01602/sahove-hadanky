@@ -141,6 +141,7 @@ const ITEMS = [
 
   // LIMITOVANÉ (🥂 Silvester, silvester.js · 🎯 Predsavzatie, resolution.js)
   { id: 'icon_silv_2027', type: 'icon', name: 'Silvester 2027',   value: '🥂', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
+  { id: 'icon_silv_fire', type: 'icon', name: 'Ohňostrojár',      value: '🎆', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_goal_2027', type: 'icon', name: 'Predsavzatie 2027', value: '🎯', price: null, currency: 'coins', rarity: 'event', event: 'predsavzatie' },
 
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese

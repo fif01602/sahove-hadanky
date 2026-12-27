@@ -65,3 +65,12 @@
 .rs-bar div { height: 100%; background: linear-gradient(90deg, #4ade80, #facc15); }
 .rs-bar em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 600; text-shadow: 0 1px 2px #000; }
 .rs-link { display: block; margin: 10px auto 0; padding: 4px 12px; font-size: 13px; border-radius: 10px; }
+
+/* 🎆 spoločné plnenie ohňostroja */
+#silvBanner { flex-wrap: wrap; }
+.sv-fill { flex-basis: 100%; text-align: center; font-size: 14px; margin-top: 4px; }
+.sv-fill b { font-size: 14px; }
+.sv-bar { display: inline-block; vertical-align: middle; width: 90px; height: 8px; margin: 0 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.4); overflow: hidden; }
+.sv-bar i { display: block; height: 100%; background: linear-gradient(90deg, #60a5fa, #fde047, #f472b6); }
+.sv-soon { opacity: 0.9; }
+.sv-res { font-size: 17px; color: #fde68a; }
