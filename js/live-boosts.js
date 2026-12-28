@@ -6,7 +6,7 @@ import { BONUSES } from './happy-hour.js'
 
 export const BOOST_MULTS = [1.5, 2, 3, 5, 10]
 export const boostLabel = b => BONUSES[b.bonus].label(String(b.mult).replace('.', ',')) // 1,5×
-export const BOOST_KINDS = ['coins', 'event', 'cards', 'diamonds', 'sale']
+export const BOOST_KINDS = ['coins', 'event', 'cards', 'diamonds', 'sale', 'track']
 
 let boosts = []
 const msOf = t => new Date(t).getTime()

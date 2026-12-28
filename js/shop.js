@@ -143,6 +143,7 @@ const ITEMS = [
   { id: 'icon_silv_2027', type: 'icon', name: 'Silvester 2027',   value: '🥂', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_silv_fire', type: 'icon', name: 'Ohňostrojár',      value: '🎆', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_goal_2027', type: 'icon', name: 'Predsavzatie 2027', value: '🎯', price: null, currency: 'coins', rarity: 'event', event: 'predsavzatie' },
+  { id: 'icon_track_gold', type: 'icon', name: 'Lovec truhlíc',    value: '🗝️', price: null, currency: 'coins', rarity: 'event', event: 'track' },
 
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese
   { id: 'icon_wheel_wheel',    type: 'icon', name: 'Koleso šťastia', value: '🎡', price: null, currency: 'coins', rarity: 'event', event: 'koleso' },

@@ -14,6 +14,7 @@ export const RELEASES = [
   { id: 'zaloha', name: '💾 Záloha profilu' },
   { id: 'pozvi', name: '🤝 Pozvi kamaráta' },
   { id: 'appka', name: '📱 Hra ako appka' },
+  { id: 'track', name: '🛤️ Denný track' },
 ]
 
 const KEY_DONE = 'releasedUpdates'   // id updatov, ktoré už u hráča vyšli

@@ -41,6 +41,7 @@ export const BONUSES = {
   diamonds: { icon: '💎', label: m => `${m}× diamanty` },
   sale:     { icon: '🏷️', label: () => '−50 % v obchode' },
   tickets:  { icon: '🎟️', label: () => 'lístky zadarmo' },
+  track:    { icon: '🛤️', label: m => `${m}× rýchlejší denný track` },
 }
 export const MULTS = [2, 3, 5, 10]
 export const SALE = 0.5

@@ -47,6 +47,7 @@ import { initInstall, openInstall, closeInstall } from './install.js'
 import { initSeason, openSeason, closeSeason } from './season.js'
 import { initSilvester } from './silvester.js'
 import { initResolution, openResolution, closeResolution } from './resolution.js'
+import { initTrack, closeTrack } from './daily-track.js'
 import { initPet, openPet, closePet } from './pet.js'
 import { initBackup, openBackup, closeBackup } from './backup.js'
 import { openCalendar, closeCalendar } from './event-calendar.js'
@@ -145,6 +146,7 @@ const actions = {
   openSeason,
   openResolution,
   closeResolution,
+  closeTrack,
   closeSeason,
   closeInstall,
   closeInvite,
@@ -280,6 +282,7 @@ initInstall()
 initSeason()
 initSilvester()
 initResolution()
+initTrack()
 initPet()
 initBackup()
 initTipOfDay()
