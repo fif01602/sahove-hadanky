@@ -28,10 +28,10 @@ import { clearBoardSelection, handleDrop, handleDragStart, handleSnapEnd } from 
 
 let timerInterval = null
 let autoNextTimeout = null
-const AUTO_NEXT_DELAY = 5000
+const AUTO_NEXT_DELAY = 3000
 
 // Po vyriešení puzzle v normálnom/tréningovom režime automaticky naskočí
-// ďalšie puzzle o 5s. Kontroluje pri spustení, že medzičasom nedošlo
+// ďalšie puzzle o 3s. Kontroluje pri spustení, že medzičasom nedošlo
 // k zmene (iný mód, iné puzzle, reset), aby neskočil na nesprávne miesto.
 function scheduleAutoNext(solvedFen) {
   clearTimeout(autoNextTimeout)
@@ -422,7 +422,7 @@ export function onDrop(source, target) {
         : state.mistakeTaken ? ' · po chybe bez mincí' : ''
 
       document.getElementById('status').innerHTML =
-        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + pb.text + ' <em>(ďalšia úloha o 5s...)</em>'
+        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + pb.text + ' <em>(ďalšia úloha o 3s...)</em>'
 
       if (document.getElementById('ratingGraph').style.display === 'block') {
         drawRatingGraph()
