@@ -12,6 +12,7 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, s
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
+import { rollGolden, comboBreak, playBonus } from './play-bonus.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
@@ -242,6 +243,7 @@ export function loadRandomPuzzle() {
   updateRating()
   updateFavoriteButton()
   startTimer()
+  rollGolden() // ✨ šanca na zlatú úlohu
 }
 
 export function onDrop(source, target) {
@@ -289,6 +291,7 @@ export function onDrop(source, target) {
     recordThemeAttempt(state.currentPuzzle.theme, false)
     state.mistakeTaken = true
     petMistake() // 🐾 maznáčik povzbudí
+    comboBreak() // 🔥 combo končí
     if (state.bossMode) {
       bossWrongMove() // puzzle týždňa: zlý ťah = stratený pokus, rating sa nemení
       return
@@ -386,6 +389,8 @@ export function onDrop(source, target) {
         }
       }
       if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) recordSolveTime(state.timer)
+      const pb = playBonus(!state.hintTaken && !state.solutionShown && !state.mistakeTaken, coinsEarned) // ✨ zlatá úloha + 🔥 combo
+      coinsEarned += pb.extra
 
       recordSolveFeats()
       recordStreakSolve()
@@ -417,7 +422,7 @@ export function onDrop(source, target) {
         : state.mistakeTaken ? ' · po chybe bez mincí' : ''
 
       document.getElementById('status').innerHTML =
-        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + ' <em>(ďalšia úloha o 5s...)</em>'
+        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + pb.text + ' <em>(ďalšia úloha o 5s...)</em>'
 
       if (document.getElementById('ratingGraph').style.display === 'block') {
         drawRatingGraph()
@@ -504,6 +509,7 @@ export function nextPuzzle() {
   }
   if (!state.puzzleSolved) {
     state.streak = 0
+    comboBreak() // 🔥 preskočená úloha zruší combo
     updateStreak()
     saveAll()
   }

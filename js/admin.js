@@ -24,7 +24,8 @@ import { BOOST_KINDS, BOOST_MULTS, boostLabel } from './live-boosts.js'
 import { TIMER_PLACES, TIMER_ICONS, timerHtml as timerPreview } from './live-timers.js'
 import { SDAYS, dayKey, statIds, readStats } from './live-stats.js'
 import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
-import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount, getCount } from './firebase.js'
+import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount, getCount, listReports, deleteReport } from './firebase.js'
+import { REASONS } from './report.js'
 
 const $ = id => document.getElementById(id)
 const isLocal = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1'
@@ -176,6 +177,7 @@ function onClick(e) {
   if (a === 'close') return closeAdmin()
   if (a === 'tab') { tab = el.dataset.tab; if (tab === 'stats') loadStats(); return render() }
   if (a === 'statsreload') return loadStats()
+  if (a === 'repload') return loadReports()
 
   if (a === 'settime') return setTime($('admTimeInput').value)
   if (a === 'jump') return setTime(el.dataset.at)
@@ -250,10 +252,11 @@ function onClick(e) {
   if (a === 'boostadd') return addBoosts()
   if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
   if (a === 'bosshp') return setBossHp(el.dataset.id)
-  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel') {
+  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel' || a === 'repdel') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
     if (a === 'bossdel') return deleteBoss(el.dataset.id)
     if (a === 'questdel') return deleteQuest(el.dataset.id)
+    if (a === 'repdel') return removeReport(el.dataset.id)
     if (a === 'timerdel') return saveData({ timers: (getSource(isAdminLogged()).timers || []).filter(t => t.id !== el.dataset.id) }, '⏹ Timer zrušený.')
     if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
     if (a === 'hhdel') return deleteHour(parseInt(el.dataset.i, 10))
@@ -1393,7 +1396,39 @@ function statsHtml() {
       ? `👹 Tip: podľa týchto dní by mal mať Temný kráľ na víkend asi <b>${Math.max(50, Math.round(avg * 2 / 50) * 50)} ❤️</b>.`
       : '👹 Keď tu budú aspoň 2 celé dni, navrhnem ti životy pre Temného kráľa.'}</p>
     <button class="adm-wide" data-adm="statsreload">🔄 Obnoviť</button>
-    <p class="adm-small">Bez mien, iba počty. Kto hrá na mobile aj na počítači, ráta sa dvakrát. Úlohy prichádzajú asi s 5-minútovým oneskorením. Hranie cez SPUSTIT.bat sa neráta.</p>`
+    <p class="adm-small">Bez mien, iba počty. Kto hrá na mobile aj na počítači, ráta sa dvakrát. Úlohy prichádzajú asi s 5-minútovým oneskorením. Hranie cez SPUSTIT.bat sa neráta.</p>
+    ${reportsHtml()}`
+}
+
+// ---------- 🚩 nahlásené úlohy ----------
+let reports = null
+let reportsErr = ''
+
+function reportsHtml() {
+  const head = '<h3>🚩 Nahlásené úlohy</h3>'
+  if (reportsErr) return `${head}<div class="adm-flash">${reportsErr}</div><button class="adm-wide" data-adm="repload">🔄 Skúsiť znova</button>`
+  if (!reports) return `${head}<button class="adm-wide" data-adm="repload">📥 Načítať hlásenia</button>`
+  return `${head}
+    ${reports.map(r => `<div class="adm-ev"><span><b>${REASONS[r.reason] || escapeHtml(r.reason)}</b> · rating ${parseInt(r.rating, 10) || '?'} · ${escapeHtml(fmt(new Date(r.at)).slice(0, -3))}
+      ${r.note ? `<br>„${escapeHtml(r.note)}“` : ''}
+      <br><small>${escapeHtml(r.fen)}<br>riešenie: ${escapeHtml(r.moves)}</small>
+      <br><a href="https://lichess.org/analysis/standard/${encodeURIComponent(String(r.fen).replace(/ /g, '_'))}" target="_blank" rel="noopener">🔍 Otvoriť v analýze</a></span>
+      <small><button class="adm-x" data-adm="repdel" data-id="${escapeHtml(r.id)}">✕ Vybavené</button></small></div>`).join('') || '<p class="adm-small">Žiadne hlásenia. 🎉</p>'}
+    <button class="adm-wide" data-adm="repload">🔄 Obnoviť hlásenia</button>`
+}
+
+async function loadReports() {
+  if (!isAdminLogged()) return
+  reportsErr = ''
+  try { reports = await listReports() } catch (err) {
+    reportsErr = err.code === 'permission-denied' ? '❌ Hlásenia potrebujú nové pravidlá vo Firebase (reports).' : '❌ Nepodarilo sa načítať. Skontroluj internet.'
+  }
+  render()
+}
+
+async function removeReport(id) {
+  try { await deleteReport(id); reports = (reports || []).filter(r => r.id !== id); flash = '✅ Hlásenie vybavené.' } catch { flash = '❌ Nepodarilo sa zmazať.' }
+  render()
 }
 
 async function loadStats() {

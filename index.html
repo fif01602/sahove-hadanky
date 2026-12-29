@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/valentin.css">
   <link rel="stylesheet" href="css/fasiangy.css">
   <link rel="stylesheet" href="css/live-timers.css">
+  <link rel="stylesheet" href="css/play-extras.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
@@ -203,6 +204,8 @@
   <div id="backupBackdrop" class="mx-backdrop" data-action="closeBackup"></div>
   <div id="backupModal" class="glass mx-modal bk-modal" role="dialog" aria-label="Záloha profilu"></div>
   <div id="trackBackdrop" class="mx-backdrop" data-action="closeTrack"></div>
+  <div id="reportBackdrop" class="mx-backdrop" data-action="closeReport"></div>
+  <div id="reportModal" class="glass mx-modal rp-modal" role="dialog" aria-label="Nahlásiť chybu v úlohe"></div>
   <div id="trackModal" class="glass mx-modal tk-modal" role="dialog" aria-label="Truhlica"></div>
   <div id="petBackdrop" class="mx-backdrop" data-action="closePet"></div>
   <div id="petModal" class="glass mx-modal pt-modal" role="dialog" aria-label="Šachový maznáčik"></div>
@@ -346,11 +349,17 @@
     <div id="mastersInfo" class="glass"></div>
   </div>
 
+  <!-- ✨ zlatá úloha + 🔥 combo -->
+  <div id="playBonus" hidden></div>
+
   <!-- 🐾 maznáčik: na širokej obrazovke v ľavom dolnom rohu, na úzkej pod šachovnicou -->
   <div id="petCorner" hidden>
     <button id="petCornerBody" data-action="openPet" title="Môj maznáčik"></button>
     <div id="petSay" hidden></div>
   </div>
+
+  <!-- 🧙 tajomný hosť: na širokej obrazovke vľavo nad maznáčikom, na úzkej pod šachovnicou -->
+  <div id="guestBox" class="glass" hidden></div>
 
   <!-- 🛤️ denný track: na širokej obrazovke vpravo dole, na úzkej pod šachovnicou -->
   <div id="trackBar" hidden></div>
@@ -391,6 +400,7 @@
     <button id="hintBtn" data-action="showHint" title="Klávesová skratka: H">💡 Nápoveda</button>
     <button data-action="flipBoard">🔄 Otočiť dosku</button>
     <button id="favoriteBtn" data-action="toggleFavorite">☆ Uložiť do obľúbených</button>
+    <button id="reportBtn" data-action="openReport" title="Nahlásiť chybu v úlohe">🚩</button>
     <button data-action="nextPuzzle" title="Klávesová skratka: medzerník">⏭ Ďalšia</button>
   </div>
 

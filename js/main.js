@@ -39,6 +39,10 @@ import { initEvent, openEvent, closeEvent } from './event.js'
 import { initValentin, openValentin, closeValentin } from './valentin.js'
 import { initFasiangy, openFasiangy, closeFasiangy } from './fasiangy.js'
 import { initTimers } from './live-timers.js'
+import { initPlayBonus } from './play-bonus.js'
+import { initGuest } from './guest.js'
+import { initArrows } from './board-arrows.js'
+import { initReport, openReport, closeReport } from './report.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -140,6 +144,8 @@ const actions = {
   openValentin,
   closeValentin,
   openFasiangy,
+  openReport,
+  closeReport,
   closeFasiangy,
   openAdmin,
   closeAdmin,
@@ -278,6 +284,10 @@ initEvent()
 initValentin()
 initFasiangy()
 initTimers()
+initPlayBonus()
+initGuest()
+initArrows()
+initReport()
 initAdmin()
 initHappyHour()
 initCoinBoost()

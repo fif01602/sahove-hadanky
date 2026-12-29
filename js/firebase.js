@@ -139,3 +139,30 @@ export async function addInvite(code) {
   const c = await inviteRef(code)
   await withTimeout(c.fs.updateDoc(c.ref, { n: c.fs.increment(1) }))
 }
+
+// ---------- 🚩 nahlásené úlohy: reports/<auto> = { fen, moves, rating, reason, note, at } ----------
+// Hráč smie len vytvoriť hlásenie (pravidlá strážia polia a dĺžky), čítať a mazať ich môže len admin.
+
+async function reportsCol() {
+  const { fs, ref } = await getDb()
+  return { fs, col: fs.collection(ref.firestore, 'reports') }
+}
+
+export async function sendReport(r) {
+  const c = await reportsCol()
+  await withTimeout(c.fs.addDoc(c.col, {
+    fen: String(r.fen || '').slice(0, 100), moves: String(r.moves || '').slice(0, 200), rating: parseInt(r.rating, 10) || 0,
+    reason: String(r.reason || '').slice(0, 20), note: String(r.note || '').slice(0, 200), at: new Date().toISOString(),
+  }))
+}
+
+export async function listReports() {
+  const c = await reportsCol()
+  const snap = await withTimeout(c.fs.getDocs(c.col))
+  return snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+}
+
+export async function deleteReport(id) {
+  const c = await reportsCol()
+  await withTimeout(c.fs.deleteDoc(c.fs.doc(c.col, id)))
+}

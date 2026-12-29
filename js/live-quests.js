@@ -11,6 +11,7 @@ import { resolutionSolve } from './resolution.js'
 import { silvesterSolve } from './silvester.js'
 import { trackSolve } from './daily-track.js'
 import { fasiangySolve } from './fasiangy.js'
+import { guestSolve } from './guest.js'
 import { mine, total, reached, contribute, claimOnce, syncIfDue } from './shared-count.js'
 import { hitBoss } from './live-boss.js'
 import { statSolve } from './live-stats.js'
@@ -57,6 +58,7 @@ export function liveQuestSolve({ clean = false, theme = '', seconds = 0, rush = 
   silvesterSolve() // 🎆 spoločný silvestrovský ohňostroj
   trackSolve() // 🛤️ denný track
   fasiangySolve({ clean }) // 🎭 Fašiangy
+  guestSolve({ clean, seconds }) // 🧙 tajomný hosť
   hitBoss({ clean, theme, seconds, rush, rating }) // ⚔️ drak / Temný kráľ
   const now = Date.now()
   const did = {
