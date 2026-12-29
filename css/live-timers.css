@@ -25,6 +25,15 @@
 .ltf-num { font-size: 140px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 30px rgba(167, 139, 250, 0.9); }
 .ltf-num.last { color: #facc15; animation: ltPulse 1s ease-in-out infinite; }
 
+/* 🏁 živé preteky */
+#raceBanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; width: fit-content; max-width: calc(100% - 24px); margin: -4px auto 14px; padding: 8px 16px; border-radius: 14px; color: #fff;
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.18) 0 10px, transparent 10px 20px), linear-gradient(135deg, rgba(220, 38, 38, 0.75), rgba(234, 88, 12, 0.7)); border: 1px solid #fca5a5; box-shadow: 0 0 16px rgba(239, 68, 68, 0.45); }
+#raceBanner[hidden] { display: none; }
+#raceBanner .rc-t { font-size: 16px; font-weight: bold; }
+#raceBanner span { font-size: 14px; font-variant-numeric: tabular-nums; }
+#raceBanner small { font-size: 12px; opacity: 0.85; }
+#raceBanner button { padding: 6px 16px; font-size: 15px; font-weight: bold; border-radius: 12px; background: #fff; color: #b91c1c; animation: ltPulse 1.2s ease-in-out infinite; }
+
 /* náhľad v admin paneli */
 .adm-tprev { position: relative; height: 150px; margin: 8px 0; border-radius: 12px; overflow: hidden; background: #1e1b4b; border: 1px dashed rgba(255, 255, 255, 0.3); font-size: 11px; }
 .adm-tprev .tp-board { position: absolute; left: 50%; top: 52px; width: 80px; height: 80px; transform: translateX(-50%); background: repeating-conic-gradient(#a78bfa 0 25%, #ede9fe 0 50%) 0 0 / 20px 20px; opacity: 0.7; }

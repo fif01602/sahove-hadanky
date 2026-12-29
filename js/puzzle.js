@@ -13,6 +13,7 @@ import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
 import { rollGolden, comboBreak, playBonus } from './play-bonus.js'
+import { raceSolved } from './live-race.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
@@ -391,6 +392,7 @@ export function onDrop(source, target) {
       if (!state.hintTaken && !state.solutionShown && !state.mistakeTaken) recordSolveTime(state.timer)
       const pb = playBonus(!state.hintTaken && !state.solutionShown && !state.mistakeTaken, coinsEarned) // ✨ zlatá úloha + 🔥 combo
       coinsEarned += pb.extra
+      raceSolved() // 🏁 živé preteky
 
       recordSolveFeats()
       recordStreakSolve()

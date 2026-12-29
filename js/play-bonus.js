@@ -10,6 +10,7 @@ import { getTodayString } from './utils.js'
 import { addCoins, addDiamonds } from './coins.js'
 import { soundAchievement } from './audio.js'
 import { launchConfetti } from './confetti.js'
+import { isThemeDayPuzzle, themeOfDay, THEME_DAY_MULT } from './theme-day.js'
 
 const GOLD_CHANCE = 0.04
 const GOLD_PER_DAY = 3
@@ -113,6 +114,10 @@ function render() {
   wrap.classList.toggle('golden', gold)
   const parts = []
   if (gold) parts.push('<span class="pb-pill pb-gold">✨ Zlatá úloha! Bez chyby = 10× mince + 💎 2</span>')
+  if (state.currentPuzzle && !state.aiMode && !state.mastersMode && !state.blunderMode && isThemeDayPuzzle()) {
+    const T = themeOfDay()
+    parts.push(`<span class="pb-pill pb-theme">🧭 Téma dňa ${T.icon} ${T.name} · ${THEME_DAY_MULT}× mince</span>`)
+  }
   if (on && combo >= 1) parts.push(comboHtml())
   else if (on && now < brokenUntil) parts.push(`<div class="pb-cb broken"><span class="cb-fire">💥</span><span class="cb-n"><b>${brokenN}</b><small>combo</small></span><span class="cb-msg">Combo prerušené… skús znova!</span></div>`)
   if (now < flashUntil) parts.push(`<span class="pb-pill pb-flash">${flashText}</span>`)

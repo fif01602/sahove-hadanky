@@ -1,6 +1,7 @@
 import { state } from './state.js'
 import { happyMult, times } from './happy-hour.js'
 import { boostMult } from './coin-boost.js'
+import { themeDayMult } from './theme-day.js'
 import { updateBonusPoints } from './stats-ui.js'
 import { areAnimationsOn } from './settings.js'
 import { recordDay } from './day-stats.js'
@@ -16,7 +17,8 @@ export function getCoinReward(puzzleRating) {
 // Pripíše mince za aktuálne vyriešené puzzle a vráti, koľko ich pribudlo.
 export function awardPuzzleCoins() {
   // 🎉 šťastná hodinka / ⚡ boost z Vianočného obchodu — nenásobia sa, platí vyšší
-  const reward = times(getCoinReward(state.currentPuzzle.rating), Math.max(happyMult('coins'), boostMult()))
+  // 🧭 téma dňa = ešte 2× navyše
+  const reward = times(getCoinReward(state.currentPuzzle.rating) * themeDayMult(), Math.max(happyMult('coins'), boostMult()))
   addCoins(reward)
   return reward
 }

@@ -34,7 +34,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'rel', 'msgs', 'codes', 'quests', 'boss', 'boost', 'timer', 'stats']
+const LIVE_TABS = ['happy', 'rel', 'msgs', 'codes', 'quests', 'boss', 'boost', 'timer', 'race', 'stats']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -248,15 +248,17 @@ function onClick(e) {
   if (a === 'tquick') return timerQuick(el)
   if (a === 'tprev') return timerShowPreview()
   if (a === 'tadd') return addTimer()
+  if (a === 'raceadd') return addRace()
   if (a === 'bossadd') return addBoss()
   if (a === 'boostadd') return addBoosts()
   if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
   if (a === 'bosshp') return setBossHp(el.dataset.id)
-  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel' || a === 'repdel') {
+  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel' || a === 'repdel' || a === 'racedel') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
     if (a === 'bossdel') return deleteBoss(el.dataset.id)
     if (a === 'questdel') return deleteQuest(el.dataset.id)
     if (a === 'repdel') return removeReport(el.dataset.id)
+    if (a === 'racedel') return saveData({ races: (getSource(isAdminLogged()).races || []).filter(r => r.id !== el.dataset.id) }, '⏹ Preteky zrušené.')
     if (a === 'timerdel') return saveData({ timers: (getSource(isAdminLogged()).timers || []).filter(t => t.id !== el.dataset.id) }, '⏹ Timer zrušený.')
     if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
     if (a === 'hhdel') return deleteHour(parseInt(el.dataset.i, 10))
@@ -284,7 +286,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['rel', '🌟 Sezóny'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['timer', '⏱️ Timer'], ['stats', '📊 Hráči']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['rel', '🌟 Sezóny'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['timer', '⏱️ Timer'], ['race', '🏁 Preteky'], ['stats', '📊 Hráči']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -314,6 +316,7 @@ function tabHtml() {
   if (tab === 'boss') return bossHtml()
   if (tab === 'boost') return boostHtml()
   if (tab === 'timer') return timerTabHtml()
+  if (tab === 'race') return raceTabHtml()
   if (tab === 'stats') return statsHtml()
   return eventsHtml()
 }
@@ -826,8 +829,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests, bosses, boosts, seasons = [], timers = [], statsUntil = '' } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, bosses, boosts, seasons, timers, statsUntil, ...changes }
+  const { hours, releases, messages, codes, quests, bosses, boosts, seasons = [], timers = [], races = [], statsUntil = '' } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, boosts, seasons, timers, races, statsUntil, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -1287,6 +1290,56 @@ function addBoosts() {
   const rest = getSource(isAdminLogged()).boosts.filter(b => msOf(b.end) > now && !kinds.includes(b.bonus))
   saveData({ boosts: rest.concat(kinds.map(bonus => ({ id: bonus + now.toString(36), bonus, mult, start, end, ...(inf ? { inf: true } : {}) }))) },
     inf ? '⚡ Boost beží — vypneš ho tlačidlom ⏹ Stop.' : '⚡ Boost beží!')
+}
+
+// ---------- 🏁 živé preteky ----------
+
+const RACE_LEVELS = { easy: ['🟢 Ľahká', 600, 1100], medium: ['🟡 Stredná', 1100, 1600], hard: ['🔴 Ťažká', 1600, 2200] }
+
+function raceTabHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const now = Date.now()
+  const list = (getSource(live).races || []).filter(r => msOf(r.end) + 3 * 60000 > now)
+  return `
+    ${liveHead(live)}
+    <p class="adm-small">Jedna náhodná úloha pre všetkých naraz. Kto ju vyrieši 1., 2., 3., dostane 💎, ostatní 🪙. Hráči uvidia červený pásik „🏁 Živé preteky!“ s tlačidlom ▶ Pretekať. Najlepšie počas hodinky.</p>
+    <div class="adm-row">
+      <label class="adm-lbl">Úloha <select id="admRLevel">${Object.entries(RACE_LEVELS).map(([id, l]) => `<option value="${id}" ${id === 'medium' ? 'selected' : ''}>${l[0]} (${l[1]}–${l[2]})</option>`).join('')}</select></label>
+      <label class="adm-lbl">Trvá <select id="admRLen"><option value="3">3 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="15">15 min</option></select></label>
+    </div>
+    <div class="adm-row">
+      <label class="adm-lbl">🥇 💎 <input type="number" id="admRP1" min="0" max="100" value="5"></label>
+      <label class="adm-lbl">🥈 💎 <input type="number" id="admRP2" min="0" max="100" value="3"></label>
+      <label class="adm-lbl">🥉 💎 <input type="number" id="admRP3" min="0" max="100" value="2"></label>
+      <label class="adm-lbl">ostatní 🪙 <input type="number" id="admRRest" min="0" max="1000" value="20"></label>
+    </div>
+    <button class="adm-wide" data-adm="raceadd">🏁 ${live ? 'Spustiť preteky všetkým teraz' : 'Spustiť na skúšku'}</button>
+    <h3>Preteky</h3>
+    ${list.map(r => `<div class="adm-ev ${msOf(r.end) > now ? 'live' : 'done'}"><span>🏁 úloha ${r.rating} · 🥇${r.prizes[0]} 🥈${r.prizes[1]} 🥉${r.prizes[2]} 💎 · ostatní 🪙 ${r.rest}</span>
+      <small>${msOf(r.end) > now ? 'ešte ' + left(msOf(r.end) - now) : 'skončili'} <button class="adm-x" data-adm="racedel" data-id="${escapeHtml(r.id)}">⏹ Zrušiť</button></small></div>`).join('') || '<p class="adm-small">Žiadne.</p>'}`
+}
+
+async function addRace() {
+  if (busy) return
+  const live = isAdminLogged()
+  if (live && offset()) return fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).')
+  const [, lo, hi] = RACE_LEVELS[$('admRLevel').value]
+  const pool = (state.allPuzzles || []).filter(p => { const r = parseInt(p.rating, 10); return r >= lo && r <= hi && Array.isArray(p.moves) })
+  if (!pool.length) return fail('❌ Úlohy sa ešte nenačítali. Skús o chvíľu.')
+  const p = pool[Math.floor(Math.random() * pool.length)]
+  const now = Date.now()
+  const r = { id: 'r' + now.toString(36), fen: p.fen, moves: p.moves, rating: parseInt(p.rating, 10) || 0, theme: p.theme || '',
+    start: toSec(new Date(now)), end: toSec(new Date(now + parseInt($('admRLen').value, 10) * 60000)),
+    prizes: [intOf('admRP1', 100), intOf('admRP2', 100), intOf('admRP3', 100)], rest: intOf('admRRest', 1000) }
+  if (!live) r.test = true
+  if (live) {
+    busy = true
+    try { await createCount(r.id) } catch { return fail('❌ Nepodarilo sa vytvoriť počítadlo. Skontroluj internet.') } finally { busy = false }
+  }
+  const old = getSource(live).races || []
+  if (live) old.forEach(x => deleteCount(x.id).catch(() => {}))
+  saveData({ races: [r] }, `🏁 Preteky bežia! Úloha ${r.rating}, do ${fmt(new Date(r.end)).slice(-8, -3)}.`)
 }
 
 // ---------- ⏱️ timer ----------
