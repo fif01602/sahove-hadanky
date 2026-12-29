@@ -18,6 +18,7 @@ import { applyBoardTheme } from './board-theme.js'
 import { happyMult, times } from './happy-hour.js'
 import { WEEKLY_GAMES } from './weekly-games-data.js'
 import { startWeeklyGame } from './masters.js'
+import { buyBoost, boostLeft, fmtBoost, BOOST_TROPHIES, BOOST_MS } from './coin-boost.js'
 
 export const MASTERS_EVENT = {
   name: '🏛 Majstri šachu',
@@ -290,6 +291,18 @@ function buyItem(id) {
   useItem(id)
 }
 
+// ⚡ mini bonus: 2× mince na 15 min za 🏆 (ďalší nákup predĺži)
+function buyCoinBoost() {
+  if (!isMastersEventActive() || state.trophies < BOOST_TROPHIES) return
+  if (pendingBuyId !== 'boost') { pendingBuyId = 'boost'; return }
+  pendingBuyId = null
+  if (buyBoost('trophies', BOOST_TROPHIES)) {
+    message = `⚡ 2× mince beží ešte ${fmtBoost(boostLeft())}!`
+    soundAchievement()
+    renderBanner()
+  }
+}
+
 function useItem(id) {
   const item = itemById(id)
   if (!item || !isOwned(item)) return
@@ -329,6 +342,7 @@ export function initMastersEvent() {
     if (a === 'tab') { activeTab = el.dataset.tab; pendingBuyId = null }
     else if (a === 'premium') buyPremium()
     else if (a === 'buy') buyItem(el.dataset.id)
+    else if (a === 'boost') buyCoinBoost()
     else if (a === 'use') useItem(el.dataset.id)
     else if (a === 'trade') trade(parseInt(el.dataset.n, 10))
     renderModal()
@@ -456,9 +470,23 @@ function shopPreview(item) {
   return avatarHtml(item.id, state.equippedFrame, 'md')
 }
 
+function boostCardHtml() {
+  const left = boostLeft(), min = BOOST_MS / 60000
+  const btn = state.trophies < BOOST_TROPHIES ? `<button class="shop-btn locked" disabled>🏆 ${BOOST_TROPHIES}</button>`
+    : pendingBuyId === 'boost' ? `<button class="shop-btn confirm" data-mev="boost">Kúpiť za ${BOOST_TROPHIES} 🏆?</button>`
+    : `<button class="shop-btn price trophies" data-mev="boost">🏆 ${BOOST_TROPHIES}</button>`
+  return `<div class="mev-boost">
+      <span class="mev-boost-ic">⚡</span>
+      <span class="mev-boost-txt"><b>Mini bonus: 2× mince na ${min} min</b><br>
+        <small>${left ? `Beží ešte <b>${fmtBoost(left)}</b> — ďalší nákup pridá ${min} min.` : 'Za úlohy dostaneš dvojnásobok mincí. S hodinkou sa nenásobí.'}</small></span>
+      ${btn}
+    </div>`
+}
+
 function shopHtml() {
   return `
     <p class="mev-note">Limitované veci za 🏆 trofeje — kúpiť sa dajú len počas eventu, kúpené ostanú navždy.</p>
+    ${boostCardHtml()}
     <div class="shop-grid">${getEventItems('masters2027').map(item => {
       const used = item.type === 'board' ? localStorage.getItem('boardTheme') === item.value
         : state[{ icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }[item.type]] === item.id

@@ -65,6 +65,11 @@
 @media (max-width: 420px) { .mev-tabs { grid-template-columns: repeat(2, 1fr); } }
 
 .mev-note { font-size: 12px; color: rgba(255, 255, 255, 0.7); margin-bottom: 10px; line-height: 1.45; }
+.mev-boost { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(245, 158, 11, 0.12)); border: 1px solid rgba(250, 204, 21, 0.55); }
+.mev-boost-ic { font-size: 30px; }
+.mev-boost-txt { flex: 1; font-size: 14px; line-height: 1.35; }
+.mev-boost-txt small { font-size: 12px; opacity: 0.85; }
+.mev-boost .shop-btn { width: auto; white-space: nowrap; }
 
 /* pass */
 #mEventModal .mev-premium {

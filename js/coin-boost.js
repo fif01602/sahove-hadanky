@@ -1,4 +1,4 @@
-// ⚡ BOOST MINCÍ — kupuje sa vo Vianočnom obchode za 🎁: 2× mince za úlohy na 15 minút.
+// ⚡ BOOST MINCÍ — kupuje sa vo Vianočnom obchode za 🎁 a v obchode Exploring Masters za 🏆: 2× mince za úlohy na 15 minút.
 // Ďalší nákup predĺži bežiaci boost o ďalších 15 minút.
 // So šťastnou hodinkou sa nenásobí — platí vyšší z násobičov (coins.js).
 // Odpočet sa ukazuje ako odznak pri peňaženke mincí.
@@ -6,15 +6,17 @@
 import { state, saveAll } from './state.js'
 
 export const BOOST_PRICE = 50            // 🎁
+export const BOOST_TROPHIES = 3          // 🏆 (obchod Exploring Masters)
 export const BOOST_MS = 15 * 60 * 1000   // 15 minút
 export const BOOST_MULT = 2
 
 export const boostLeft = () => Math.max(0, (state.coinBoostUntil || 0) - Date.now())
 export const boostMult = () => boostLeft() > 0 ? BOOST_MULT : 1
 
-export function buyBoost() {
-  if (state.giftCoins < BOOST_PRICE) return false
-  state.giftCoins -= BOOST_PRICE
+// currency: 'giftCoins' (🎁) alebo 'trophies' (🏆)
+export function buyBoost(currency = 'giftCoins', price = BOOST_PRICE) {
+  if ((state[currency] || 0) < price) return false
+  state[currency] -= price
   state.coinBoostUntil = Math.max(Date.now(), state.coinBoostUntil || 0) + BOOST_MS
   saveAll()
   renderBadge()
