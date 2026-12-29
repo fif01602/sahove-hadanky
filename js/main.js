@@ -38,6 +38,7 @@ import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { initValentin, openValentin, closeValentin } from './valentin.js'
 import { initFasiangy, openFasiangy, closeFasiangy } from './fasiangy.js'
+import { initTimers } from './live-timers.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -276,6 +277,7 @@ initMastersEvent()
 initEvent()
 initValentin()
 initFasiangy()
+initTimers()
 initAdmin()
 initHappyHour()
 initCoinBoost()

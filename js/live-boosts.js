@@ -38,7 +38,7 @@ function render() {
     shape = key
     el.innerHTML = list.map(b => `<span class="lbo"><b>⚡ ${BONUSES[b.bonus].icon} ${boostLabel(b)}</b><i></i></span>`).join('')
   }
-  list.forEach((b, i) => { el.children[i].lastElementChild.textContent = fmtLeft(msOf(b.end) - Date.now()) })
+  list.forEach((b, i) => { el.children[i].lastElementChild.textContent = b.inf ? '♾️' : fmtLeft(msOf(b.end) - Date.now()) })
 }
 
 setInterval(render, 1000)
