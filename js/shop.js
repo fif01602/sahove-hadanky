@@ -159,6 +159,14 @@ const ITEMS = [
   { id: 'frame_heart',       type: 'frame', name: 'Srdcový',       value: 'frame-heart', price: 35, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
   { id: 'name_love',         type: 'name',  name: 'Ružová láska',  value: 'name-love',   price: 35, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
   { id: 'board_valentin',    type: 'board', name: 'Valentínska šachovnica', value: 'valentin', price: 60, currency: 'hearts', rarity: 'event', event: 'valentin2027' },
+  // LIMITOVANÉ (🎭 Fašiangy 5.–9. 2. 2027) — kupujú sa za 🎭 v okne Fašiangov
+  { id: 'icon_fas_mask',     type: 'icon',  name: 'Maska',          value: '🎭', price: 10, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'icon_fas_donut',    type: 'icon',  name: 'Šiška',          value: '🍩', price: 12, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'icon_fas_clown',    type: 'icon',  name: 'Šašo',           value: '🤡', price: 15, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'icon_fas_confetti', type: 'icon',  name: 'Konfety',        value: '🎊', price: 20, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'frame_carnival',    type: 'frame', name: 'Karnevalový',    value: 'frame-carnival', price: 35, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'name_confetti',     type: 'name',  name: 'Konfety',        value: 'name-confetti',  price: 35, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
+  { id: 'board_karneval',    type: 'board', name: 'Karnevalová šachovnica', value: 'karneval', price: 60, currency: 'masks', rarity: 'event', event: 'fasiangy2027' },
 
   // LIMITOVANÉ (event Majstri šachu 2027) — za 🏆 trofeje v okne eventu
   { id: 'icon_m_kasparov',  type: 'icon',  name: 'Kasparov',          value: '♚︎', cls: 'piece piece-gold', price: 12, currency: 'trophies', rarity: 'event', event: 'masters2027' },

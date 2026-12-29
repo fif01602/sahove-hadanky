@@ -1,7 +1,7 @@
 // 🥂 SILVESTER 2026 → 2027 (mini event podľa dátumu, bez hodinky)
 //  • 31. 12. celý deň: banner s odpočtom do polnoci; posledných 10 sekúnd veľké čísla cez celú obrazovku.
 //  • 31. 12. 20:00 – 0:00: 🎆 SPOLOČNÝ OHŇOSTROJ — každá vyriešená úloha = 1 💧 kvapka do
-//    spoločného počítadla vo Firebase (counters/silv2027, vytvorí ho admin panel). Cieľ 500 kvapiek.
+//    spoločného počítadla vo Firebase (counters/silv2027, vytvorí ho admin panel). Cieľ 250 kvapiek.
 //  • O polnoci (alebo pri prvom otvorení 1. 1.): ohňostroj „Šťastný nový rok 2027!“ + darček.
 //    Plný ohňostroj = veľký; kto pomohol, dostane väčší darček (+ ikona 🎆 Ohňostrojár).
 //    Neplný = menší ohňostroj a základný darček.
@@ -18,7 +18,7 @@ export const NEW_YEAR = '2027-01-01T00:00:00'
 export const SILV_END = '2027-01-02T00:00:00'
 export const FILL_START = '2026-12-31T20:00:00'
 export const SILV_COUNTER = 'silv2027'
-export const DROPS = 500
+export const DROPS = 250
 const GIFT = { coins: 100, diamonds: 10, items: ['icon_silv_2027'] }
 const BIG_GIFT = { coins: 200, diamonds: 20, items: ['icon_silv_2027', 'icon_silv_fire'] }
 

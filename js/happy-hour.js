@@ -240,6 +240,10 @@ async function giveEventCurrency(n) {
     if (val.isValentinActive()) { state.val.hearts += n; state.val.earned += n; return `💝 ${n}` }
   } catch {}
   try {
+    const fas = await import('./fasiangy.js')
+    if (fas.isFasiangyActive()) { fas.addMasks(n); return `🎭 ${n}` }
+  } catch {}
+  try {
     const ev = await import('./event.js')
     if (ev.isEventActive()) { state.giftCoins += n; state.giftCoinsEarnedTotal += n; return `🎁 ${n}` }
   } catch {}

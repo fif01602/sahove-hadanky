@@ -241,6 +241,7 @@ function onClick(e) {
   if (a === 'msgdel') return saveData({ messages: getSource(isAdminLogged()).messages.filter(m => m.id !== el.dataset.id) }, '🗑️ Správa zrušená.')
   if (a === 'codeadd') return addCode()
   if (a === 'questadd') return addQuest()
+  if (a === 'weekadd') return addWeeks()
   if (a === 'bossadd') return addBoss()
   if (a === 'boostadd') return addBoosts()
   if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
@@ -971,12 +972,25 @@ function questsHtml() {
     ${rewardInputs()}
     <button class="adm-wide" data-adm="questadd">${live ? '📡 Spustiť quest všetkým' : '🧪 Spustiť na skúšku'}</button>
     <p class="adm-small">Začne hneď. Pri 🌍 globálnom dostane odmenu každý, kto pomohol aspoň jednou úlohou, a spoločný pásik sa obnovuje raz za minútu.</p>
+    <h3>🎯 Cieľ týždňa</h3>
+    <p class="adm-small">Spoločný quest „vyriešte úlohy“ na celý týždeň (pondelok 0:00 – nedeľa 23:59). Naplánuj ho aj na viac týždňov dopredu — začne sa sám.</p>
+    <div class="adm-row">
+      <label class="adm-lbl">Cieľ (úloh spolu) <input type="number" min="1" max="100000" id="admWkGoal" value="100"></label>
+      <label class="adm-lbl">🪙 <input type="number" min="0" max="10000" id="admWkCoins" value="50"></label>
+      <label class="adm-lbl">💎 <input type="number" min="0" max="1000" id="admWkDia" value="5"></label>
+      <label class="adm-lbl">Koľko týždňov
+        <select id="admWkN">${[1, 2, 3, 4, 6, 8].map(n => `<option value="${n}">${n}</option>`).join('')}</select></label>
+    </div>
+    <label class="adm-small"><input type="checkbox" id="admWkNow"> Začať už tento týždeň (inak od najbližšieho pondelka)</label>
+    <button class="adm-wide" data-adm="weekadd">${live ? '📅 Naplánovať cieľ týždňa' : '🧪 Naplánovať na skúšku'}</button>
     <h3>Spustené</h3>
     ${list.map(q => {
       const on = now < msOf(q.end)
       const n = q.kind === 'all' ? ` · <b>${questCount(q)} / ${q.target}</b>` : ''
-      return `<div class="adm-ev ${on ? 'live' : 'done'}"><span>${q.kind === 'all' ? '🌍' : '🎯'} ${escapeHtml(questText(q))}${n}<br>${rewardText(q.reward || {})}</span>
-        <small>${on ? 'ešte ' + left(msOf(q.end) - now) : 'skončil'} <button class="adm-x" data-adm="questdel" data-id="${escapeHtml(q.id)}" title="Zrušiť">✕</button></small></div>`
+      const wait = now < msOf(q.start)
+      const wk = q.week ? `📅 týždeň od ${fmt(new Date(q.start)).slice(0, -9)} · ` : ''
+      return `<div class="adm-ev ${on && !wait ? 'live' : on ? 'wait' : 'done'}"><span>${q.kind === 'all' ? '🌍' : '🎯'} ${wk}${escapeHtml(questText(q))}${n}<br>${rewardText(q.reward || {})}</span>
+        <small>${wait ? 'začne o ' + left(msOf(q.start) - now) : on ? 'ešte ' + left(msOf(q.end) - now) : 'skončil'} <button class="adm-x" data-adm="questdel" data-id="${escapeHtml(q.id)}" title="Zrušiť">✕</button></small></div>`
     }).join('') || '<p class="adm-small">Žiadne.</p>'}`
 }
 
@@ -1008,6 +1022,41 @@ async function addQuest() {
   const old = src.filter(x => now - msOf(x.end) < KEEP_MS)
   if (live) src.filter(x => !old.includes(x) && x.kind === 'all').forEach(x => deleteCount(x.id).catch(() => {}))
   saveData({ quests: old.concat(q) }, kind === 'all' ? '🌍 Globálny quest beží!' : '🎯 Quest beží!')
+}
+
+// 🎯 cieľ týždňa = globálne questy na pondelok–nedeľu, aj viac týždňov dopredu
+async function addWeeks() {
+  if (busy) return
+  const live = isAdminLogged()
+  const target = intOf('admWkGoal', 100000)
+  const reward = { coins: intOf('admWkCoins', 10000), diamonds: intOf('admWkDia', 1000) }
+  if (!target) return fail('❌ Zadaj cieľ.')
+  if (!reward.coins && !reward.diamonds) return fail('❌ Zadaj odmenu.')
+  if (live && offset()) return fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).')
+  const now = new Date()
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7) // tento pondelok 0:00
+  if (!$('admWkNow').checked) mon.setDate(mon.getDate() + 7)
+  const src = getSource(live).quests
+  const add = []
+  for (let i = 0; i < parseInt($('admWkN').value, 10); i++) {
+    const a = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 7 * i)
+    const b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 7)
+    const id = 'w' + a.getFullYear() + pad(a.getMonth() + 1) + pad(a.getDate())
+    if (src.some(x => x.id === id)) continue // ten týždeň už má cieľ
+    const q = { id, kind: 'all', type: 'any', target, start: toSec(i === 0 && a < now ? now : a), end: toSec(b), reward, week: true }
+    if (!live) q.test = true
+    add.push(q)
+  }
+  if (!add.length) return fail('❌ Tieto týždne už cieľ majú.')
+  if (live) {
+    busy = true
+    try { for (const q of add) await createCount(q.id) } catch (err) {
+      return fail(err.code === 'permission-denied' ? '❌ Firebase odmietol vytvoriť počítadlo (Firestore → Rules).' : '❌ Nepodarilo sa vytvoriť počítadlo. Skontroluj internet.')
+    } finally { busy = false }
+  }
+  const nowMs = Date.now()
+  saveData({ quests: src.filter(x => nowMs - msOf(x.end) < KEEP_MS).concat(add) },
+    `📅 Cieľ týždňa naplánovaný: ${add.length} ${add.length === 1 ? 'týždeň' : add.length < 5 ? 'týždne' : 'týždňov'}, prvý od ${fmt(new Date(add[0].start)).slice(0, -9)}.`)
 }
 
 async function deleteQuest(id) {

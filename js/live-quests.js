@@ -10,6 +10,7 @@ import { seasonSolve } from './season.js'
 import { resolutionSolve } from './resolution.js'
 import { silvesterSolve } from './silvester.js'
 import { trackSolve } from './daily-track.js'
+import { fasiangySolve } from './fasiangy.js'
 import { mine, total, reached, contribute, claimOnce, syncIfDue } from './shared-count.js'
 import { hitBoss } from './live-boss.js'
 import { statSolve } from './live-stats.js'
@@ -55,6 +56,7 @@ export function liveQuestSolve({ clean = false, theme = '', seconds = 0, rush = 
   resolutionSolve({ clean }) // 🎯 novoročné predsavzatie
   silvesterSolve() // 🎆 spoločný silvestrovský ohňostroj
   trackSolve() // 🛤️ denný track
+  fasiangySolve({ clean }) // 🎭 Fašiangy
   hitBoss({ clean, theme, seconds, rush, rating }) // ⚔️ drak / Temný kráľ
   const now = Date.now()
   const did = {
@@ -74,7 +76,7 @@ function claim(q) {
   const got = grantReward(q.reward, id => (itemById(id) || { name: id }).name)
   soundAchievement()
   showAchievementPopup({
-    title: q.kind === 'all' ? '🌍 Spolu sme to dokázali!' : '🎯 Špeciálny quest splnený!',
+    title: q.week ? '🎯 Cieľ týždňa splnený — spolu sme to dokázali!' : q.kind === 'all' ? '🌍 Spolu sme to dokázali!' : '🎯 Špeciálny quest splnený!',
     label: questText(q),
     desc: got.join(' · ') || 'Všetko z odmeny už máš',
   })
@@ -120,7 +122,7 @@ function render(now) {
     shape = key
     el.innerHTML = list.map(q => `
       <div class="lq ${q.kind === 'all' ? 'lq-all' : ''}" data-q="${esc(q.id)}">
-        <div class="lq-top"><b>${q.kind === 'all' ? '🌍 Spoločný quest' : '🎯 Špeciálny quest'}</b><span class="lq-left"></span></div>
+        <div class="lq-top"><b>${q.week ? '🎯 Cieľ týždňa' : q.kind === 'all' ? '🌍 Spoločný quest' : '🎯 Špeciálny quest'}</b><span class="lq-left"></span></div>
         <div class="lq-text">${esc(questText(q))}</div>
         <div class="lq-track"><div class="lq-fill"></div></div>
         <div class="lq-bottom"><span class="lq-n"></span><span>${rewardHtml(q.reward)}</span></div>

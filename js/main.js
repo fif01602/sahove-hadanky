@@ -37,6 +37,7 @@ import { initShop, openShop, closeShop } from './shop.js'
 import { initProfile, openProfile, closeProfile } from './profile.js'
 import { initEvent, openEvent, closeEvent } from './event.js'
 import { initValentin, openValentin, closeValentin } from './valentin.js'
+import { initFasiangy, openFasiangy, closeFasiangy } from './fasiangy.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -137,6 +138,8 @@ const actions = {
   closeEvent,
   openValentin,
   closeValentin,
+  openFasiangy,
+  closeFasiangy,
   openAdmin,
   closeAdmin,
   openYearRecap,
@@ -272,6 +275,7 @@ initMasters()
 initMastersEvent()
 initEvent()
 initValentin()
+initFasiangy()
 initAdmin()
 initHappyHour()
 initCoinBoost()
