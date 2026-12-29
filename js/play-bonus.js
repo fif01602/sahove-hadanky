@@ -1,7 +1,7 @@
 // ✨ ZLATÁ ÚLOHA + 🔥 COMBO — len v bežnom riešení úloh (nie Rush, denná, tréning…).
 //  • Zlatá úloha: pri novej úlohe 4 % šanca (najviac 3 za deň). Šachovnica sa
 //    rozžiari a za vyriešenie bez chyby a nápovedy je 10× mincí + 💎 2.
-//  • Combo: úlohy za sebou bez chyby a nápovedy — od 5. ×2 mince, od 10. ×3.
+//  • Combo: úlohy za sebou bez chyby a nápovedy — od 10. ×2 mince, od 20. ×3.
 //    Chyba, nápoveda, riešenie alebo preskočenie úlohy combo zrušia.
 // puzzle.js volá rollGolden() pri novej úlohe, comboBreak() pri chybe a playBonus() po vyriešení.
 
@@ -15,10 +15,13 @@ const GOLD_CHANCE = 0.04
 const GOLD_PER_DAY = 3
 const GOLD_MULT = 10
 const GOLD_DIAMONDS = 2
-const COMBO_STEPS = [[10, 3], [5, 2]] // [od koľkých, násobič]
+const COMBO_STEPS = [[20, 3], [10, 2]] // [od koľkých, násobič]
 
 let goldenFen = null
 let combo = parseInt(sessionStorage.getItem('combo') || '0', 10)
+let best = parseInt(localStorage.getItem('comboBest') || '0', 10)
+let brokenN = 0, brokenUntil = 0 // 💥 práve prerušené combo
+let bumpUntil = 0 // krátka animácia čísla po náraste
 
 const $ = id => document.getElementById(id)
 const normalMode = () => !(state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode ||
@@ -43,6 +46,7 @@ export function rollGolden() {
 }
 
 function setCombo(n) {
+  if (n > combo) bumpUntil = Date.now() + 700
   combo = n
   sessionStorage.setItem('combo', String(n))
   render()
@@ -50,6 +54,7 @@ function setCombo(n) {
 
 export function comboBreak() {
   if (!normalMode()) return
+  if (combo >= 3) { brokenN = combo; brokenUntil = Date.now() + 2500 }
   if (combo) setCombo(0)
   if (goldenFen && isGolden()) { goldenFen = null; flash('✨ Zlatá úloha stratila lesk… (chyba)') }
   render()
@@ -60,8 +65,9 @@ export function playBonus(clean, coins) {
   if (!normalMode()) return { extra: 0, text: '' }
   const gold = isGolden() && clean
   goldenFen = null
-  if (!clean) { setCombo(0); return { extra: 0, text: '' } }
+  if (!clean) { comboBreak(); return { extra: 0, text: '' } }
   setCombo(combo + 1)
+  if (combo > best) { best = combo; localStorage.setItem('comboBest', String(best)) }
   const m = comboMult(combo) * (gold ? GOLD_MULT : 1)
   const extra = coins > 0 ? coins * (m - 1) : 0
   if (extra) addCoins(extra)
@@ -72,7 +78,7 @@ export function playBonus(clean, coins) {
     launchConfetti(2500)
     soundAchievement()
   } else if (comboMult(combo) > 1) parts.push(`🔥 Combo ×${comboMult(combo)}: +${extra} 🪙`)
-  if (combo === 5 || combo === 10) flash(`🔥 Combo ${combo}! Teraz ×${comboMult(combo)} mince`)
+  if (combo === 10 || combo === 20) flash(`🔥 Combo ${combo}! Teraz ×${comboMult(combo)} mince`)
   saveAll()
   render()
   return { extra, text: parts.length ? ' ' + parts.join(' ') : '' }
@@ -81,19 +87,35 @@ export function playBonus(clean, coins) {
 let flashText = '', flashUntil = 0
 function flash(t) { flashText = t; flashUntil = Date.now() + 3500; render() }
 
+// 🔥 počítadlo: plamienok, veľké číslo, pásik k ďalšiemu násobiču a odznak ×2 / ×3
+function comboHtml() {
+  const m = comboMult(combo)
+  const next = COMBO_STEPS.slice().reverse().find(([from]) => combo < from)
+  const from = next ? (COMBO_STEPS.find(([f]) => f <= combo) || [0])[0] : 0
+  const pct = next ? (combo - from) / (next[0] - from) * 100 : 100
+  const left = next ? next[0] - combo : 0
+  const lvl = m >= 3 ? 3 : m >= 2 ? 2 : 1
+  const bump = Date.now() < bumpUntil ? 'bump' : ''
+  return `<div class="pb-cb lvl-${lvl} ${bump}">
+      <span class="cb-fire">🔥</span>
+      <span class="cb-n"><b>${combo}</b><small>combo</small></span>
+      <span class="cb-bar"><i style="width:${pct}%"></i><em>${next ? `×${next[1]} o ${left} ${left === 1 ? 'úlohu' : left < 5 ? 'úlohy' : 'úloh'}` : 'MAX'}</em></span>
+      <span class="cb-mult">×${m}</span>
+      ${best > 1 ? `<span class="cb-best" title="Tvoj rekord">🏆 ${best}</span>` : ''}
+    </div>`
+}
+
 function render() {
   const el = $('playBonus'), wrap = $('board-wrapper')
   if (!el || !wrap) return
-  const on = normalMode()
+  const on = normalMode(), now = Date.now()
   const gold = isGolden() && !state.puzzleSolved
   wrap.classList.toggle('golden', gold)
   const parts = []
-  if (gold) parts.push('<span class="pb-gold">✨ Zlatá úloha! Bez chyby = 10× mince + 💎 2</span>')
-  if (on && combo >= 2) {
-    const next = COMBO_STEPS.slice().reverse().find(([from]) => combo < from)
-    parts.push(`<span class="pb-combo ${comboMult(combo) > 1 ? 'hot' : ''}">🔥 Combo ${combo}${comboMult(combo) > 1 ? ` · ×${comboMult(combo)}` : ''}${next ? ` <small>(×${next[1]} od ${next[0]})</small>` : ''}</span>`)
-  }
-  if (Date.now() < flashUntil) parts.push(`<span class="pb-flash">${flashText}</span>`)
+  if (gold) parts.push('<span class="pb-pill pb-gold">✨ Zlatá úloha! Bez chyby = 10× mince + 💎 2</span>')
+  if (on && combo >= 1) parts.push(comboHtml())
+  else if (on && now < brokenUntil) parts.push(`<div class="pb-cb broken"><span class="cb-fire">💥</span><span class="cb-n"><b>${brokenN}</b><small>combo</small></span><span class="cb-msg">Combo prerušené… skús znova!</span></div>`)
+  if (now < flashUntil) parts.push(`<span class="pb-pill pb-flash">${flashText}</span>`)
   const html = parts.join('')
   el.hidden = !parts.length
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html }
