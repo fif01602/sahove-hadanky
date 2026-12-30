@@ -13,6 +13,7 @@ import { getEventItems, itemById, isOwned, itemPreviewHtml, isEquipped, equipIte
 import { applyBoardTheme } from './board-theme.js'
 import { checkAchievements } from './achievements.js'
 import { happyMult, times } from './happy-hour.js'
+import { addHints, eventPackHtml, EVENT_PACK } from './hints.js'
 
 export const FASIANGY = {
   id: 'fasiangy2027',
@@ -149,6 +150,7 @@ function shopHtml(v) {
   return `
     <p class="event-shop-note">Limitované veci sa dajú kúpiť <b>len počas Fašiangov</b>. Kúpené ti ostanú navždy.</p>
     ${shopMessage ? `<div class="shop-message">${shopMessage}</div>` : ''}
+    ${eventPackHtml({ attr: 'data-fas="hints"', icon: '🎭', price: HINT_MASKS, balance: v.masks, pending: pendingBuyId === 'hints', cls: 'fas-price' })}
     <div class="shop-grid">
       ${getEventItems(FASIANGY.id).map(item => `
         <div class="shop-item rarity-event fas-item ${isUsed(item) ? 'is-equipped' : ''}">
@@ -176,6 +178,20 @@ function buttonHtml(item, v) {
   if (v.masks < item.price) return `<button class="shop-btn locked" disabled>🎭 ${item.price}</button>`
   if (pendingBuyId === item.id) return `<button class="shop-btn confirm" data-fas="buy" data-id="${item.id}">Kúpiť za ${item.price} 🎭?</button>`
   return `<button class="shop-btn price fas-price" data-fas="buy" data-id="${item.id}">🎭 ${item.price}</button>`
+}
+
+const HINT_MASKS = 12 // 💡 balíček za 🎭
+function buyHintPack() {
+  const v = load()
+  if (!isFasiangyActive() || v.masks < HINT_MASKS) return
+  if (pendingBuyId !== 'hints') { pendingBuyId = 'hints'; shopMessage = ''; return }
+  pendingBuyId = null
+  v.masks -= HINT_MASKS
+  save(v)
+  addHints(EVENT_PACK)
+  shopMessage = `💡 +${EVENT_PACK} nápovied!`
+  soundAchievement()
+  renderBanner()
 }
 
 function buyItem(id) {
@@ -210,6 +226,7 @@ export function initFasiangy() {
     if (a === 'close') return closeFasiangy()
     if (a === 'tab') { tab = el.dataset.tab; pendingBuyId = null; shopMessage = '' }
     else if (a === 'buy') buyItem(el.dataset.id)
+    else if (a === 'hints') buyHintPack()
     else if (a === 'use') useItem(el.dataset.id)
     renderModal()
   })

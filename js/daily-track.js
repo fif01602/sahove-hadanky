@@ -1,6 +1,6 @@
 // 🛤️ DENNÝ TRACK — 15 levelov, každý deň o polnoci od nuly.
 //  • 1 level = 3 vyriešené úlohy (boost/hodinka „🛤️ rýchlejší track“ násobí body).
-//  • Každý level dá malú odmenu; na 5., 10. a 15. leveli je truhlica 🟫 ⬜ 🟨,
+//  • Každý level dá malú odmenu (3., 8. a 13. level 💡 nápovedy); na 5., 10. a 15. leveli je truhlica 🟫 ⬜ 🟨,
 //    ktorá sa otvorí kliknutím. Neotvorená truhlica sa pripíše pri ďalšom dni sama.
 //  • Pásik s 15 políčkami je vpravo dole (na úzkej obrazovke pod šachovnicou).
 // Skryté, kým nevyjde update 'track' (releases.js). Volá live-quests.js po každej úlohe.
@@ -23,9 +23,9 @@ const PER = 3 // bodov (úloh) na level
 
 // odmena za level; null = truhlica
 const REWARDS = [
-  { coins: 5 }, { coins: 5 }, { coins: 8 }, { coins: 8 }, null,
-  { coins: 10 }, { diamonds: 1 }, { coins: 10 }, { coins: 12 }, null,
-  { coins: 12 }, { diamonds: 1 }, { coins: 15 }, { coins: 15 }, null,
+  { coins: 5 }, { coins: 5 }, { hints: 1 }, { coins: 8 }, null,
+  { coins: 10 }, { diamonds: 1 }, { hints: 2 }, { coins: 12 }, null,
+  { coins: 12 }, { diamonds: 1 }, { hints: 2 }, { coins: 15 }, null,
 ]
 const CHESTS = {
   5:  { icon: '🟫', name: 'Drevená truhlica',    cls: 'wood' },

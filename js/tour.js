@@ -16,7 +16,7 @@ const STEPS = [
   { sel: '#board', title: '♟ Šachovnica',
     text: 'Tu riešiš úlohy. Nájdi najlepší ťah — figúrku <b>potiahni</b> alebo na ňu <b>klikni</b> a potom klikni na cieľové políčko. Súper odpovie sám.' },
   { sel: '#hintBtn', title: '💡 Nápoveda',
-    text: 'Keď si nevieš rady, nápoveda ti ukáže, ktorou figúrkou ťahať. Za úlohu s nápovedou však dostaneš menej.' },
+    text: 'Keď si nevieš rady, nápoveda ti ukáže, ktorou figúrkou ťahať (1 za deň je zadarmo, ďalšie z balíčkov v obchode). Za úlohu s nápovedou však dostaneš menej.' },
   { sel: '#wallet', title: '🪙 Mince a 💎 diamanty',
     text: 'Za vyriešené úlohy, výzvy a achievementy zbieraš mince a diamanty. Šípkami ⇄ si ich môžeš vymeniť.' },
   { sel: '#shopBtn', title: '🛒 Obchod',

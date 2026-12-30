@@ -10,6 +10,7 @@
 import { state, saveAll } from './state.js'
 import { addCoins, addDiamonds } from './coins.js'
 import { MAX_FREEZERS } from './day-streak.js'
+import { addHints } from './hints.js'
 import { findHappyCode, getLiveCodes } from './happy-hour.js'
 
 // reward: { coins, diamonds, items: [id…], freezers }
@@ -71,7 +72,7 @@ export async function redeemCode(raw, itemName) {
 // Pripíše odmenu a vráti zoznam textov, čo hráč dostal (používajú aj živé questy).
 export function grantReward(reward, itemName) {
   const n = v => Math.max(0, Math.min(100000, parseInt(v, 10) || 0))
-  const r = { coins: n((reward || {}).coins), diamonds: n((reward || {}).diamonds), freezers: n((reward || {}).freezers), items: (reward || {}).items }
+  const r = { coins: n((reward || {}).coins), diamonds: n((reward || {}).diamonds), freezers: n((reward || {}).freezers), hints: n((reward || {}).hints), items: (reward || {}).items }
   const got = []
   if (r.coins) { addCoins(r.coins); got.push(`🪙 ${r.coins}`) }
   if (r.diamonds) { addDiamonds(r.diamonds, true); got.push(`💎 ${r.diamonds}`) }
@@ -79,6 +80,7 @@ export function grantReward(reward, itemName) {
     const add = Math.min(r.freezers, MAX_FREEZERS - state.streakFreezers)
     if (add > 0) { state.streakFreezers += add; got.push(`❄️ ${add}`) }
   }
+  if (r.hints) { addHints(r.hints); got.push(`💡 ${r.hints}`) }
   for (const id of r.items || []) {
     if (!state.ownedItems.includes(id)) { state.ownedItems.push(id); got.push(`🎁 ${itemName(id)}`) }
   }

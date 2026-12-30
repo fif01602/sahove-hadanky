@@ -13,6 +13,7 @@ import { setPieceSet, pieceImageUrl } from './game-instance.js'
 import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
 import { happyPrice } from './happy-hour.js'
 import { isAlbumReleased, albumShopHtml } from './album.js'
+import { HINT_PACKS, addHints, hintsLeft, freeHintToday } from './hints.js'
 
 const FREEZER_PRICE = 50 // 🪙
 const NAME_MAX_LENGTH = 16
@@ -233,6 +234,7 @@ const TABS = [
   { id: 'sound',   label: '🔊 Zvuky' },
   { id: 'effect',  label: '🎉 Efekty' },
   { id: 'freezer', label: '❄️ Zmrazovače' },
+  { id: 'hints',   label: '💡 Nápovedy' },
   { id: 'cards',   label: '🃏 Balíčky', when: () => isAlbumReleased() },
   { id: 'promo',   label: '🎟️ Kódy' },
 ]
@@ -241,7 +243,7 @@ const TABS = [
 const RARITY_ORDER = Object.keys(RARITIES)
 
 const EQUIP_KEY = { icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle', pieces: 'equippedPieces', sound: 'equippedSound', effect: 'equippedEffect' }
-export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆', hearts: '💝' }
+export const CURRENCY_ICON = { coins: '🪙', diamonds: '💎', gifts: '🎁', trophies: '🏆', hearts: '💝', masks: '🎭' }
 
 let activeTab = 'icon'
 // 🎉 tlačidlo „Uplatniť“ v banneri šťastnej hodinky — otvorí obchod na karte Kódy a kód hneď uplatní
@@ -362,6 +364,7 @@ export function initShop() {
     else if (action === 'buy') buy(id)
     else if (action === 'equip') equip(id)
     else if (action === 'buyFreezer') buyFreezer()
+    else if (action === 'buyHints') buyHints(id)
     else if (action === 'preview') {
       const item = itemById(id)
       if (item.type === 'sound') previewSoundPack(item.value)
@@ -500,7 +503,7 @@ function renderShop() {
     ${message ? `<div class="shop-message">${message}</div>` : ''}
 
     <div class="shop-content">
-      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'promo' ? promoTabHtml() : activeTab === 'cards' ? albumShopHtml() : itemsHtml(activeTab)}
+      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'hints' ? hintsHtml() : activeTab === 'promo' ? promoTabHtml() : activeTab === 'cards' ? albumShopHtml() : itemsHtml(activeTab)}
     </div>
   `
   // na karte Kódy rovno písať (na mobile nie — vyskočila by klávesnica)
@@ -559,6 +562,40 @@ function itemsHtml(type) {
         ${itemButtonHtml(item)}
       </div>
     `).join('') + '</div>'
+}
+
+// 💡 balíčky nápovied (spotrebný tovar — dá sa kupovať opakovane)
+function hintsHtml() {
+  return `
+    <div class="freezer-card">
+      <div class="freezer-count">💡 Máš <b>${hintsLeft()}</b> nápovied</div>
+      <p class="freezer-text">Každý deň máš <b>1 nápovedu zadarmo</b>${freeHintToday() ? ' (dnes ešte nevyužitá ✅)' : ''}. Ďalšie sa berú zo zásoby.
+        Nápovedy získaš aj v 🛤️ dennom tracku a v Mastery passe.</p>
+    </div>
+    <div class="shop-grid">${HINT_PACKS.map(p => {
+      const icon = CURRENCY_ICON[p.currency]
+      const btn = balance(p.currency) < p.price ? `<button class="shop-btn locked" disabled>${icon} ${p.price}</button>`
+        : pendingBuyId === p.id ? `<button class="shop-btn confirm" data-shop="buyHints" data-id="${p.id}">Kúpiť za ${p.price} ${icon}?</button>`
+        : `<button class="shop-btn price ${p.currency}" data-shop="buyHints" data-id="${p.id}">${icon} ${p.price}</button>`
+      return `<div class="shop-item rarity-common">
+          <div class="shop-item-preview"><span class="hp-big">💡<b>${p.n}</b></span></div>
+          <div class="shop-item-name">${p.name}</div>
+          <div class="shop-item-rarity">${p.n} nápovied</div>
+          ${btn}
+        </div>`
+    }).join('')}</div>`
+}
+
+function buyHints(id) {
+  const p = HINT_PACKS.find(x => x.id === id)
+  if (!p || balance(p.currency) < p.price) return
+  if (pendingBuyId !== id) { pendingBuyId = id; message = ''; return }
+  pendingBuyId = null
+  spend(p.currency, p.price)
+  addHints(p.n)
+  message = `💡 Kúpené: ${p.n} nápovied! Teraz máš ${hintsLeft()}.`
+  saveAll()
+  soundAchievement()
 }
 
 function freezerHtml() {

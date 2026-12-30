@@ -19,6 +19,7 @@ import { happyMult, times } from './happy-hour.js'
 import { WEEKLY_GAMES } from './weekly-games-data.js'
 import { startWeeklyGame } from './masters.js'
 import { buyBoost, boostLeft, fmtBoost, BOOST_TROPHIES, BOOST_MS } from './coin-boost.js'
+import { addHints, eventPackHtml, EVENT_PACK } from './hints.js'
 
 export const MASTERS_EVENT = {
   name: '🏛 Majstri šachu',
@@ -91,6 +92,7 @@ function freeReward(n) {
   if (n === MAX_LEVEL) return { icon: 'icon_trophy' }
   if (n % 10 === 0) return { diamonds: 3 }
   if (n % 5 === 0) return { trophies: 2 }
+  if (n % 10 === 3) return { hints: 2 } // 💡
   return { coins: 10 + Math.floor((n - 1) / 10) * 5 }
 }
 
@@ -106,6 +108,7 @@ function rewardLabel(r) {
   if (r.title) return '🌈 titul „Majster“'
   if (r.coins) return r.coins + ' 🪙'
   if (r.diamonds) return r.diamonds + ' 💎'
+  if (r.hints) return r.hints + ' 💡'
   return r.trophies + ' 🏆'
 }
 
@@ -113,6 +116,7 @@ function grant(r) {
   if (r.coins) addCoins(r.coins)
   if (r.diamonds) addDiamonds(r.diamonds)
   if (r.trophies) state.trophies += r.trophies
+  if (r.hints) addHints(r.hints)
   if (r.icon && !state.ownedItems.includes(r.icon)) {
     state.ownedItems.push(r.icon)
     renderProfile()
@@ -291,6 +295,19 @@ function buyItem(id) {
   useItem(id)
 }
 
+const HINT_TROPHIES = 3
+function buyHintPack() {
+  if (!isMastersEventActive() || state.trophies < HINT_TROPHIES) return
+  if (pendingBuyId !== 'hints') { pendingBuyId = 'hints'; return }
+  pendingBuyId = null
+  state.trophies -= HINT_TROPHIES
+  addHints(EVENT_PACK)
+  message = `💡 +${EVENT_PACK} nápovied!`
+  saveAll()
+  soundAchievement()
+  renderBanner()
+}
+
 // ⚡ mini bonus: 2× mince na 15 min za 🏆 (ďalší nákup predĺži)
 function buyCoinBoost() {
   if (!isMastersEventActive() || state.trophies < BOOST_TROPHIES) return
@@ -343,6 +360,7 @@ export function initMastersEvent() {
     else if (a === 'premium') buyPremium()
     else if (a === 'buy') buyItem(el.dataset.id)
     else if (a === 'boost') buyCoinBoost()
+    else if (a === 'hints') buyHintPack()
     else if (a === 'use') useItem(el.dataset.id)
     else if (a === 'trade') trade(parseInt(el.dataset.n, 10))
     renderModal()
@@ -487,6 +505,7 @@ function shopHtml() {
   return `
     <p class="mev-note">Limitované veci za 🏆 trofeje — kúpiť sa dajú len počas eventu, kúpené ostanú navždy.</p>
     ${boostCardHtml()}
+    ${eventPackHtml({ attr: 'data-mev="hints"', icon: '🏆', price: HINT_TROPHIES, balance: state.trophies, pending: pendingBuyId === 'hints', cls: 'trophies' })}
     <div class="shop-grid">${getEventItems('masters2027').map(item => {
       const used = item.type === 'board' ? localStorage.getItem('boardTheme') === item.value
         : state[{ icon: 'equippedIcon', frame: 'equippedFrame', name: 'equippedNameStyle' }[item.type]] === item.id

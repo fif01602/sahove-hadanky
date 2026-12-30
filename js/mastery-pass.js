@@ -6,6 +6,7 @@
 import { state, saveAll } from './state.js'
 import { addCoins, addDiamonds } from './coins.js'
 import { itemById, renderProfile } from './shop.js'
+import { addHints } from './hints.js'
 
 // posledná úroveň passu (= počet majstrov)
 const LAST_LEVEL = 107
@@ -14,11 +15,11 @@ export const MASTERY_REWARDS = [
   { coins: 50, diamonds: 5 },
   { items: ['icon_mastery_knight'] },
   { diamonds: 15, items: ['frame_mastery'] },
-  { coins: 100, diamonds: 10 },
+  { coins: 100, diamonds: 10, hints: 5 },
   { diamonds: 25, items: ['icon_mastery_crown'] },
   { coins: 150, diamonds: 15 },
   { items: ['name_mastery'] },
-  { coins: 200, diamonds: 20 },
+  { coins: 200, diamonds: 20, hints: 10 },
   { diamonds: 50, items: ['icon_mastery_temple'] },
   ...extraLevels(),
 ]
@@ -32,7 +33,7 @@ function extraLevels() {
     if (special[lvl]) out.push({ diamonds: lvl === LAST_LEVEL ? 100 : 20, items: special[lvl] })
     else if (lvl % 5 === 0) out.push({ diamonds: 30 })
     else if (lvl % 2) out.push({ diamonds: 10 + Math.floor(lvl / 4) })
-    else out.push({ coins: 150 + lvl * 10 })
+    else out.push({ coins: 150 + lvl * 10, ...(lvl % 4 === 2 ? { hints: 5 } : {}) }) // 💡 každá 4. párna úroveň
   }
   return out
 }
@@ -41,6 +42,7 @@ export function rewardLabel(r) {
   const parts = []
   if (r.coins) parts.push(r.coins + ' 🪙')
   if (r.diamonds) parts.push(r.diamonds + ' 💎')
+  if (r.hints) parts.push(r.hints + ' 💡')
   ;(r.items || []).forEach(id => {
     const it = itemById(id)
     const kind = { frame: '🖼 rámik', name: '✒️ štýl mena', board: '🏁 šachovnica', pieces: '♟ figúrky', effect: '🎉 efekt' }[it.type] || it.value
@@ -58,6 +60,7 @@ export function claimMasteryRewards() {
     state.masteryRewardsClaimed++
     if (r.coins) addCoins(r.coins)
     if (r.diamonds) addDiamonds(r.diamonds)
+    if (r.hints) addHints(r.hints)
     ;(r.items || []).forEach(id => { if (!state.ownedItems.includes(id)) state.ownedItems.push(id) })
     got.push(rewardLabel(r))
   }

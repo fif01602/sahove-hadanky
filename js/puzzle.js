@@ -12,6 +12,7 @@ import { updateBonusPoints, updateBestStreak, updateTotalSolved, getTimeBonus, s
 import { loadRushPuzzle, updateRushDisplay, endPuzzleRush } from './puzzle-rush.js'
 import { loadDailyPuzzle } from './daily-challenge.js'
 import { awardPuzzleCoins } from './coins.js'
+import { takeHint, hintsLeft, freeHintToday } from './hints.js'
 import { rollGolden, comboBreak, playBonus } from './play-bonus.js'
 import { raceSolved } from './live-race.js'
 import { rollPuzzleDrop } from './album.js'
@@ -163,8 +164,25 @@ export function showTheme() {
   themeEl.style.display = 'block'
 }
 
+// 💡 Nápoveda: ukáže figúrku, ktorou treba ťahať. 1 za deň je zadarmo,
+// ďalšie sa berú zo zásoby 💡 (balíčky v obchode, odmeny) — viď hints.js.
+function updateHintButton() {
+  const btn = document.getElementById('hintBtn')
+  if (!btn) return
+  const t = freeHintToday() ? '💡 Nápoveda (zadarmo)' : `💡 Nápoveda (${hintsLeft()})`
+  if (btn.textContent !== t) btn.textContent = t
+}
+setInterval(updateHintButton, 1000)
+window.addEventListener('hintschange', updateHintButton)
+
 export function showHint() {
   if (state.puzzleRushMode || state.blunderMode || state.aiMode || state.dailyChallengeMode || state.bossMode || state.mastersMode) return
+  if (!state.currentPuzzle || state.puzzleSolved) return
+  const took = takeHint()
+  if (!took) {
+    document.getElementById('status').innerHTML = '💡 Nemáš nápovedy. Kúp si balíček v 🛒 obchode (karta 💡 Nápovedy) — zajtra máš zase 1 zadarmo.'
+    return
+  }
   state.hintUsedThisPuzzle = true
   state.hintTaken = true
   const expectedMove = state.currentPuzzle.moves[state.currentMoveIndex]
@@ -172,8 +190,12 @@ export function showHint() {
   const fromSquare = document.querySelector('#board .square-' + from)
   if (fromSquare) fromSquare.style.background = '#74c0f7'
   setTimeout(() => { removeHighlights() }, 1500)
+  document.getElementById('status').innerHTML = took === 'free'
+    ? `💡 Dnešná nápoveda zadarmo. Ďalšie zo zásoby: ${hintsLeft()} 💡`
+    : `💡 Nápoveda zo zásoby — ostáva ${hintsLeft()} 💡`
   state.streak = 0
   updateStreak()
+  updateHintButton()
   saveAll()
 }
 

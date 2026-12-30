@@ -74,6 +74,16 @@ body:has(#adminTimeBadge) #guestBox { bottom: 134px; }
 #board { position: relative; }
 .ba-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
+/* ---------- 💡 nápovedy ---------- */
+.hp-card { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 10px 12px; border-radius: 14px; text-align: left; color: #fff;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(250, 204, 21, 0.12)); border: 1px solid rgba(125, 211, 252, 0.55); }
+.hp-ic { font-size: 30px; }
+.hp-txt { flex: 1; font-size: 14px; line-height: 1.35; }
+.hp-txt small { font-size: 12px; opacity: 0.85; }
+.hp-card .shop-btn { width: auto; white-space: nowrap; }
+.hp-big { display: inline-flex; align-items: baseline; gap: 2px; font-size: 40px; }
+.hp-big b { font-size: 22px; }
+
 /* ---------- 🚩 nahlásenie ---------- */
 #reportBtn { padding-left: 12px; padding-right: 12px; }
 .mx-modal.rp-modal { width: min(400px, calc(100vw - 24px)); text-align: left; color: #fff; background: linear-gradient(180deg, #1e293b, #0f172a); }

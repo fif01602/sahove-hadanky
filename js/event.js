@@ -16,6 +16,7 @@ import { checkAchievements } from './achievements.js'
 import { fireworkTabHtml, handleFireworkClick, afterFireworkRender, isFireworkReleased } from './firework.js'
 import { tradeTabHtml, handleTradeClick } from './xmas-trade.js'
 import { BOOST_PRICE, BOOST_MULT, buyBoost, boostLeft, fmtBoost } from './coin-boost.js'
+import { addHints, eventPackHtml, EVENT_PACK } from './hints.js'
 
 export const EVENT = {
   id: 'xmas2026',
@@ -177,6 +178,7 @@ function onModalClick(e) {
   else if (action === 'move') { moveKnight(parseInt(el.dataset.sq, 10)); return }
   else if (action === 'buy') buyItem(el.dataset.id)
   else if (action === 'boost') buyBoostClick()
+  else if (action === 'hints') buyHintPack()
   else if (action === 'use') useItem(el.dataset.id)
   else if (action === 'preview') { const it = itemById(el.dataset.id); if (it) previewEffect(it.value); return }
   renderEvent()
@@ -411,6 +413,7 @@ function shopHtml() {
     <p class="event-shop-note">Limitované veci sa dajú kúpiť <b>len počas eventu</b>. Kúpené ti ostanú navždy.</p>
     ${shopMessage ? `<div class="shop-message">${shopMessage}</div>` : ''}
     ${boostCardHtml()}
+    ${eventPackHtml({ attr: 'data-event="hints"', icon: '🎁', price: HINT_GIFTS, balance: state.giftCoins, pending: pendingBuyId === 'hints', cls: 'gifts' })}
     <div class="shop-grid">
       ${items.map(item => `
         <div class="shop-item rarity-event ${isUsed(item) ? 'is-equipped' : ''}">
@@ -439,6 +442,18 @@ function boostCardHtml() {
       </div>
       ${btn}
     </div>`
+}
+
+const HINT_GIFTS = 15 // 💡 balíček za 🎁
+function buyHintPack() {
+  if (!isEventActive() || state.giftCoins < HINT_GIFTS) return
+  if (pendingBuyId !== 'hints') { pendingBuyId = 'hints'; shopMessage = ''; return }
+  pendingBuyId = null
+  state.giftCoins -= HINT_GIFTS
+  addHints(EVENT_PACK)
+  shopMessage = `💡 +${EVENT_PACK} nápovied!`
+  saveAll()
+  soundAchievement()
 }
 
 function buyBoostClick() {

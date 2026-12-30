@@ -16,6 +16,7 @@ import { getEventItems, itemById, isOwned, itemPreviewHtml, isEquipped, equipIte
 import { applyBoardTheme } from './board-theme.js'
 import { checkAchievements } from './achievements.js'
 import { happyMult, times } from './happy-hour.js'
+import { addHints, eventPackHtml, EVENT_PACK } from './hints.js'
 
 export const VALENTIN = {
   id: 'valentin2027',
@@ -178,6 +179,7 @@ function onModalClick(e) {
   else if (action === 'play') startGame()
   else if (action === 'move') { moveBishop(parseInt(el.dataset.sq, 10)); return }
   else if (action === 'buy') buyItem(el.dataset.id)
+  else if (action === 'hints') buyHintPack()
   else if (action === 'use') useItem(el.dataset.id)
   else if (action === 'preview') { const it = itemById(el.dataset.id); if (it) previewEffect(it.value); return }
   renderModal()
@@ -393,6 +395,7 @@ function shopHtml() {
   return `
     <p class="event-shop-note">Limitované veci sa dajú kúpiť <b>len počas Valentína</b>. Kúpené ti ostanú navždy.</p>
     ${shopMessage ? `<div class="shop-message">${shopMessage}</div>` : ''}
+    ${eventPackHtml({ attr: 'data-val="hints"', icon: '💝', price: HINT_HEARTS, balance: v().hearts, pending: pendingBuyId === 'hints', cls: 'val-price' })}
     <div class="shop-grid">
       ${items.map(item => `
         <div class="shop-item rarity-event val-item ${isUsed(item) ? 'is-equipped' : ''}">
@@ -424,6 +427,19 @@ function buttonHtml(item) {
   if (v().hearts < item.price) return `<button class="shop-btn locked" disabled>💝 ${item.price}</button>`
   if (pendingBuyId === item.id) return `<button class="shop-btn confirm" data-val="buy" data-id="${item.id}">Kúpiť za ${item.price} 💝?</button>`
   return `<button class="shop-btn price val-price" data-val="buy" data-id="${item.id}">💝 ${item.price}</button>`
+}
+
+const HINT_HEARTS = 12 // 💡 balíček za 💝
+function buyHintPack() {
+  if (!isValentinActive() || v().hearts < HINT_HEARTS) return
+  if (pendingBuyId !== 'hints') { pendingBuyId = 'hints'; shopMessage = ''; return }
+  pendingBuyId = null
+  v().hearts -= HINT_HEARTS
+  addHints(EVENT_PACK)
+  shopMessage = `💡 +${EVENT_PACK} nápovied!`
+  saveAll()
+  soundAchievement()
+  renderBanner()
 }
 
 function buyItem(id) {
