@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/fasiangy.css">
   <link rel="stylesheet" href="css/live-timers.css">
   <link rel="stylesheet" href="css/play-extras.css">
+  <link rel="stylesheet" href="css/news.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
@@ -104,6 +105,7 @@
   <div id="silvBanner" hidden></div>
   <button id="resCard" data-action="openResolution" hidden></button>
   <button id="themeDayCard" data-action="playThemeDay" hidden></button>
+  <button id="newsCard" data-action="openNews" hidden></button>
   <button id="yearRecapPromo" data-action="openYearRecap" hidden><span>📊</span> Tvoj šachový rok 2026 je tu! <b>Pozri sa →</b></button>
   <button id="eventBanner" data-action="openEvent" hidden></button>
   <button id="mEventBanner" data-action="openMastersEvent" hidden></button>
@@ -208,6 +210,8 @@
   <div id="trackBackdrop" class="mx-backdrop" data-action="closeTrack"></div>
   <div id="reportBackdrop" class="mx-backdrop" data-action="closeReport"></div>
   <div id="rmBackdrop" class="mx-backdrop" data-action="closeRatingMilestone"></div>
+  <div id="newsBackdrop" class="mx-backdrop" data-action="closeNews"></div>
+  <div id="newsModal" class="glass mx-modal nw-modal" role="dialog" aria-label="Šachové noviny"></div>
   <div id="rmModal" class="glass mx-modal rm-modal" role="dialog" aria-label="Ratingový míľnik"></div>
   <div id="reportModal" class="glass mx-modal rp-modal" role="dialog" aria-label="Nahlásiť chybu v úlohe"></div>
   <div id="trackModal" class="glass mx-modal tk-modal" role="dialog" aria-label="Truhlica"></div>
@@ -279,6 +283,9 @@
       </button>
       <button id="petBtn" data-action="openPet" style="display:none">
         🐾 Maznáčik
+      </button>
+      <button id="newsBtn" data-action="openNews" style="display:none">
+        🗞️ Šachové noviny
       </button>
       <button id="seasonBtn" data-action="openSeason" style="display:none">
         🌟 Sezóna

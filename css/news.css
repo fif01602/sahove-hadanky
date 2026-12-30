@@ -1,0 +1,29 @@
+/* 🗞️ ŠACHOVÉ NOVINY — okno ako papierové noviny */
+#newsCard { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(560px, calc(100% - 24px)); margin: -4px auto 14px; padding: 8px 14px; border-radius: 14px;
+  color: #1c1917; background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #d6a957; font-size: 15px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+#newsCard[hidden] { display: none; }
+#newsCard > span { font-size: 22px; }
+#newsCard i { font-style: normal; font-size: 13px; opacity: 0.8; }
+
+.mx-modal.nw-modal { width: min(560px, calc(100vw - 20px)); padding: 14px; text-align: left; background: #3f2d1d; border-color: #a87b4f; }
+.nw-close { position: absolute; top: 8px; right: 10px; z-index: 2; padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+.nw-paper { padding: 16px 18px; border-radius: 6px; color: #1c1917; font-family: Georgia, 'Times New Roman', serif;
+  background: radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.6), transparent 60%), #f5ecd7; box-shadow: inset 0 0 40px rgba(120, 80, 30, 0.25); }
+.nw-mast { text-align: center; border-bottom: 3px double #1c1917; padding-bottom: 6px; margin-bottom: 10px; }
+.nw-title { font-size: 26px; font-weight: 900; letter-spacing: 2px; }
+.nw-issue { font-size: 12px; font-style: italic; border-top: 1px solid #1c1917; margin-top: 4px; padding-top: 3px; }
+.nw-head { margin: 4px 0 6px; font-size: 24px; line-height: 1.15; text-transform: uppercase; }
+.nw-lead p, .nw-item p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+.nw-lead p:first-child::first-letter { float: left; font-size: 38px; line-height: 0.9; margin: 2px 4px 0 0; font-weight: 900; }
+.nw-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 14px; margin: 10px 0; padding-top: 8px; border-top: 1px solid #1c1917; }
+.nw-item h3 { margin: 0 0 4px; font-size: 15px; }
+.nw-item + .nw-item { border-left: 1px solid rgba(28, 25, 23, 0.25); padding-left: 12px; }
+.nw-box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; padding: 7px 10px; border: 1px solid #1c1917; border-radius: 4px; font-size: 13px; background: rgba(255, 255, 255, 0.35); }
+.nw-box b { width: 100%; font-size: 14px; }
+.nw-puz { background: rgba(250, 204, 21, 0.25); }
+.nw-btn { padding: 5px 14px; font: bold 14px system-ui, sans-serif; border-radius: 8px; color: #fff; background: #1c1917; border: none; cursor: pointer; }
+.nw-arch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: #fde68a; }
+.nw-arch button { padding: 3px 10px; font-size: 12px; border-radius: 8px; }
+.nw-arch button.on { background: rgba(253, 230, 138, 0.35); border-color: #fde68a; }
+@media (max-width: 500px) { .nw-item + .nw-item { border-left: none; padding-left: 0; } .nw-title { font-size: 21px; } .nw-head { font-size: 20px; } }
+.adm-nwprev { max-height: 420px; overflow-y: auto; margin: 6px 0 8px; border-radius: 8px; }

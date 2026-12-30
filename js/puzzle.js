@@ -15,6 +15,7 @@ import { awardPuzzleCoins } from './coins.js'
 import { takeHint, hintsLeft, freeHintToday } from './hints.js'
 import { rollGolden, comboBreak, playBonus } from './play-bonus.js'
 import { raceSolved } from './live-race.js'
+import { newsSolved } from './news.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
@@ -415,6 +416,7 @@ export function onDrop(source, target) {
       const pb = playBonus(!state.hintTaken && !state.solutionShown && !state.mistakeTaken, coinsEarned) // ✨ zlatá úloha + 🔥 combo
       coinsEarned += pb.extra
       raceSolved() // 🏁 živé preteky
+      newsSolved() // 🗞️ úloha z novín
 
       recordSolveFeats()
       recordStreakSolve()

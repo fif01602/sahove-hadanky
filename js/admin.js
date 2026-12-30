@@ -26,6 +26,7 @@ import { SDAYS, dayKey, statIds, readStats } from './live-stats.js'
 import { normalizeCode, sha256, isBuiltInCode } from './promo.js'
 import { isAdminLogged, restoreAdmin, loginAdmin, logoutAdmin, saveLive, createCount, deleteCount, getCount, listReports, deleteReport } from './firebase.js'
 import { REASONS } from './report.js'
+import { paperHtml, published as newsPublished } from './news.js'
 
 const $ = id => document.getElementById(id)
 const isLocal = () => location.hostname === 'localhost' || location.hostname === '127.0.0.1'
@@ -34,7 +35,7 @@ const offset = () => parseInt(localStorage.getItem('adminTimeOffset'), 10) || 0
 
 let tab = isLocal() ? 'time' : 'happy'
 let busy = false
-const LIVE_TABS = ['happy', 'rel', 'msgs', 'codes', 'quests', 'boss', 'boost', 'timer', 'race', 'stats']
+const LIVE_TABS = ['happy', 'rel', 'msgs', 'codes', 'quests', 'boss', 'boost', 'timer', 'race', 'news', 'stats']
 let flash = ''
 let itemFilter = 'event'
 let tick = null
@@ -249,15 +250,20 @@ function onClick(e) {
   if (a === 'tprev') return timerShowPreview()
   if (a === 'tadd') return addTimer()
   if (a === 'raceadd') return addRace()
+  if (a === 'nwprev') return newsPreview()
+  if (a === 'nwreroll') { nwPuzzle = null; return newsPreview() }
+  if (a === 'nwadd') return addNews()
+  if (a === 'nwquick') return newsQuick(el)
   if (a === 'bossadd') return addBoss()
   if (a === 'boostadd') return addBoosts()
   if (a === 'boostdel') return saveData({ boosts: getSource(isAdminLogged()).boosts.filter(b => b.id !== el.dataset.id) }, '⏹ Boost vypnutý.')
   if (a === 'bosshp') return setBossHp(el.dataset.id)
-  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel' || a === 'repdel' || a === 'racedel') {
+  if (a === 'bossdel' || a === 'questdel' || a === 'codedel' || a === 'hhdel' || a === 'hhstop' || a === 'relnow' || a === 'relcancel' || a === 'ssdel' || a === 'ssstop' || a === 'timerdel' || a === 'repdel' || a === 'racedel' || a === 'nwdel') {
     if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = 'Naozaj?'; return }
     if (a === 'bossdel') return deleteBoss(el.dataset.id)
     if (a === 'questdel') return deleteQuest(el.dataset.id)
     if (a === 'repdel') return removeReport(el.dataset.id)
+    if (a === 'nwdel') return saveData({ news: (getSource(isAdminLogged()).news || []).filter(n => n.id !== el.dataset.id) }, '🗑️ Noviny zmazané.')
     if (a === 'racedel') return saveData({ races: (getSource(isAdminLogged()).races || []).filter(r => r.id !== el.dataset.id) }, '⏹ Preteky zrušené.')
     if (a === 'timerdel') return saveData({ timers: (getSource(isAdminLogged()).timers || []).filter(t => t.id !== el.dataset.id) }, '⏹ Timer zrušený.')
     if (a === 'codedel') return saveData({ codes: getSource(isAdminLogged()).codes.filter(c => c.hash !== el.dataset.id) }, '🗑️ Kód zrušený.')
@@ -286,7 +292,7 @@ function onClick(e) {
 // ---------- vykreslenie ----------
 
 function render() {
-  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['rel', '🌟 Sezóny'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['timer', '⏱️ Timer'], ['race', '🏁 Preteky'], ['stats', '📊 Hráči']]
+  const all = [['time', '⏰ Čas'], ['wallet', '💰 Peňaženka'], ['items', '🎁 Veci'], ['ach', '🏅 Úspechy'], ['reset', '🔄 Reset'], ['events', '📋 Eventy'], ['happy', '🎉 Hodinka'], ['rel', '🌟 Sezóny'], ['msgs', '💬 Správy'], ['codes', '🎟️ Kódy'], ['quests', '🎯 Questy'], ['boss', '⚔️ Bossovia'], ['boost', '⚡ Boosty'], ['timer', '⏱️ Timer'], ['race', '🏁 Preteky'], ['news', '🗞️ Noviny'], ['stats', '📊 Hráči']]
   const tabs = isLocal() ? all : all.filter(([id]) => LIVE_TABS.includes(id) || id === 'events')
   const focused = document.activeElement && document.activeElement.id
   // počas písania do políčka neprekresľuj (odpočet by zmazal rozpísaný text)
@@ -317,6 +323,7 @@ function tabHtml() {
   if (tab === 'boost') return boostHtml()
   if (tab === 'timer') return timerTabHtml()
   if (tab === 'race') return raceTabHtml()
+  if (tab === 'news') return newsTabHtml()
   if (tab === 'stats') return statsHtml()
   return eventsHtml()
 }
@@ -829,8 +836,8 @@ async function saveData(changes, okMsg) {
   if (busy) return false
   if (live && offset()) { fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).'); return false }
   if (live && !isLiveReady()) { fail('❌ Živé dáta sa ešte nenačítali. Skús to o chvíľu.'); return false } // inak by sme ich prepísali
-  const { hours, releases, messages, codes, quests, bosses, boosts, seasons = [], timers = [], races = [], statsUntil = '' } = getSource(live)
-  const body = { hours, releases, messages, codes, quests, bosses, boosts, seasons, timers, races, statsUntil, ...changes }
+  const { hours, releases, messages, codes, quests, bosses, boosts, seasons = [], timers = [], races = [], news = [], statsUntil = '' } = getSource(live)
+  const body = { hours, releases, messages, codes, quests, bosses, boosts, seasons, timers, races, news, statsUntil, ...changes }
   busy = true
   try {
     if (live) await saveLive(body)
@@ -1340,6 +1347,95 @@ async function addRace() {
   const old = getSource(live).races || []
   if (live) old.forEach(x => deleteCount(x.id).catch(() => {}))
   saveData({ races: [r] }, `🏁 Preteky bežia! Úloha ${r.rating}, do ${fmt(new Date(r.end)).slice(-8, -3)}.`)
+}
+
+// ---------- 🗞️ noviny ----------
+
+const NW_ICONS = ['📰', '🎉', '🐉', '🏛️', '🏆', '🎁', '⚔️', '🧩', '🌟', '📅', '🔥', '🎭', '💘', '🛠️']
+let nwPuzzle = null // úloha pre náhľad aj vydanie (rovnaká)
+
+function newsTabHtml() {
+  const live = isAdminLogged()
+  if (!live && !isLocal()) return loginHtml()
+  const all = (getSource(live).news || []).slice().sort((a, b) => msOf(b.at) - msOf(a.at))
+  const pub = newsPublished(all)
+  const num = id => (pub.find(x => x.id === id) || {}).no
+  const art = i => `<div class="adm-row">
+      <label class="adm-lbl">Ikona <select id="admNwI${i}">${NW_ICONS.map(x => `<option>${x}</option>`).join('')}</select></label>
+      <label class="adm-lbl">Nadpis článku ${i} <input id="admNwT${i}" maxlength="50" placeholder="${i === 1 ? 'Drak padol!' : 'nemusí byť'}"></label></div>
+    <textarea id="admNwX${i}" class="adm-textarea" rows="2" maxlength="400" placeholder="Text článku ${i}…"></textarea>`
+  return `
+    ${liveHead(live)}
+    <p class="adm-small">Napíš noviny, pozri si 👀 náhľad a vydaj ich. Číslo, dátum a „📅 Čo príde“ doplní hra sama.</p>
+    <label class="adm-lbl">Hlavný titulok <input id="admNwHead" maxlength="60" placeholder="Exploring Masters je tu!"></label>
+    <textarea id="admNwText" class="adm-textarea" rows="4" maxlength="1200" placeholder="Hlavný článok… (nový riadok = nový odsek)"></textarea>
+    ${art(1)}${art(2)}${art(3)}
+    <label class="adm-lbl">💡 Tip týždňa <input id="admNwTip" maxlength="160" placeholder="nemusí byť"></label>
+    <div class="adm-row">
+      <label class="adm-lbl">🧩 Úloha z novín <select id="admNwPuz"><option value="">bez úlohy</option>${Object.entries(RACE_LEVELS).map(([id, l]) => `<option value="${id}" ${id === 'medium' ? 'selected' : ''}>${l[0]}</option>`).join('')}</select></label>
+      <label class="adm-lbl">Vyjdú <input type="datetime-local" id="admNwAt" value="${toInput(new Date())}"></label>
+    </div>
+    <div class="adm-quick"><button data-adm="nwquick" data-when="now">hneď</button><button data-adm="nwquick" data-when="5">piatok 18:00</button><button data-adm="nwquick" data-when="0">nedeľa 18:00</button></div>
+    <button class="adm-wide" data-adm="nwprev">👀 Náhľad</button>
+    <div id="admNwPrev"></div>
+    <h3>Vydané a naplánované</h3>
+    ${all.map(n => `<div class="adm-ev ${msOf(n.at) > Date.now() ? 'wait' : 'done'}"><span>🗞️ ${num(n.id) ? 'č. ' + num(n.id) + ' · ' : ''}${escapeHtml(n.head)}<br><small>${msOf(n.at) > Date.now() ? 'vyjde ' : 'vyšli '}${fmt(new Date(n.at)).slice(0, -3)}${n.puzzle ? ' · 🧩 úloha' : ''}</small></span>
+      <small><button class="adm-x" data-adm="nwdel" data-id="${escapeHtml(n.id)}">✕</button></small></div>`).join('') || '<p class="adm-small">Zatiaľ žiadne.</p>'}`
+}
+
+function newsQuick(el) {
+  const d = new Date()
+  if (el.dataset.when !== 'now') {
+    const want = parseInt(el.dataset.when, 10)
+    d.setHours(18, 0, 0, 0)
+    while (d.getDay() !== want || d <= new Date()) d.setDate(d.getDate() + 1)
+  }
+  $('admNwAt').value = toInput(d)
+  $('admNwPrev').innerHTML = ''
+}
+
+function readNews() {
+  const head = $('admNwHead').value.trim(), text = $('admNwText').value.trim()
+  if (!head || !text) { fail('❌ Napíš hlavný titulok aj hlavný článok.'); return null }
+  const at = new Date($('admNwAt').value)
+  if (isNaN(at)) { fail('❌ Zlý čas vydania.'); return null }
+  const items = [1, 2, 3].map(i => ({ icon: $('admNwI' + i).value, title: $('admNwT' + i).value.trim(), text: $('admNwX' + i).value.trim() })).filter(x => x.title && x.text)
+  const lvl = $('admNwPuz').value
+  let puzzle = null
+  if (lvl) {
+    if (!nwPuzzle || nwPuzzle.lvl !== lvl) {
+      const [, lo, hi] = RACE_LEVELS[lvl]
+      const pool = (state.allPuzzles || []).filter(p => { const r = parseInt(p.rating, 10); return r >= lo && r <= hi && Array.isArray(p.moves) })
+      if (!pool.length) { fail('❌ Úlohy sa ešte nenačítali. Skús o chvíľu.'); return null }
+      const p = pool[Math.floor(Math.random() * pool.length)]
+      nwPuzzle = { lvl, fen: p.fen, moves: p.moves, rating: parseInt(p.rating, 10) || 0, theme: p.theme || '' }
+    }
+    const { lvl: _, ...pz } = nwPuzzle
+    puzzle = pz
+  }
+  const now = Date.now()
+  return { id: 'n' + now.toString(36), at: toSec(at.getTime() < now ? new Date(now) : at), head, text, items, tip: $('admNwTip').value.trim(), puzzle }
+}
+
+function newsPreview() {
+  const n = readNews()
+  if (!n) return
+  const pub = newsPublished((getSource(isAdminLogged()).news || []).concat(n), msOf(n.at) + 1000)
+  n.no = (pub.find(x => x.id === n.id) || {}).no
+  $('admNwPrev').innerHTML = `<p class="adm-small">Takto ich uvidia hráči:</p>
+    <div class="adm-nwprev">${paperHtml(n, { preview: true })}</div>
+    ${n.puzzle ? '<button data-adm="nwreroll">🎲 Iná úloha</button>' : ''}
+    <button class="adm-wide" data-adm="nwadd">✅ ${msOf(n.at) > Date.now() + 60000 ? 'Naplánovať na ' + fmt(new Date(n.at)).slice(0, -3) : isAdminLogged() ? 'Vydať všetkým' : 'Vydať na skúšku'}</button>`
+}
+
+function addNews() {
+  const n = readNews()
+  if (!n) return
+  if (isAdminLogged() && offset()) return fail('❌ Máš posunutý čas. Najprv ho vráť na skutočný (karta Čas).')
+  if (!isAdminLogged()) n.test = true
+  const old = (getSource(isAdminLogged()).news || []).slice().sort((a, b) => msOf(a.at) - msOf(b.at)).slice(-19) // najviac 20 čísel
+  nwPuzzle = null
+  saveData({ news: old.concat(n) }, msOf(n.at) > Date.now() + 60000 ? `🗞️ Noviny naplánované na ${fmt(new Date(n.at)).slice(0, -3)}.` : '🗞️ Noviny vyšli!')
 }
 
 // ---------- ⏱️ timer ----------

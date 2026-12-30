@@ -33,6 +33,7 @@ import { setBoosts, liveBoost } from './live-boosts.js'
 import { setSeasons } from './season.js'
 import { setTimers } from './live-timers.js'
 import { setRaces } from './live-race.js'
+import { setNews } from './news.js'
 import { setStatsUntil } from './live-stats.js'
 import { watchLive } from './firebase.js'
 
@@ -62,7 +63,7 @@ let remote = []      // hodinky, ktoré práve platia (Firebase, inak happy-hour
 let remoteReleases = {} // 🚀 { idUpdatu: čas vydania } — viď releases.js
 let cloudReady = false // už prišla odpoveď z Firebase?
 let cloud = null     // { hours, releases } z Firebase; null = nepripojené alebo prázdne
-let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [], timers: [], races: [] } // happy-hour.json
+let file = { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [], timers: [], races: [], news: [] } // happy-hour.json
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1'
 let giftNote = ''    // čo hráč práve dostal (ukáže sa v banneri)
 let tick = null
@@ -82,6 +83,7 @@ const clean = data => ({
   seasons: Array.isArray(data.seasons) ? data.seasons.filter(x => x && x.id && x.start && x.end) : [],
   timers: Array.isArray(data.timers) ? data.timers.filter(x => x && x.id && x.at) : [],
   races: Array.isArray(data.races) ? data.races.filter(x => x && x.id && x.fen) : [],
+  news: Array.isArray(data.news) ? data.news.filter(x => x && x.id && x.at) : [],
   statsUntil: String(data.statsUntil || ''), // 📊 dokedy sú pripravené počítadlá (live-stats.js)
 })
 
@@ -97,6 +99,7 @@ function apply() {
   setSeasons(both('seasons'))
   setTimers(both('timers'))
   setRaces(both('races'))
+  setNews(both('news'))
   if (cloud) setStatsUntil(cloud.statsUntil)
   remoteReleases = { ...file.releases, ...(cloud ? cloud.releases : {}) }
   setReleaseTimes(remoteReleases)
@@ -461,7 +464,7 @@ export async function initHappyHour() {
 // pre admin panel
 export function getRemoteReleases() { return { ...remoteReleases } }
 export const isLiveReady = () => cloudReady
-export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [], timers: [], races: [] } : file }
+export function getSource(live) { return live ? cloud || { hours: [], releases: {}, messages: [], codes: [], quests: [], bosses: [], boosts: [], seasons: [], timers: [], races: [], news: [] } : file }
 export const getLiveCodes = () => both('codes') // pre promo.js
 export async function reloadHappyHours() { await load(); render() }
 export const describeHour = h => hourText(normalize(h))
