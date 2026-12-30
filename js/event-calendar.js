@@ -18,6 +18,7 @@ export const CALENDAR = [
   { icon: '🌸', name: 'Jarná záhrada', start: '2027-02-16T20:00:00', end: '2027-03-14T20:00:00' },
   { icon: '🐣', name: 'Veľká noc', start: '2027-03-14T20:00:00', end: '2027-04-05T20:00:00' },
   { icon: '🗺️', name: 'Šachová výprava', start: '2027-04-05T20:00:00', note: 'termín sa môže posunúť' },
+  { icon: '🌍', name: 'Deň Zeme — spoločný les', kind: 'Mini event', start: '2027-04-22T00:00:00', end: '2027-04-26T00:00:00', endLabel: '25. 4. 2027' },
 ]
 
 let tick = null
