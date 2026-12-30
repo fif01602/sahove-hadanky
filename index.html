@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="css/live-timers.css">
   <link rel="stylesheet" href="css/play-extras.css">
   <link rel="stylesheet" href="css/news.css">
+  <link rel="stylesheet" href="css/profiles.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
@@ -165,6 +166,7 @@
       <button data-action="openShop" data-tab="promo">🎟️ Promo kód</button>
       <button data-action="startTour">❓ Návod</button>
       <button id="teacherBtn" data-action="openTeacher" style="display:none">👩‍🏫 Režim učiteľa</button>
+      <button data-action="openProfiles">👥 Profily a PIN</button>
       <button id="backupBtn" data-action="openBackup" style="display:none">💾 Záloha profilu</button>
       <button id="classBtn" data-action="openClass" style="display:none">🏫 Triedne výzvy</button>
       <button id="adminBtn" data-action="openAdmin" style="display:none">🛠️ Admin</button>
@@ -211,6 +213,8 @@
   <div id="reportBackdrop" class="mx-backdrop" data-action="closeReport"></div>
   <div id="rmBackdrop" class="mx-backdrop" data-action="closeRatingMilestone"></div>
   <div id="newsBackdrop" class="mx-backdrop" data-action="closeNews"></div>
+  <div id="profilesBackdrop" class="mx-backdrop" data-action="closeProfiles"></div>
+  <div id="profilesModal" class="glass mx-modal pr-modal" role="dialog" aria-label="Profily"></div>
   <div id="newsModal" class="glass mx-modal nw-modal" role="dialog" aria-label="Šachové noviny"></div>
   <div id="rmModal" class="glass mx-modal rm-modal" role="dialog" aria-label="Ratingový míľnik"></div>
   <div id="reportModal" class="glass mx-modal rp-modal" role="dialog" aria-label="Nahlásiť chybu v úlohe"></div>

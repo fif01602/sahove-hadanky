@@ -17,7 +17,8 @@ const MAX_FILE = 10 * 1024 * 1024
 
 // Patrí k zariadeniu alebo k testovaniu, nie k hráčovi — nezálohuje sa a pri načítaní sa nemení.
 const SKIP = new Set(['adminTimeOffset', 'adminDevice', 'adminCodeNames', 'liveMsgSeen', 'statsDay', 'statsPend', 'mastersUnlockAll', 'releasedUpdates', 'releaseTimes', LAST_KEY, 'skipgc'])
-const isSkipped = k => SKIP.has(k) || k.endsWith('Preview')
+// 'profiles' a 'profileData:…' = ostatné profily na zariadení (profiles.js) — do zálohy nepatria
+export const isSkipped = k => SKIP.has(k) || k.endsWith('Preview') || k === 'profiles' || k.startsWith('profileData:')
 
 const $ = id => document.getElementById(id)
 let pending = null // overená záloha, ktorá čaká na potvrdenie

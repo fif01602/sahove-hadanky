@@ -1,0 +1,21 @@
+/* 👥 PROFILY + 🔒 PIN */
+.mx-modal.pr-modal { width: min(400px, calc(100vw - 24px)); text-align: left; color: #fff; background: linear-gradient(180deg, #1e3a5f, #0f172a); }
+.mx-modal.pr-modal.pr-locked, .mx-backdrop.pr-locked { z-index: 2000; }
+.mx-backdrop.pr-locked { background: rgba(2, 6, 23, 0.96); }
+.pr-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.pr-head h2 { font-size: 20px; }
+.pr-close { padding: 3px 10px; font-size: 14px; border-radius: 10px; }
+.pr-intro { margin-bottom: 10px; font-size: 14px; line-height: 1.45; }
+.pr-note { font-size: 12px; opacity: 0.75; }
+.pr-msg { margin-bottom: 10px; padding: 7px 10px; border-radius: 10px; font-size: 13px; background: rgba(255, 255, 255, 0.1); }
+.pr-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); border: 1px solid transparent; }
+.pr-row.on { border-color: #7dd3fc; background: rgba(125, 211, 252, 0.12); }
+.pr-ic { font-size: 28px; }
+.pr-name { flex: 1; display: flex; flex-direction: column; }
+.pr-name small { font-size: 11px; color: #7dd3fc; }
+.pr-row button { padding: 5px 10px; font-size: 13px; border-radius: 10px; }
+.pr-go { background: rgba(34, 197, 94, 0.3); border-color: #86efac; }
+.pr-wide { display: block; width: 100%; margin-top: 8px; padding: 9px; font-size: 15px; font-weight: bold; }
+.pr-link { display: block; margin: 8px auto 0; padding: 4px 10px; font-size: 13px; background: none; border: none; box-shadow: none; text-decoration: underline; opacity: 0.85; }
+.pr-input, .pr-pin { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; font-size: 16px; color: #fff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25); }
+.pr-pin { font-size: 28px; letter-spacing: 12px; text-align: center; }

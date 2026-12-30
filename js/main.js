@@ -47,6 +47,7 @@ import { initThemeDay, playThemeDay } from './theme-day.js'
 import { initRace, playRace } from './live-race.js'
 import { initRatingMilestones, closeRatingMilestone } from './rating-milestones.js'
 import { initNews, openNews, closeNews } from './news.js'
+import { initProfiles, openProfiles, closeProfiles } from './profiles.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -153,6 +154,8 @@ const actions = {
   playRace,
   closeRatingMilestone,
   openNews,
+  openProfiles,
+  closeProfiles,
   closeNews,
   closeReport,
   closeFasiangy,
@@ -301,6 +304,7 @@ initThemeDay()
 initRace()
 initRatingMilestones()
 initNews()
+initProfiles()
 initAdmin()
 initHappyHour()
 initCoinBoost()

@@ -95,6 +95,7 @@ function renderProfilePage() {
 
     <div class="pf-actions">
       <button data-profile="shop">🛒 Obchod a úprava profilu</button>
+      <button data-action="openProfiles">👥 Prepnúť profil</button>
     </div>
 
     <h3 class="pf-section">📊 Štatistiky</h3>
