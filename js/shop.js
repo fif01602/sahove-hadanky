@@ -144,6 +144,11 @@ const ITEMS = [
   { id: 'icon_silv_2027', type: 'icon', name: 'Silvester 2027',   value: '🥂', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_silv_fire', type: 'icon', name: 'Ohňostrojár',      value: '🎆', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_goal_2027', type: 'icon', name: 'Predsavzatie 2027', value: '🎯', price: null, currency: 'coins', rarity: 'event', event: 'predsavzatie' },
+  // 📈 ratingové míľniky (rating-milestones.js) — nedajú sa kúpiť
+  { id: 'icon_rating_1200', type: 'icon', name: 'Bronzový šachista',  value: '🥉', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
+  { id: 'icon_rating_1600', type: 'icon', name: 'Strieborný šachista', value: '🥈', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
+  { id: 'icon_rating_2000', type: 'icon', name: 'Zlatý šachista',     value: '🥇', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
+  { id: 'icon_rating_2500', type: 'icon', name: 'Diamantový šachista', value: '💠', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
   { id: 'icon_track_gold', type: 'icon', name: 'Lovec truhlíc',    value: '🗝️', price: null, currency: 'coins', rarity: 'event', event: 'track' },
 
   // LIMITOVANÉ (🎡 Koleso šťastia) — len z 🍀 jackpotu na kolese

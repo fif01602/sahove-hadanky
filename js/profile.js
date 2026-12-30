@@ -6,6 +6,7 @@ import { state, saveAll } from './state.js'
 import { ACHIEVEMENTS, ACHIEVEMENT_LEVELS, renderAchievements, getTitles } from './achievements.js'
 import { avatarHtml, nameHtml, titleHtml, getItemsOfType, isOwned, equipItem, openShop, renderProfile, RARITIES, piecesPreviewHtml } from './shop.js'
 import { treeViewHtml, hasDecoratedTree } from './xmas-tree.js'
+import { milestoneProfileHtml } from './rating-milestones.js'
 import { PUZZLE_THEMES } from './puzzle-filters.js'
 
 const MIN_THEME_ATTEMPTS = 3 // menej pokusov = málo dát na hodnotenie
@@ -110,6 +111,8 @@ function renderProfilePage() {
       ${statHtml('🪙', 'Zarobené mince', state.coinsEarnedTotal, 'teraz ' + state.coins)}
       ${statHtml('💎', 'Zarobené diamanty', state.diamondsEarnedTotal, 'teraz ' + state.diamonds)}
     </div>
+
+    ${milestoneProfileHtml()}
 
     <h3 class="pf-section">🏅 Osobné rekordy</h3>
     <div class="pf-stats">

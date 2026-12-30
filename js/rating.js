@@ -1,5 +1,6 @@
 import { state, saveAll } from './state.js'
 import { checkAchievements } from './achievements.js'
+import { checkRatingMilestones } from './rating-milestones.js'
 
 export function calcElo(playerRating, puzzleRating, won) {
   const K = 32
@@ -27,6 +28,7 @@ export function updatePlayerRating(won, gainFactor = 1) {
     sign + change + '</span>'
   saveAll()
   checkAchievements()
+  checkRatingMilestones() // 📈 oslava pri 1100, 1200, …
 }
 
 export function toggleGraph() {

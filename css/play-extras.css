@@ -84,6 +84,27 @@ body:has(#adminTimeBadge) #guestBox { bottom: 134px; }
 .hp-big { display: inline-flex; align-items: baseline; gap: 2px; font-size: 40px; }
 .hp-big b { font-size: 22px; }
 
+/* ---------- 📈 ratingové míľniky ---------- */
+.mx-modal.rm-modal { width: min(380px, calc(100vw - 24px)); text-align: center; color: #fff; background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.35), transparent 60%), linear-gradient(180deg, #312e81, #1e1b4b); border-color: rgba(250, 204, 21, 0.6); }
+.rm-big { font-size: 64px; animation: rmPop 0.8s ease-out; }
+.rm-modal h2 { margin: 4px 0; font-size: 28px; color: #fde047; text-shadow: 0 0 16px rgba(250, 204, 21, 0.6); }
+.rm-sub { margin-bottom: 10px; font-size: 14px; opacity: 0.9; }
+.rm-list { display: grid; gap: 6px; margin-bottom: 10px; }
+.rm-list div { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); text-align: left; font-size: 14px; }
+.rm-list b { min-width: 44px; color: #fde047; }
+.rm-next { margin-bottom: 12px; font-size: 13px; opacity: 0.85; }
+.rm-ok { padding: 9px 26px; font-size: 15px; font-weight: bold; }
+@keyframes rmPop { 0% { transform: scale(0.3) rotate(-20deg); } 60% { transform: scale(1.2) rotate(6deg); } 100% { transform: scale(1); } }
+.rm-prof { margin-bottom: 14px; }
+.rm-bar { position: relative; height: 22px; border-radius: 99px; overflow: hidden; background: rgba(255, 255, 255, 0.12); }
+.rm-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #facc15); }
+.rm-bar em { position: relative; display: block; font-size: 12px; font-style: normal; font-weight: bold; line-height: 22px; text-align: center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.rm-pnext { margin: 6px 0 8px; font-size: 13px; opacity: 0.85; }
+.rm-medals { display: flex; justify-content: center; gap: 10px; }
+.rm-medal { display: flex; flex-direction: column; align-items: center; font-size: 28px; opacity: 0.3; filter: grayscale(1); }
+.rm-medal.on { opacity: 1; filter: none; }
+.rm-medal small { font-size: 11px; }
+
 /* ---------- 🚩 nahlásenie ---------- */
 #reportBtn { padding-left: 12px; padding-right: 12px; }
 .mx-modal.rp-modal { width: min(400px, calc(100vw - 24px)); text-align: left; color: #fff; background: linear-gradient(180deg, #1e293b, #0f172a); }

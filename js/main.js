@@ -45,6 +45,7 @@ import { initArrows } from './board-arrows.js'
 import { initReport, openReport, closeReport } from './report.js'
 import { initThemeDay, playThemeDay } from './theme-day.js'
 import { initRace, playRace } from './live-race.js'
+import { initRatingMilestones, closeRatingMilestone } from './rating-milestones.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -149,6 +150,7 @@ const actions = {
   openReport,
   playThemeDay,
   playRace,
+  closeRatingMilestone,
   closeReport,
   closeFasiangy,
   openAdmin,
@@ -294,6 +296,7 @@ initArrows()
 initReport()
 initThemeDay()
 initRace()
+initRatingMilestones()
 initAdmin()
 initHappyHour()
 initCoinBoost()
