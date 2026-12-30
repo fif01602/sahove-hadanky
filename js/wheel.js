@@ -8,7 +8,8 @@ import { getTodayString } from './utils.js'
 import { onRelease, isReleased } from './releases.js'
 import { activeHappyHour } from './happy-hour.js'
 import { addCoins, addDiamonds, exchangeBalances } from './coins.js'
-import { giveCard } from './album.js'
+import { giveCard, ownedCount } from './album.js'
+import { ALL_CARDS } from './album-data.js'
 import { isEventActive } from './event.js'
 import { isValentinActive } from './valentin.js'
 import { itemById, renderProfile } from './shop.js'
@@ -82,7 +83,9 @@ function grant(slice) {
     case 'c100': addCoins(100); return '🪙 100 mincí'
     case 'd3': addDiamonds(3, true); return '💎 3 diamanty'
     case 'd10': addDiamonds(10, true); return '💎 10 diamantov'
-    case 'card': giveCard('🎡 Z kolesa šťastia'); return '🃏 karta do albumu'
+    case 'card':
+      if (ownedCount() === ALL_CARDS.length) { addCoins(50); return '🪙 50 mincí (album máš plný)' } // 🃏 plný album = karty nepadajú
+      giveCard('🎡 Z kolesa šťastia'); return '🃏 karta do albumu'
     case 'tick':
       if (isEventActive() || isValentinActive()) {
         state.eventTickets = Math.max(state.eventTickets, 5); state.eventTicketRefillAt = 0

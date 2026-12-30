@@ -2,6 +2,7 @@
 // Karty padajú: ~každá 5. čisto vyriešená úloha (prvé vyriešenie, bez nápovedy/chyby),
 // 1 karta za dokončenú dennú výzvu, 1 karta za odohraný Týždenný turnaj,
 // a z balíčkov (🪙 / 💎). Duplikáty sa rovno menia na mince.
+// Keď je album plný, karty už nepadajú a balíčky sa nedajú kúpiť (žiadne ďalšie duplikáty).
 // Dokončená sada → 💎, celý album → 💎 + titul Zberateľ (achievement).
 
 import { state, saveAll } from './state.js'
@@ -89,14 +90,16 @@ function checkSets() {
 // ---------- karty z hry (volajú iné moduly) ----------
 
 // Po čistom prvom vyriešení úlohy (puzzle.js) — šanca na kartu.
+const albumFull = () => ownedCount() === ALL_CARDS.length
+
 export function rollPuzzleDrop() {
-  if (!isAlbumReleased() || Math.random() >= PUZZLE_DROP_CHANCE * happyMult('cards')) return // 🎉 2× počas šťastnej hodinky
+  if (!isAlbumReleased() || albumFull() || Math.random() >= PUZZLE_DROP_CHANCE * happyMult('cards')) return // 🎉 2× počas šťastnej hodinky
   giveCard('🧩 Za vyriešenú úlohu')
 }
 
 // Istá karta (denná výzva, turnaj…).
 export function giveCard(source) {
-  if (!isAlbumReleased()) return
+  if (!isAlbumReleased() || albumFull()) return
   const { results, notes } = grantCards(1)
   showToast(results[0], source, notes)
   updateAlbumButton()
@@ -159,7 +162,7 @@ export function albumShopHtml() {
   return `
     <div class="freezer-card">
       <div class="alb-shop-cards">${PACKS.map(p => `<span>${p.icon}</span>`).join('')}</div>
-      <p class="freezer-text">Balíčky kariet do <b>🃏 Albumu kariet</b> — máš ${ownedCount()}/${ALL_CARDS.length} kariet.</p>
+      <p class="freezer-text">Balíčky kariet do <b>🃏 Albumu kariet</b> — máš ${ownedCount()}/${ALL_CARDS.length} kariet.${albumFull() ? ' 👑 Album je plný, balíčky už netreba.' : ''}</p>
       ${PACKS.map(p => `<p class="freezer-text">${p.icon} <b>${p.name}</b> — ${p.desc} · ${p.currency === 'coins' ? '🪙' : '💎'} ${p.price}</p>`).join('')}
       <button class="shop-btn price coins" data-action="openAlbum" data-arg="packs">🃏 Otvoriť balíčky</button>
     </div>`
@@ -222,6 +225,8 @@ function albumHtml() {
 
 function packsHtml() {
   const bal = { coins: state.coins, diamonds: state.diamonds }
+  if (albumFull()) return `<p class="mx-intro">👑 <b>Máš plný album!</b> Všetkých ${ALL_CARDS.length} kariet je tvojich, takže karty už nepadajú a balíčky netreba kupovať.</p>
+    <p class="alb-balance">Otvorených balíčkov: ${state.albumPacksOpened}</p>`
   return `
     <p class="mx-intro">V balíčku sú 3 náhodné karty. Duplikát sa rovno zmení na mince
       (${Object.values(CARD_RARITIES).map(r => `${r.icon} ${r.dupCoins}`).join(' · ')} 🪙).</p>
@@ -279,7 +284,7 @@ function renderReveal(m) {
 
 function buyPack(id) {
   const p = PACKS.find(x => x.id === id)
-  if (!p) return
+  if (!p || albumFull()) return
   const bal = p.currency === 'coins' ? state.coins : state.diamonds
   if (bal < p.price) return
   if (pendingPack !== id) { pendingPack = id; return } // prvý klik = potvrdenie
