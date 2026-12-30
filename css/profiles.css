@@ -19,3 +19,4 @@
 .pr-link { display: block; margin: 8px auto 0; padding: 4px 10px; font-size: 13px; background: none; border: none; box-shadow: none; text-decoration: underline; opacity: 0.85; }
 .pr-input, .pr-pin { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px; font-size: 16px; color: #fff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25); }
 .pr-pin { font-size: 28px; letter-spacing: 12px; text-align: center; }
+.pr-kid { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; font-size: 13px; line-height: 1.35; cursor: pointer; }

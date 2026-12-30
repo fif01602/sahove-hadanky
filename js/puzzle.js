@@ -170,7 +170,8 @@ export function showTheme() {
 function updateHintButton() {
   const btn = document.getElementById('hintBtn')
   if (!btn) return
-  const t = freeHintToday() ? '💡 Nápoveda (zadarmo)' : `💡 Nápoveda (${hintsLeft()})`
+  const word = document.body.classList.contains('kid-mode') ? '💡 Pomoc' : '💡 Nápoveda' // 🧒 detský režim
+  const t = freeHintToday() ? `${word} (zadarmo)` : `${word} (${hintsLeft()})`
   if (btn.textContent !== t) btn.textContent = t
 }
 setInterval(updateHintButton, 1000)

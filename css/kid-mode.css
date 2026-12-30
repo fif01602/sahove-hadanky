@@ -1,0 +1,26 @@
+/* 🧒 DETSKÝ REŽIM (js/kid-mode.js) — väčšie tlačidlá, menej vecí na obrazovke */
+
+/* hlavná stránka: preč s kartami a ovládaním pre pokročilých */
+body.kid-mode #tipCard, body.kid-mode #themeDayCard, body.kid-mode #newsCard, body.kid-mode #yearRecapPromo,
+body.kid-mode #traderBtn, body.kid-mode #traderPanel, body.kid-mode #calendarBtn, body.kid-mode #liveTimerCorner,
+body.kid-mode #difficultyRow, body.kid-mode #themeRow, body.kid-mode #reportBtn, body.kid-mode #favoriteBtn,
+body.kid-mode #normalActions [data-action="flipBoard"], body.kid-mode #guestBox, body.kid-mode #theme { display: none !important; }
+
+/* menu 🎮 Hry: len jednoduché režimy */
+body.kid-mode #survivalBtn, body.kid-mode #trainingBtn, body.kid-mode #blunderBtn, body.kid-mode #duelBtn,
+body.kid-mode #tourneyBtn, body.kid-mode #newsBtn, body.kid-mode #seasonBtn, body.kid-mode #installBtn,
+body.kid-mode #inviteBtn, body.kid-mode #yearRecapBtn, body.kid-mode #bossBtn, body.kid-mode #mastersBtn { display: none !important; }
+
+/* Menu: bez resetu štatistík a učiteľských vecí */
+body.kid-mode [data-action="resetStats"], body.kid-mode #teacherBtn, body.kid-mode #classBtn { display: none !important; }
+
+/* väčšie a priateľskejšie */
+body.kid-mode #normalActions { gap: 12px; }
+body.kid-mode #normalActions button { padding: 14px 24px; font-size: 20px; font-weight: bold; border-radius: 18px; }
+body.kid-mode #hintBtn { background: rgba(250, 204, 21, 0.3); border-color: #fde047; }
+body.kid-mode [data-action="nextPuzzle"] { background: rgba(34, 197, 94, 0.35); border-color: #86efac; }
+body.kid-mode #status { font-size: 18px; font-weight: bold; }
+body.kid-mode #wallet { font-size: 1.15em; }
+body.kid-mode #gamesMenuPanel button, body.kid-mode #menuPanel button { padding: 12px 16px; font-size: 17px; border-radius: 14px; }
+body.kid-mode #gamesMenuToggle, body.kid-mode #menuToggle { padding: 10px 16px; font-size: 18px; }
+body.kid-mode #board-wrapper { max-width: 540px; }

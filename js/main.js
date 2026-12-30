@@ -48,6 +48,7 @@ import { initRace, playRace } from './live-race.js'
 import { initRatingMilestones, closeRatingMilestone } from './rating-milestones.js'
 import { initNews, openNews, closeNews } from './news.js'
 import { initProfiles, openProfiles, closeProfiles } from './profiles.js'
+import { initKidMode, toggleKidMode } from './kid-mode.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -155,6 +156,7 @@ const actions = {
   closeRatingMilestone,
   openNews,
   openProfiles,
+  toggleKidMode,
   closeProfiles,
   closeNews,
   closeReport,
@@ -305,6 +307,7 @@ initRace()
 initRatingMilestones()
 initNews()
 initProfiles()
+initKidMode()
 initAdmin()
 initHappyHour()
 initCoinBoost()

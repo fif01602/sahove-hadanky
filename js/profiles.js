@@ -81,7 +81,7 @@ function switchTo(id) {
   location.reload()
 }
 
-function addProfile(name) {
+function addProfile(name, kid = false) {
   const m = load()
   name = name.trim().slice(0, 20)
   if (!name) { msg = '❌ Napíš meno.'; return render() }
@@ -89,7 +89,7 @@ function addProfile(name) {
   const id = 'p' + Date.now().toString(36)
   m.list.push({ id, name, icon: '♟', pin: '' })
   save(m)
-  localStorage.setItem(DATA + id, JSON.stringify({ profileName: name }))
+  localStorage.setItem(DATA + id, JSON.stringify({ profileName: name, ...(kid ? { kidMode: '1' } : {}) }))
   switchTo(id)
 }
 
@@ -128,6 +128,7 @@ function pinPad(title, sub, action, extra = '') {
 function bodyHtml() {
   if (view === 'new') return `<p class="pr-intro">Nový profil začína od nuly (dostane aj darčeky pre nováčikov).</p>
     <input id="prName" class="pr-input" maxlength="20" placeholder="Meno, napr. Ema">
+    <label class="pr-kid"><input type="checkbox" id="prKid"> 🧒 Detský režim (väčšie tlačidlá, ľahké úlohy, jednoduchšie menu)</label>
     <button class="pr-wide" data-pr="create">✅ Vytvoriť a prepnúť</button><button class="pr-link" data-pr="back">← Späť</button>`
   if (view === 'pin-set') {
     const me = active()
@@ -175,7 +176,7 @@ async function onAction(a, el) {
   if (a === 'back') { askFor = null; view = 'list'; return render() }
   if (a === 'unlockview') { askFor = { id: lockedId, then: 'unlock' }; view = 'pin-ask'; return render() }
   if (a === 'new') { view = 'new'; return render() }
-  if (a === 'create') return addProfile($('prName').value)
+  if (a === 'create') return addProfile($('prName').value, $('prKid') && $('prKid').checked)
   if (a === 'pinset') { view = 'pin-set'; return render() }
   if (a === 'others') { askFor = null; view = 'list'; return render() }
   const target = m.list.find(p => p.id === el.dataset.id)
