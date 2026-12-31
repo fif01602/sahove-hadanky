@@ -1,0 +1,12 @@
+/* 🎠 pás kariet nad šachovnicou (js/banner-deck.js) */
+#bannerDeck { display: flex; flex-direction: column; align-items: center; }
+#bannerDeck > .deck-off { display: none !important; }
+#bannerDeck > .deck-in { animation: deckIn 0.35s ease-out; }
+@keyframes deckIn { from { opacity: 0; transform: translateY(-6px); } }
+#bannerDots { display: flex; align-items: center; justify-content: center; gap: 6px; margin: -8px auto 12px; }
+#bannerDots[hidden] { display: none; }
+.bd-dot { width: 9px; height: 9px; padding: 0; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.3); box-shadow: none; cursor: pointer; }
+.bd-dot.on { width: 22px; border-radius: 99px; background: #a78bfa; }
+.bd-arrow { padding: 0 8px; font-size: 16px; line-height: 18px; border-radius: 8px; background: none; border: none; box-shadow: none; opacity: 0.7; }
+.bd-arrow:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #bannerDeck > .deck-in { animation: none; } }

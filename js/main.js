@@ -49,6 +49,7 @@ import { initRatingMilestones, closeRatingMilestone } from './rating-milestones.
 import { initNews, openNews, closeNews } from './news.js'
 import { initProfiles, openProfiles, closeProfiles } from './profiles.js'
 import { initKidMode, toggleKidMode } from './kid-mode.js'
+import { initBannerDeck } from './banner-deck.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -308,6 +309,7 @@ initRatingMilestones()
 initNews()
 initProfiles()
 initKidMode()
+initBannerDeck()
 initAdmin()
 initHappyHour()
 initCoinBoost()
