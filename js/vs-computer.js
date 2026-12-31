@@ -4,6 +4,7 @@ import { removeHighlights, highlightMove, updateTurn, applyFilter, loadRandomPuz
 import { soundCorrect, soundSolved, soundWrong } from './audio.js'
 import { addDiamonds } from './coins.js'
 import { checkAchievements } from './achievements.js'
+import { rivalLine, moveEvent } from './rival-talk.js'
 import { activeRival, rivalPersona, onRivalGameOver, renderRivals, RIVALS, isUnlocked } from './rivals.js'
 
 // Diamanty za výsledok podľa obtiažnosti počítača (prehra = nič).
@@ -24,8 +25,9 @@ aiWorker.onmessage = e => {
   // Medzitým mohla začať nová hra / iná obtiažnosť — zastaranú odpoveď zahodíme.
   if (requestId !== pendingRequestId || !state.aiMode) return
 
+  let played = null
   if (move) {
-    game.move(move)
+    played = game.move(move)
     board.position(game.fen(), true)
     highlightMove(move.from, move.to)
     if (move.captured) soundWrong(); else soundCorrect()
@@ -34,9 +36,14 @@ aiWorker.onmessage = e => {
   updateTurn()
   updateMaterialDisplay()
   if (!checkAiGameOver()) {
-    document.getElementById('status').innerHTML = ''
+    // 💬 súper okomentuje svoj ťah
+    const r = activeRival()
+    const line = r && played ? rivalLine(r, moveEvent(played, game.in_check(), true)) : ''
+    document.getElementById('status').innerHTML = line ? `${r.avatar} <i>„${line}“</i>` : ''
   }
 }
+
+let playerTalk = '' // hláška súpera na tvoj ťah (ukáže sa, kým premýšľa)
 
 const PIECE_SYMBOLS = {
   w: { p: '♙', n: '♘', b: '♗', r: '♖', q: '♕' },
@@ -190,13 +197,17 @@ export function handleAiPlayerMove(source, target) {
   updateMaterialDisplay()
 
   if (checkAiGameOver()) return
+  const r = activeRival()
+  playerTalk = r ? rivalLine(r, moveEvent(move, game.in_check(), false)) : ''
   triggerAiMove()
 }
 
 function triggerAiMove() {
   state.aiThinking = true
   const r = activeRival()
-  document.getElementById('status').innerHTML = r ? r.avatar + ' ' + r.name + ' premýšľa...' : '🤖 Počítač premýšľa...'
+  const talk = r && playerTalk ? `${r.avatar} <i>„${playerTalk}“</i> <small>· premýšľa…</small>` : ''
+  playerTalk = ''
+  document.getElementById('status').innerHTML = talk || (r ? r.avatar + ' ' + r.name + ' premýšľa...' : '🤖 Počítač premýšľa...')
   pendingRequestId++
   aiWorker.postMessage({
     fen: game.fen(),

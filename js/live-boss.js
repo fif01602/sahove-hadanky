@@ -10,6 +10,10 @@
 //   🐰 Zlý zajac  — je rýchly: úlohy do 20 sekúnd a Puzzle Rush 2× (keď zúri 3×)
 //   🐙 Kraken     — 8 chápadiel; ťažké úlohy (nad 2000) 2×
 // Vo 🔥 finále hodinky sú údery dvojité pri všetkých okrem kráľa.
+// Ďalšie schopnosti (rovnaké u všetkých hráčov, lebo idú podľa času):
+//   🐉 💚 drak sa lieči — každých 10 min od začiatku +5 % životov (najviac +50 %)
+//   👹 v štítovej fáze rozbije štít len 🔥 combo 5+ → 3×
+//   🐙 🌀 vír — každých 15 min na 3 minúty sú všetky údery 2×
 // Nový boss: pridaj ho sem (hit = schopnosť) a jeho ikonu do shop.js.
 // Odmenu po porážke dostane každý, kto zasiahol; koľko, závisí od počtu úderov (tiers).
 
@@ -22,6 +26,7 @@ import { showAchievementPopup } from './popup.js'
 import { soundAchievement } from './audio.js'
 import { shareText } from './share.js'
 import { inviteLink, isInviteReleased } from './invite.js'
+import { currentCombo } from './play-bonus.js'
 
 const isFast = (i, max) => i.rush || (i.seconds > 0 && i.seconds <= max)
 
@@ -42,9 +47,9 @@ export const BOSSES = {
     won: 'Temný kráľ padol!', lost: 'Temný kráľ tentoraz vyhral…',
     tiers: [{ hits: 40, share: 1, name: '🥇 zlato', item: true }, { hits: 15, share: 0.5, name: '🥈 striebro' }, { hits: 1, share: 0.2, name: '🥉 bronz' }],
     phase: part => part > 2 / 3 ? { n: 1, text: '1. fáza · každá úloha bez chyby ho zasiahne' }
-      : part > 1 / 3 ? { n: 2, text: '🛡️ 2. fáza: štít · matové úlohy dávajú 2×' }
+      : part > 1 / 3 ? { n: 2, text: '🛡️ 2. fáza: štít · matové úlohy 2× · 🔥 combo 5+ rozbije štít: 3×' }
       : { n: 3, text: '⚡ 3. fáza: hnev · úlohy do 30 sekúnd a Puzzle Rush dávajú 2×' },
-    hit: i => (i.n === 2 && String(i.theme).includes('mate')) || (i.n === 3 && isFast(i, 30)) ? 2 : 1,
+    hit: i => i.n === 2 && i.combo >= 5 ? 3 : (i.n === 2 && String(i.theme).includes('mate')) || (i.n === 3 && isFast(i, 30)) ? 2 : 1,
     len: 'weekend',
   },
   ice: {
@@ -83,10 +88,31 @@ let bosses = []
 const $ = id => document.getElementById(id)
 const msOf = t => new Date(t).getTime()
 const isOn = (b, now) => now >= msOf(b.start) && now < msOf(b.end)
-const hpLeft = b => Math.max(0, b.hp - total(b.id, b.test))
-const dead = b => reached(b.id, b.hp, b.test)
+// 🐉 liečenie: životy rastú s časom; keď drak padne, liečenie sa zastaví (deadAt)
+const HEAL_EVERY = 10 * 60000, HEAL_PART = 0.05, HEAL_MAX = 0.5
+const deadAt = JSON.parse(localStorage.getItem('bossDeadAt') || '{}') // pamätá sa, aby po obnovení drak „neožil“
+function hpMax(b, now = Date.now()) {
+  if (b.type !== 'dragon') return b.hp
+  const until = Math.min(now, deadAt[b.id] || Infinity, msOf(b.end))
+  const steps = Math.max(0, Math.floor((until - msOf(b.start)) / HEAL_EVERY))
+  return b.hp + Math.min(Math.round(b.hp * HEAL_MAX), steps * Math.ceil(b.hp * HEAL_PART))
+}
+const hpLeft = b => Math.max(0, hpMax(b) - total(b.id, b.test))
+function dead(b) {
+  if (deadAt[b.id]) return true
+  if (!reached(b.id, hpMax(b), b.test)) return false
+  deadAt[b.id] = Date.now()
+  const keys = Object.keys(deadAt)
+  if (keys.length > 20) delete deadAt[keys[0]]
+  localStorage.setItem('bossDeadAt', JSON.stringify(deadAt))
+  return true
+}
+// 🐙 vír: každých 15 minút od začiatku 3 minúty dvojité údery
+const VORTEX_EVERY = 15 * 60000, VORTEX_LEN = 3 * 60000
+const vortexIn = (b, now) => { const t = (now - msOf(b.start)) % VORTEX_EVERY; return t < VORTEX_LEN ? 0 : VORTEX_EVERY - t }
+const vortexOn = (b, now = Date.now()) => b.type === 'kraken' && now >= msOf(b.start) && vortexIn(b, now) === 0
 const doubled = b => b.type !== 'king' && happyFinal()
-const phaseOf = b => BOSSES[b.type].phase(hpLeft(b) / b.hp)
+const phaseOf = b => BOSSES[b.type].phase(hpLeft(b) / hpMax(b))
 
 export const bossDamage = b => total(b.id, b.test)
 export const bossDead = id => { const b = bosses.find(x => x.id === id); return !!b && dead(b) }
@@ -103,8 +129,9 @@ export function hitBoss({ clean, theme, seconds, rush, rating }) {
   const now = Date.now()
   bosses.filter(b => isOn(b, now) && hpLeft(b) > 0).forEach(b => {
     let dmg = getCoinReward(rating)
-    dmg *= BOSSES[b.type].hit({ n: phaseOf(b).n, theme, seconds, rush, rating: parseInt(rating, 10) || 0, hits: (mine(b.id).hits || 0) + 1 })
+    dmg *= BOSSES[b.type].hit({ n: phaseOf(b).n, theme, seconds, rush, rating: parseInt(rating, 10) || 0, hits: (mine(b.id).hits || 0) + 1, combo: currentCombo() })
     if (doubled(b)) dmg *= 2
+    if (vortexOn(b, now)) dmg *= 2 // 🌀
     contribute(b.id, dmg, b.test)
     render(now)
     showHit(b, dmg)
@@ -131,7 +158,7 @@ function tick() {
     if (now < msOf(b.start)) return
     const m = mine(b.id), end = msOf(b.end)
     if (dead(b)) { if (m.n && !m.got) claim(b) }
-    else if (!b.test && (now < end + DONE_MS || (m.n && !m.got))) syncIfDue(b.id, end, b.hp)
+    else if (!b.test && (now < end + DONE_MS || (m.n && !m.got))) syncIfDue(b.id, end, hpMax(b))
   })
   render(now)
 }
@@ -171,7 +198,8 @@ function render(now) {
         <div class="lb-main">
           <div class="lb-top"><b>${over ? B[st] : B.name}</b><span class="lb-left"></span></div>
           ${over ? '' : `<div class="lb-track"><div class="lb-fill"></div><span class="lb-hp"></span></div>
-          <div class="lb-text">${textOf(b)}<span class="lb-x2" hidden> · 🔥 finále: údery 2×</span></div>`}
+          <div class="lb-text">${textOf(b)}<span class="lb-x2" hidden> · 🔥 finále: údery 2×</span></div>
+          ${b.type === 'dragon' || b.type === 'kraken' ? '<div class="lb-ab"></div>' : ''}`}
           <div class="lb-me"></div>
           ${over && isInviteReleased() ? `<button class="lb-share" data-lbshare="${b.id}">📤 Pochváliť sa kamarátom</button>` : ''}
         </div></div>`
@@ -182,8 +210,21 @@ function render(now) {
     const fill = box.querySelector('.lb-fill')
     if (fill) {
       box.querySelector('.lb-left').textContent = '⏳ ' + fmtLeft(msOf(b.end) - now)
-      fill.style.width = hp / b.hp * 100 + '%'
-      box.querySelector('.lb-hp').textContent = known(b.id, b.test) ? `❤️ ${hp} / ${b.hp}` : '❤️ …'
+      const max = hpMax(b, now)
+      fill.style.width = hp / max * 100 + '%'
+      box.querySelector('.lb-hp').textContent = known(b.id, b.test) ? `❤️ ${hp} / ${max}` : '❤️ …'
+      const ab = box.querySelector('.lb-ab')
+      if (ab) {
+        let t = ''
+        if (b.type === 'dragon') {
+          const grow = max < b.hp + Math.round(b.hp * HEAL_MAX)
+          t = grow ? `💚 Drak sa lieči: +${Math.ceil(b.hp * HEAL_PART)} ❤️ o ${fmtLeft(HEAL_EVERY - (now - msOf(b.start)) % HEAL_EVERY)} — bite ho rýchlo!` : '💚 Drak sa už viac nevylieči!'
+        } else {
+          t = vortexOn(b, now) ? `🌀 VÍR! Všetky údery 2× ešte ${fmtLeft(VORTEX_LEN - (now - msOf(b.start)) % VORTEX_EVERY)}` : `🌀 Vír (údery 2×) príde o ${fmtLeft(vortexIn(b, now))}`
+        }
+        if (ab.textContent !== t) ab.textContent = t
+        ab.classList.toggle('on', vortexOn(b, now))
+      }
       box.querySelector('.lb-x2').hidden = !doubled(b)
     }
     const me = m.hits ? `⚔️ Tvoje údery: ${m.hits} (−${m.n} ❤️) · ${tierText(b, m.hits)}` : fill ? '⚔️ Ešte si ho nezasiahol' : ''

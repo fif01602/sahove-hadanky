@@ -409,6 +409,9 @@
 .lb-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width 0.5s; }
 .lb-hp { position: absolute; inset: 0; line-height: 20px; text-align: center; font-size: 12px; font-weight: bold; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
 .lb-me { margin-top: 3px; font-size: 12px; opacity: 0.9; }
+.lb-ab { margin-top: 3px; font-size: 12px; font-weight: bold; color: #86efac; }
+.lb-kraken .lb-ab { color: #7dd3fc; }
+.lb-ab.on { color: #fde047; animation: ltPulse 1s ease-in-out infinite; }
 @keyframes lbFloat { 0%, 100% { transform: none; } 50% { transform: translateY(-5px) rotate(-3deg); } }
 @keyframes lbHit { 0%, 100% { transform: none; filter: none; } 20% { transform: translateX(-8px) rotate(-8deg); filter: brightness(2); } 60% { transform: translateX(7px) rotate(6deg); } }
 @keyframes lbDmg { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-38px) scale(1.4); } }
