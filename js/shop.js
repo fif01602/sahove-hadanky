@@ -14,6 +14,7 @@ import { applyBoardTheme, currentBoardTheme } from './board-theme.js'
 import { happyPrice } from './happy-hour.js'
 import { isAlbumReleased, albumShopHtml } from './album.js'
 import { HINT_PACKS, addHints, hintsLeft, freeHintToday } from './hints.js'
+import { shields, addShield, SHIELD_MAX, SHIELD_PRICE } from './play-bonus.js'
 
 const FREEZER_PRICE = 50 // 🪙
 const NAME_MAX_LENGTH = 16
@@ -238,7 +239,7 @@ const TABS = [
   { id: 'board',   label: '🏁 Šachovnice' },
   { id: 'sound',   label: '🔊 Zvuky' },
   { id: 'effect',  label: '🎉 Efekty' },
-  { id: 'freezer', label: '❄️ Zmrazovače' },
+  { id: 'freezer', label: '❄️ Zmrazovače a 🛡️ štíty' },
   { id: 'hints',   label: '💡 Nápovedy' },
   { id: 'cards',   label: '🃏 Balíčky', when: () => isAlbumReleased() },
   { id: 'promo',   label: '🎟️ Kódy' },
@@ -370,6 +371,7 @@ export function initShop() {
     else if (action === 'equip') equip(id)
     else if (action === 'buyFreezer') buyFreezer()
     else if (action === 'buyHints') buyHints(id)
+    else if (action === 'buyShield') buyShield()
     else if (action === 'preview') {
       const item = itemById(id)
       if (item.type === 'sound') previewSoundPack(item.value)
@@ -457,6 +459,34 @@ function equip(id) {
   applyPieceSet()
 }
 
+function buyShield() {
+  if (shields() >= SHIELD_MAX || state.coins < SHIELD_PRICE) return
+  if (pendingBuyId !== 'shield') { pendingBuyId = 'shield'; message = ''; return }
+  pendingBuyId = null
+  spend('coins', SHIELD_PRICE)
+  addShield()
+  message = `🛡️ Štít comba kúpený! Máš ${shields()} / ${SHIELD_MAX}.`
+  saveAll()
+  soundAchievement()
+}
+
+function shieldHtml() {
+  const n = shields(), full = n >= SHIELD_MAX
+  const slots = Array.from({ length: SHIELD_MAX }, (_, i) => `<span class="freezer-slot shield-slot ${i < n ? 'filled' : ''}">🛡️</span>`).join('')
+  const btn = full ? '<button class="shop-btn equipped" disabled>Zásoba je plná</button>'
+    : state.coins < SHIELD_PRICE ? `<button class="shop-btn locked" disabled>🪙 ${SHIELD_PRICE}</button>`
+    : pendingBuyId === 'shield' ? `<button class="shop-btn confirm" data-shop="buyShield">Kúpiť za 🪙 ${SHIELD_PRICE}?</button>`
+    : `<button class="shop-btn price coins" data-shop="buyShield">Kúpiť za 🪙 ${SHIELD_PRICE}</button>`
+  return `
+    <div class="freezer-card">
+      <div class="freezer-slots">${slots}</div>
+      <div class="freezer-count">🛡️ Štít comba · ${n} / ${SHIELD_MAX}</div>
+      <p class="freezer-text">Keď pri combe <b>3 a viac</b> spravíš chybu, štít sa <b>použije sám</b> a combo sa nepreruší
+        (raz za úlohu). Pred nápovedou ani preskočením úlohy nechráni.</p>
+      ${btn}
+    </div>`
+}
+
 function buyFreezer() {
   if (state.streakFreezers >= MAX_FREEZERS || state.coins < FREEZER_PRICE) return
   spend('coins', FREEZER_PRICE)
@@ -508,7 +538,7 @@ function renderShop() {
     ${message ? `<div class="shop-message">${message}</div>` : ''}
 
     <div class="shop-content">
-      ${activeTab === 'freezer' ? freezerHtml() : activeTab === 'hints' ? hintsHtml() : activeTab === 'promo' ? promoTabHtml() : activeTab === 'cards' ? albumShopHtml() : itemsHtml(activeTab)}
+      ${activeTab === 'freezer' ? freezerHtml() + shieldHtml() : activeTab === 'hints' ? hintsHtml() : activeTab === 'promo' ? promoTabHtml() : activeTab === 'cards' ? albumShopHtml() : itemsHtml(activeTab)}
     </div>
   `
   // na karte Kódy rovno písať (na mobile nie — vyskočila by klávesnica)

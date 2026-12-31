@@ -17,6 +17,17 @@ const GOLD_PER_DAY = 3
 const GOLD_MULT = 10
 const GOLD_DIAMONDS = 2
 const COMBO_STEPS = [[20, 3], [10, 2]] // [od koľkých, násobič]
+// 🛡️ Štít comba: pri chybe (od comba 3) sa sám použije a combo ostane. Kupuje sa v obchode.
+export const SHIELD_MAX = 3
+export const SHIELD_PRICE = 40 // 🪙
+const SHIELD_FROM = 3
+export const shields = () => parseInt(localStorage.getItem('comboShields') || '0', 10)
+export function addShield() {
+  if (shields() >= SHIELD_MAX) return false
+  localStorage.setItem('comboShields', String(shields() + 1))
+  return true
+}
+let shieldedFen = null // úloha, v ktorej štít už zachránil combo
 
 let goldenFen = null
 let combo = parseInt(sessionStorage.getItem('combo') || '0', 10)
@@ -53,8 +64,19 @@ function setCombo(n) {
   render()
 }
 
-export function comboBreak() {
+export function comboBreak(reason = '') {
   if (!normalMode()) return
+  // 🛡️ chyba pri combe 3+ a mám štít → combo ostane (raz za úlohu)
+  if (reason === 'mistake' && combo >= SHIELD_FROM && state.currentPuzzle) {
+    if (shieldedFen === state.currentPuzzle.fen) return
+    if (shields() > 0) {
+      localStorage.setItem('comboShields', String(shields() - 1))
+      shieldedFen = state.currentPuzzle.fen
+      flash(`🛡️ Štít ochránil combo ${combo}! (ostáva ${shields()})`)
+      soundAchievement()
+      return
+    }
+  }
   if (combo >= 3) { brokenN = combo; brokenUntil = Date.now() + 2500 }
   if (combo) setCombo(0)
   if (goldenFen && isGolden()) { goldenFen = null; flash('✨ Zlatá úloha stratila lesk… (chyba)') }
@@ -66,6 +88,12 @@ export function playBonus(clean, coins) {
   if (!normalMode()) return { extra: 0, text: '' }
   const gold = isGolden() && clean
   goldenFen = null
+  if (!clean && shieldedFen === state.currentPuzzle.fen && !state.hintTaken && !state.solutionShown) {
+    shieldedFen = null // 🛡️ štít podržal combo — ďalej bez navýšenia
+    render()
+    return { extra: 0, text: ' 🛡️ combo zachránené' }
+  }
+  shieldedFen = null
   if (!clean) { comboBreak(); return { extra: 0, text: '' } }
   setCombo(combo + 1)
   if (combo > best) { best = combo; localStorage.setItem('comboBest', String(best)) }
@@ -103,6 +131,7 @@ function comboHtml() {
       <span class="cb-bar"><i style="width:${pct}%"></i><em>${next ? `×${next[1]} o ${left} ${left === 1 ? 'úlohu' : left < 5 ? 'úlohy' : 'úloh'}` : 'MAX'}</em></span>
       <span class="cb-mult">×${m}</span>
       ${best > 1 ? `<span class="cb-best" title="Tvoj rekord">🏆 ${best}</span>` : ''}
+      ${shields() ? `<span class="cb-shield" title="Štíty comba">🛡️ ${shields()}</span>` : ''}
     </div>`
 }
 

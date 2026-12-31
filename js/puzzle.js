@@ -316,7 +316,7 @@ export function onDrop(source, target) {
     recordThemeAttempt(state.currentPuzzle.theme, false)
     state.mistakeTaken = true
     petMistake() // 🐾 maznáčik povzbudí
-    comboBreak() // 🔥 combo končí
+    comboBreak('mistake') // 🔥 combo končí (ak nemáš 🛡️ štít)
     if (state.bossMode) {
       bossWrongMove() // puzzle týždňa: zlý ťah = stratený pokus, rating sa nemení
       return
