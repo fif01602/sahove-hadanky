@@ -146,6 +146,9 @@ const ITEMS = [
   { id: 'icon_silv_fire', type: 'icon', name: 'Ohňostrojár',      value: '🎆', price: null, currency: 'coins', rarity: 'event', event: 'silvester' },
   { id: 'icon_goal_2027', type: 'icon', name: 'Predsavzatie 2027', value: '🎯', price: null, currency: 'coins', rarity: 'event', event: 'predsavzatie' },
   // 📈 ratingové míľniky (rating-milestones.js) — nedajú sa kúpiť
+  // 🗓️ výzva 2027 (year-challenge.js)
+  { id: 'icon_year_1000', type: 'icon', name: 'Tisícka 2027',  value: '🏅', price: null, currency: 'coins', rarity: 'event', event: 'year2027' },
+  { id: 'icon_year_2027', type: 'icon', name: 'Legenda 2027',  value: '🎆', price: null, currency: 'coins', rarity: 'event', event: 'year2027' },
   { id: 'icon_rating_1200', type: 'icon', name: 'Bronzový šachista',  value: '🥉', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
   { id: 'icon_rating_1600', type: 'icon', name: 'Strieborný šachista', value: '🥈', price: null, currency: 'coins', rarity: 'event', event: 'rating' },
   { id: 'icon_rating_2000', type: 'icon', name: 'Zlatý šachista',     value: '🥇', price: null, currency: 'coins', rarity: 'event', event: 'rating' },

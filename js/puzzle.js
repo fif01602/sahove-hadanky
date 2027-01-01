@@ -16,6 +16,7 @@ import { takeHint, hintsLeft, freeHintToday } from './hints.js'
 import { rollGolden, comboBreak, playBonus } from './play-bonus.js'
 import { raceSolved } from './live-race.js'
 import { newsSolved } from './news.js'
+import { calmNow } from './calm-mode.js'
 import { rollPuzzleDrop } from './album.js'
 import { classTrack } from './class-challenge.js'
 import { valEarn } from './valentin.js'
@@ -327,7 +328,7 @@ export function onDrop(source, target) {
     }
     state.streak = 0
     updateStreak()
-    updatePlayerRating(false)
+    if (!calmNow()) updatePlayerRating(false) // 😌 v pokojnom režime sa rating nemení
     addToHistory(false)
     document.getElementById('status').innerHTML = '❌ Nesprávny ťah'
     document.getElementById('refreshBtn').style.display = 'inline-block'
@@ -425,7 +426,7 @@ export function onDrop(source, target) {
       soundSolved()
       updateScore()
       updateStreak()
-      if (!state.solutionShown) updatePlayerRating(true, state.hintTaken ? 0.5 : 1)
+      if (!state.solutionShown && !calmNow()) updatePlayerRating(true, state.hintTaken ? 0.5 : 1)
       updateQuestProgress('solve')
       if (!state.hintUsedThisPuzzle) {
         updateQuestProgress('solve_no_hint')
@@ -435,7 +436,7 @@ export function onDrop(source, target) {
       if (state.currentPuzzle.theme && state.currentPuzzle.theme.includes('mate')) updateQuestProgress('solve_theme_mate')
       updateQuestStreak(state.streak)
 
-      const bonus = getTimeBonus()
+      const bonus = calmNow() ? 0 : getTimeBonus() // 😌 bez bodov za rýchlosť
       state.bonusPoints += bonus
       state.bonusEarnedTotal += bonus
       updateBonusPoints()
@@ -449,7 +450,7 @@ export function onDrop(source, target) {
         : state.mistakeTaken ? ' · po chybe bez mincí' : ''
 
       document.getElementById('status').innerHTML =
-        '✅ Správne vyriešené za ' + state.timer + ' sekúnd!' + bonusText + coinsText + pb.text + ' <em>(ďalšia úloha o 3s...)</em>'
+        (calmNow() ? '✅ Správne vyriešené! 😌' : '✅ Správne vyriešené za ' + state.timer + ' sekúnd!') + bonusText + coinsText + pb.text + ' <em>(ďalšia úloha o 3s...)</em>'
 
       if (document.getElementById('ratingGraph').style.display === 'block') {
         drawRatingGraph()

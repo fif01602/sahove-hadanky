@@ -36,7 +36,7 @@ let brokenN = 0, brokenUntil = 0 // 💥 práve prerušené combo
 let bumpUntil = 0 // krátka animácia čísla po náraste
 
 const $ = id => document.getElementById(id)
-const normalMode = () => !(state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode ||
+const normalMode = () => localStorage.getItem('calmMode') !== '1' && !(state.puzzleRushMode || state.blunderMode || state.aiMode || state.bossMode ||
   state.mastersMode || state.dailyChallengeMode || state.trainingMode)
 export const isGolden = () => !!goldenFen && normalMode() && state.currentPuzzle && state.currentPuzzle.fen === goldenFen
 export const currentCombo = () => combo

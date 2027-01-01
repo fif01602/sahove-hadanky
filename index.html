@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="css/profiles.css">
   <link rel="stylesheet" href="css/kid-mode.css">
   <link rel="stylesheet" href="css/banner-deck.css">
+  <link rel="stylesheet" href="css/year-kit.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
@@ -105,10 +106,13 @@
   <div id="hhBanner" hidden></div>
   <div id="liveBoss" hidden></div>
   <div id="liveQuests" hidden></div>
+  <div id="rescueBanner" hidden></div>
   <div id="silvBanner" hidden></div>
   <!-- 🎠 pás kariet: z viditeľných kariet sa ukazuje jedna, prepínajú sa samé (banner-deck.js) -->
   <div id="bannerDeck">
     <button id="resCard" data-action="openResolution" hidden></button>
+    <button id="yearCard" data-action="openYearChallenge" hidden></button>
+    <button id="kitCard" data-action="openDailyKit" hidden></button>
     <button id="themeDayCard" data-action="playThemeDay" hidden></button>
     <button id="newsCard" data-action="openNews" hidden></button>
     <button id="yearRecapPromo" data-action="openYearRecap" hidden><span>📊</span> Tvoj šachový rok 2026 je tu! <b>Pozri sa →</b></button>
@@ -220,6 +224,10 @@
   <div id="rmBackdrop" class="mx-backdrop" data-action="closeRatingMilestone"></div>
   <div id="newsBackdrop" class="mx-backdrop" data-action="closeNews"></div>
   <div id="profilesBackdrop" class="mx-backdrop" data-action="closeProfiles"></div>
+  <div id="yearBackdrop" class="mx-backdrop" data-action="closeYearChallenge"></div>
+  <div id="yearModal" class="glass mx-modal yc-modal" role="dialog" aria-label="Výzva 2027"></div>
+  <div id="kitBackdrop" class="mx-backdrop" data-action="closeDailyKit"></div>
+  <div id="kitModal" class="glass mx-modal kt-modal" role="dialog" aria-label="Denná výbava"></div>
   <div id="profilesModal" class="glass mx-modal pr-modal" role="dialog" aria-label="Profily"></div>
   <div id="newsModal" class="glass mx-modal nw-modal" role="dialog" aria-label="Šachové noviny"></div>
   <div id="rmModal" class="glass mx-modal rm-modal" role="dialog" aria-label="Ratingový míľnik"></div>
@@ -258,6 +266,7 @@
       <button id="tipsToggle" data-action="toggleTips" data-keep-open>💡 Tip dňa: zapnutý</button>
       <button id="coordsToggle" data-action="toggleCoords" data-keep-open>🔤 Súradnice: zapnuté</button>
       <button id="kidToggle" data-action="toggleKidMode" data-keep-open>🧒 Detský režim: vypnutý</button>
+      <button id="calmToggle" data-action="toggleCalm" data-keep-open>😌 Pokojný režim: vypnutý</button>
     </div>
 
     <div class="quest-group-label">🎮 Herné módy</div>

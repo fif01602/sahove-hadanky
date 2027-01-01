@@ -121,3 +121,4 @@ body:has(#adminTimeBadge) #guestBox { bottom: 134px; }
 .cb-shield { font-size: 12px; white-space: nowrap; opacity: 0.9; }
 .freezer-slot.shield-slot.filled { border-color: rgba(250, 204, 21, 0.8); background: rgba(250, 204, 21, 0.15); box-shadow: 0 0 12px rgba(250, 204, 21, 0.35); }
 .freezer-card + .freezer-card { margin-top: 12px; }
+body.calm-mode #timer { display: none !important; }

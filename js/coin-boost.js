@@ -23,6 +23,13 @@ export function buyBoost(currency = 'giftCoins', price = BOOST_PRICE) {
   return true
 }
 
+// Darček (napr. 🎒 denná výbava): pridá boost zadarmo
+export function giftBoost(ms) {
+  state.coinBoostUntil = Math.max(Date.now(), state.coinBoostUntil || 0) + ms
+  saveAll()
+  renderBadge()
+}
+
 export function fmtBoost(ms) {
   const t = Math.ceil(ms / 1000)
   return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0')

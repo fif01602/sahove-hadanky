@@ -50,6 +50,10 @@ import { initNews, openNews, closeNews } from './news.js'
 import { initProfiles, openProfiles, closeProfiles } from './profiles.js'
 import { initKidMode, toggleKidMode } from './kid-mode.js'
 import { initBannerDeck } from './banner-deck.js'
+import { initCalm, toggleCalm } from './calm-mode.js'
+import { initYearChallenge, openYearChallenge, closeYearChallenge } from './year-challenge.js'
+import { initDailyKit, openDailyKit, closeDailyKit } from './daily-kit.js'
+import { initStreakRescue } from './streak-rescue.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -158,6 +162,11 @@ const actions = {
   openNews,
   openProfiles,
   toggleKidMode,
+  toggleCalm,
+  openYearChallenge,
+  closeYearChallenge,
+  openDailyKit,
+  closeDailyKit,
   closeProfiles,
   closeNews,
   closeReport,
@@ -309,6 +318,10 @@ initRatingMilestones()
 initNews()
 initProfiles()
 initKidMode()
+initCalm()
+initYearChallenge()
+initDailyKit()
+initStreakRescue()
 initBannerDeck()
 initAdmin()
 initHappyHour()
