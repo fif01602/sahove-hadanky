@@ -273,6 +273,15 @@ function resizeBoard() {
 }
 
 window.addEventListener('resize', resizeBoard)
+// Šachovnica sa prepočíta aj vtedy, keď sa zmení miesto pre ňu bez zmeny okna
+// (detský režim, posuvník, bannery…) — inak by ostala širšia a okraj by sa odrezal.
+let lastBoardW = 0
+if (window.ResizeObserver) {
+  new ResizeObserver(() => {
+    const w = document.getElementById('board-wrapper').offsetWidth
+    if (w !== lastBoardW) { lastBoardW = w; requestAnimationFrame(resizeBoard) }
+  }).observe(document.getElementById('board-wrapper'))
+}
 window.addEventListener('load', () => setTimeout(resizeBoard, 300))
 
 setupBoard()

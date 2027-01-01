@@ -1,6 +1,6 @@
 // 🧒 DETSKÝ REŽIM — pre úplne malých hráčov (zapína sa v ⚙️ Nastaveniach alebo pri novom profile).
 //  • väčšie tlačidlá a písmo, menej bannerov a kariet na hlavnej stránke
-//  • v menu 🎮 Hry len jednoduché režimy (denná výzva, Rush, počítač, súradnice, koncovky,
+//  • v menu 🎮 Hry len jednoduché režimy (denná výzva, Rush, počítač, súradnice, koncovky, noviny,
 //    akadémia, maznáčik, album, koleso) — ostatné sa skryjú
 //  • úlohy automaticky 🟢 Easy (pri vypnutí sa vráti pôvodná obťažnosť)
 //  • jednoduchšie nápisy na tlačidlách
