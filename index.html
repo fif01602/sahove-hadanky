@@ -36,6 +36,7 @@
   <link rel="stylesheet" href="css/kid-mode.css">
   <link rel="stylesheet" href="css/banner-deck.css">
   <link rel="stylesheet" href="css/year-kit.css">
+  <link rel="stylesheet" href="css/games-menu.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/happy-hour.css">
   <link rel="stylesheet" href="css/year-recap.css">
@@ -250,91 +251,67 @@
 
   <div id="gamesMenuBackdrop" data-action="toggleGamesMenu"></div>
   <div id="gamesMenuPanel" class="glass">
-    <h3 style="color:#a78bfa; margin-bottom:12px;">🎮 Hry a vzhľad</h3>
+    <h3 style="color:#a78bfa; margin-bottom:10px;">🎮 Hry</h3>
+    <input id="gmSearch" class="gm-search" type="search" placeholder="🔍 Hľadať režim…" autocomplete="off">
 
-    <div class="quest-group-label">🎨 Vzhľad</div>
-    <div class="btn-row">
-      <button id="themeToggle" data-action="cycleTheme">☀️ Light</button>
-      <button id="boardThemeToggle" data-action="cycleBoardTheme">♟ Klasika</button>
-      <button data-action="openShop">🛒 Obchod</button>
-    </div>
+    <!-- ⭐ najčastejšie: dlaždice sem doplní games-menu.js podľa toho, čo hráš najviac -->
+    <div id="gmFavGroup" class="gm-group" hidden><div class="gm-label">⭐ Najčastejšie</div><div id="gmFav" class="gm-grid"></div></div>
 
-    <div class="quest-group-label">⚙️ Nastavenia</div>
-    <div class="btn-row">
-      <button id="soundToggle" data-action="toggleSound" data-keep-open>🔊 Zvuk: zapnutý</button>
-      <button id="animToggle" data-action="toggleAnimations" data-keep-open>✨ Animácie: zapnuté</button>
-      <button id="tipsToggle" data-action="toggleTips" data-keep-open>💡 Tip dňa: zapnutý</button>
-      <button id="coordsToggle" data-action="toggleCoords" data-keep-open>🔤 Súradnice: zapnuté</button>
-      <button id="kidToggle" data-action="toggleKidMode" data-keep-open>🧒 Detský režim: vypnutý</button>
-      <button id="calmToggle" data-action="toggleCalm" data-keep-open>😌 Pokojný režim: vypnutý</button>
-    </div>
+    <div class="gm-group"><div class="gm-label">🧩 Úlohy</div>
+    <div class="gm-grid">
+      <button id="dailyBtn" data-action="startDailyChallenge">📅 Spustiť dennú výzvu</button>
+      <button id="rushBtn" data-action="startPuzzleRush">⚡ Puzzle Rush</button>
+      <button id="survivalBtn" data-action="startSurvival">🛡 Prežitie</button>
+      <button id="trainingBtn" data-action="startTraining">🎯 Tréning na slabé miesta</button>
+      <button id="blunderBtn" data-action="startBlunderMode">🕵 Detektív blunderov</button>
+      <button id="endgameBtn" data-action="openEndgames">🏁 Koncovky</button>
+      <button id="coordBtn" data-action="openCoordTrainer">🎯 Súradnice</button>
+      <button id="bossBtn" data-action="startBoss">👑 Puzzle týždňa</button>
+    </div></div>
 
-    <div class="quest-group-label">🎮 Herné módy</div>
-    <div class="btn-row">
-      <button id="dailyBtn" data-action="startDailyChallenge">
-        📅 Spustiť dennú výzvu
-      </button>
-      <button id="rushBtn" data-action="startPuzzleRush">
-        ⚡ Puzzle Rush
-      </button>
-      <button id="survivalBtn" data-action="startSurvival">
-        🛡 Prežitie
-      </button>
-      <button id="trainingBtn" data-action="startTraining">
-        🎯 Tréning na slabé miesta
-      </button>
-      <button id="blunderBtn" data-action="startBlunderMode">
-        🕵 Detektív blunderov
-      </button>
-      <button id="aiBtn" data-action="startAiMode">
-        🤖 Hráč vs Počítač
-      </button>
-      <button id="academyBtn" data-action="openAcademy" style="display:none">
-        🎓 Šachová akadémia
-      </button>
-      <button id="duelBtn" data-action="openDuel" style="display:none">
-        ⚔️ Blitz duel
-      </button>
-      <button id="tourneyBtn" data-action="openTourney" style="display:none">
-        🏆 Týždenný turnaj
-      </button>
-      <button id="albumBtn" data-action="openAlbum" style="display:none">
-        🃏 Album kariet
-      </button>
-      <button id="petBtn" data-action="openPet" style="display:none">
-        🐾 Maznáčik
-      </button>
-      <button id="newsBtn" data-action="openNews" style="display:none">
-        🗞️ Šachové noviny
-      </button>
-      <button id="seasonBtn" data-action="openSeason" style="display:none">
-        🌟 Sezóna
-      </button>
-      <button id="installBtn" data-action="openInstall" style="display:none">
-        📱 Hra ako appka
-      </button>
-      <button id="inviteBtn" data-action="openInvite" style="display:none">
-        🤝 Pozvi kamaráta
-      </button>
-      <button id="wheelBtn" data-action="openWheel" style="display:none">
-        🎡 Koleso šťastia
-      </button>
-      <button id="yearRecapBtn" data-action="openYearRecap" style="display:none">
-        📊 Môj rok 2026
-      </button>
-      <button id="endgameBtn" data-action="openEndgames">
-        🏁 Koncovky
-      </button>
-      <button id="coordBtn" data-action="openCoordTrainer">
-        🎯 Súradnice
-      </button>
-      <button id="bossBtn" data-action="startBoss">
-        👑 Puzzle týždňa
-      </button>
-      <button id="mastersBtn" data-action="openMastersPicker" style="display:none;">
-        ♟ Exploring Masters
-      </button>
-    </div>
+    <div class="gm-group"><div class="gm-label">⚔️ Proti súperom</div>
+    <div class="gm-grid">
+      <button id="aiBtn" data-action="startAiMode">🤖 Hráč vs Počítač</button>
+      <button id="duelBtn" data-action="openDuel" style="display:none">⚔️ Blitz duel</button>
+      <button id="tourneyBtn" data-action="openTourney" style="display:none">🏆 Týždenný turnaj</button>
+    </div></div>
+
+    <div class="gm-group"><div class="gm-label">🎓 Učenie</div>
+    <div class="gm-grid">
+      <button id="academyBtn" data-action="openAcademy" style="display:none">🎓 Šachová akadémia</button>
+      <button id="mastersBtn" data-action="openMastersPicker" style="display:none;">♟ Exploring Masters</button>
+    </div></div>
+
+    <div class="gm-group"><div class="gm-label">🎁 Zbieranie</div>
+    <div class="gm-grid">
+      <button id="albumBtn" data-action="openAlbum" style="display:none">🃏 Album kariet</button>
+      <button id="petBtn" data-action="openPet" style="display:none">🐾 Maznáčik</button>
+      <button id="wheelBtn" data-action="openWheel" style="display:none">🎡 Koleso šťastia</button>
+      <button id="seasonBtn" data-action="openSeason" style="display:none">🌟 Sezóna</button>
+    </div></div>
+
+    <div class="gm-group"><div class="gm-label">🎉 Ďalšie</div>
+    <div class="gm-grid">
+      <button id="newsBtn" data-action="openNews" style="display:none">🗞️ Šachové noviny</button>
+      <button id="yearRecapBtn" data-action="openYearRecap" style="display:none">📊 Môj rok 2026</button>
+      <button id="installBtn" data-action="openInstall" style="display:none">📱 Hra ako appka</button>
+      <button id="inviteBtn" data-action="openInvite" style="display:none">🤝 Pozvi kamaráta</button>
+    </div></div>
+
+    <details class="gm-settings">
+      <summary>⚙️ Nastavenia a vzhľad</summary>
+      <div class="btn-row">
+        <button id="themeToggle" data-action="cycleTheme">☀️ Light</button>
+        <button id="boardThemeToggle" data-action="cycleBoardTheme">♟ Klasika</button>
+        <button data-action="openShop">🛒 Obchod</button>
+        <button id="soundToggle" data-action="toggleSound" data-keep-open>🔊 Zvuk: zapnutý</button>
+        <button id="animToggle" data-action="toggleAnimations" data-keep-open>✨ Animácie: zapnuté</button>
+        <button id="tipsToggle" data-action="toggleTips" data-keep-open>💡 Tip dňa: zapnutý</button>
+        <button id="coordsToggle" data-action="toggleCoords" data-keep-open>🔤 Súradnice: zapnuté</button>
+        <button id="kidToggle" data-action="toggleKidMode" data-keep-open>🧒 Detský režim: vypnutý</button>
+        <button id="calmToggle" data-action="toggleCalm" data-keep-open>😌 Pokojný režim: vypnutý</button>
+      </div>
+    </details>
   </div>
 
   <div id="rushPanel" class="glass" style="margin-bottom:12px;">

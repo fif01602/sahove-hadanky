@@ -1,0 +1,33 @@
+/* ▦ menu 🎮 Hry ako dlaždice (js/games-menu.js) */
+#gamesMenuPanel { width: min(380px, 92vw); }
+.gm-search { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 9px 12px; border-radius: 12px; font-size: 14px; color: #fff;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); }
+.gm-none { margin: 6px 0 10px; font-size: 13px; opacity: 0.8; text-align: center; }
+.gm-group { margin-bottom: 12px; }
+.gm-group[hidden] { display: none; }
+.gm-label { margin: 0 0 6px 2px; font-size: 12px; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; color: #c4b5fd; }
+.gm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.gm-grid > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 86px; margin: 0; padding: 8px 4px;
+  border-radius: 14px; font-size: 12px; line-height: 1.2; text-align: center; white-space: normal; word-break: break-word; }
+.gm-grid > button.gm-miss { display: none !important; }
+.gm-grid > button:disabled { opacity: 0.55; }
+.tl-ic { font-size: 28px; line-height: 1; }
+.tl-name { font-weight: bold; }
+.gm-settings { margin-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 8px; }
+.gm-settings > summary { cursor: pointer; padding: 8px 4px; font-size: 14px; font-weight: bold; color: #c4b5fd; list-style: none; }
+.gm-settings > summary::-webkit-details-marker { display: none; }
+.gm-settings > summary::after { content: ' ▾'; }
+.gm-settings[open] > summary::after { content: ' ▴'; }
+.gm-settings .btn-row { flex-direction: column; align-items: stretch; }
+@media (max-width: 360px) { .gm-grid { grid-template-columns: repeat(2, 1fr); } }
+body.kid-mode #gamesMenuPanel .gm-grid > button { min-height: 100px; padding: 10px 4px; font-size: 14px; }
+body.kid-mode .tl-ic { font-size: 34px; }
+
+/* pred vydaním (spolu s Exploring Masters): pôvodný vzhľad — zoznam tlačidiel */
+#gamesMenuPanel.gm-old { width: min(280px, 80vw); }
+.gm-old .gm-search, .gm-old #gmFavGroup, .gm-old #gmNone, .gm-old .gm-settings > summary { display: none !important; }
+.gm-old .gm-grid { display: flex; flex-direction: column; gap: 8px; }
+.gm-old .gm-grid > button { display: block; min-height: 0; padding: 10px 14px; font-size: 15px; line-height: 1.3; }
+.gm-old .tl-ic { font-size: inherit; }
+.gm-old .tl-name { font-weight: inherit; }
+.gm-old .gm-settings { border-top: none; padding-top: 0; }

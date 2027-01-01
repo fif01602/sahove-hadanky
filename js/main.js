@@ -54,6 +54,7 @@ import { initCalm, toggleCalm } from './calm-mode.js'
 import { initYearChallenge, openYearChallenge, closeYearChallenge } from './year-challenge.js'
 import { initDailyKit, openDailyKit, closeDailyKit } from './daily-kit.js'
 import { initStreakRescue } from './streak-rescue.js'
+import { initGamesMenu } from './games-menu.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -331,6 +332,7 @@ initCalm()
 initYearChallenge()
 initDailyKit()
 initStreakRescue()
+initGamesMenu()
 initBannerDeck()
 initAdmin()
 initHappyHour()
