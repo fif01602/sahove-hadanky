@@ -1,0 +1,75 @@
+/* 🎬 CUTSCÉNA EXPLORING MASTERS (js/cutscene.js) — scéna sa prepína cez #cutscene[data-scene] */
+#cutscene { position: fixed; inset: 0; z-index: 3000; overflow: hidden; color: #fef3c7; font-family: Georgia, 'Times New Roman', serif; text-align: center;
+  background: radial-gradient(ellipse at 50% 110%, #1e1b4b 0%, #0b0820 55%, #000 100%); opacity: 0; transition: opacity 0.8s; }
+#cutscene.cs-run { opacity: 1; }
+.cs-sky { position: absolute; inset: 0;
+  background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 30% 70%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 30%, #fde68a 50%, transparent 51%), radial-gradient(1px 1px at 75% 60%, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 90% 15%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 85%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 20% 50%, #c4b5fd 50%, transparent 51%), radial-gradient(1px 1px at 65% 10%, #fff 50%, transparent 51%);
+  animation: csTwinkle 3s ease-in-out infinite; }
+@keyframes csTwinkle { 50% { opacity: 0.55; } }
+
+.cs-layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px;
+  opacity: 0; transform: scale(0.96); transition: opacity 1s, transform 1.2s; pointer-events: none; }
+#cutscene[data-scene="night"] .cs-night, #cutscene[data-scene="temple"] .cs-temple, #cutscene[data-scene="masters"] .cs-masters,
+#cutscene[data-scene="duel"] .cs-duel, #cutscene[data-scene="pass"] .cs-pass, #cutscene[data-scene="end"] .cs-end { opacity: 1; transform: none; pointer-events: auto; }
+.cs-layer p { max-width: 560px; min-height: 1.4em; font-size: clamp(20px, 4vw, 30px); font-style: italic; text-shadow: 0 0 18px rgba(250, 204, 21, 0.5); }
+
+/* 1 noc: zlatá šachovnica sa pomaly vynára */
+.cs-board { width: min(240px, 50vw); aspect-ratio: 1; border-radius: 6px; opacity: 0; transform: perspective(500px) rotateX(55deg);
+  background: repeating-conic-gradient(#f59e0b 0 25%, #451a03 0 50%) 0 0 / 25% 25%; box-shadow: 0 0 60px rgba(245, 158, 11, 0.5); }
+#cutscene[data-scene="night"] .cs-board { animation: csRise 3.5s ease-out forwards; }
+@keyframes csRise { to { opacity: 0.9; transform: perspective(500px) rotateX(55deg) translateY(-20px); } }
+
+/* 2 chrám */
+.cs-temple-svg { width: min(340px, 80vw); filter: drop-shadow(0 0 30px rgba(250, 204, 21, 0.6)); }
+#cutscene[data-scene="temple"] .cs-temple-svg { animation: csFog 3s ease-out both; }
+@keyframes csFog { from { opacity: 0; filter: blur(12px); transform: translateY(30px); } }
+.cs-temple h1, .cs-end h1 { font-size: clamp(30px, 7vw, 60px); letter-spacing: 4px; color: #fde047; }
+#cutscene[data-scene="temple"] .cs-temple h1 { animation: csGlow 2s 1.6s ease-out both; }
+@keyframes csGlow { from { opacity: 0; text-shadow: none; letter-spacing: 20px; } to { opacity: 1; text-shadow: 0 0 30px #f59e0b, 0 0 60px #f59e0b; } }
+.cs-temple p { font-size: clamp(16px, 3vw, 22px); opacity: 0.85; }
+
+/* 3 majstri */
+.cs-masters h2 { font-size: clamp(20px, 4vw, 30px); color: #fde047; }
+.cs-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; max-width: 720px; }
+.cs-m { display: flex; flex-direction: column; align-items: center; width: 92px; animation: csPop 0.7s ease-out both; }
+.cs-m b { font-size: 46px; color: #fcd34d; text-shadow: 0 0 20px #f59e0b; }
+.cs-m span { font-size: 13px; font-weight: bold; }
+.cs-m small { font-size: 11px; opacity: 0.7; }
+@keyframes csPop { from { opacity: 0; transform: translateY(20px) scale(0.6); } 60% { transform: scale(1.12); } }
+
+/* 4 výzva: armáda pochoduje */
+.cs-army { display: flex; gap: 6px; font-size: clamp(30px, 7vw, 54px); color: #fcd34d; }
+.cs-army b { animation: csMarch 1s ease-out both; text-shadow: 0 0 14px #f59e0b; }
+.cs-army b:nth-child(2) { animation-delay: 0.1s; } .cs-army b:nth-child(3) { animation-delay: 0.2s; } .cs-army b:nth-child(4) { animation-delay: 0.3s; }
+.cs-army b:nth-child(5) { animation-delay: 0.4s; } .cs-army b:nth-child(6) { animation-delay: 0.5s; } .cs-army b:nth-child(7) { animation-delay: 0.6s; } .cs-army b:nth-child(8) { animation-delay: 0.7s; }
+@keyframes csMarch { from { opacity: 0; transform: translateY(-60px); } }
+
+/* 5 pass: hviezdy padajú */
+.cs-stars { position: absolute; inset: 0; }
+.cs-stars i { position: absolute; top: -40px; font-style: normal; font-size: 26px; animation: csFall 2.4s ease-in infinite; }
+@keyframes csFall { to { transform: translateY(110vh) rotate(360deg); } }
+.cs-pass-box { position: relative; padding: 18px 28px; border-radius: 18px; font-size: clamp(22px, 4.5vw, 34px); font-weight: bold; color: #fde047;
+  background: rgba(30, 27, 75, 0.85); border: 2px solid #f59e0b; box-shadow: 0 0 40px rgba(245, 158, 11, 0.5); }
+.cs-pass-box span { font-size: 0.55em; color: #fef3c7; font-weight: normal; }
+
+/* 6 koniec */
+.cs-end p { font-style: normal; font-size: clamp(16px, 3vw, 21px); }
+.cs-go { padding: 14px 34px; font: bold 20px system-ui, sans-serif; border-radius: 16px; color: #1c1917; background: linear-gradient(135deg, #fde047, #f59e0b); border: none; box-shadow: 0 0 30px rgba(245, 158, 11, 0.7); cursor: pointer; animation: csPulse 1.6s ease-in-out infinite; }
+@keyframes csPulse { 50% { transform: scale(1.06); } }
+.cs-later { padding: 6px 14px; font: 14px system-ui, sans-serif; color: #fef3c7; background: none; border: none; box-shadow: none; text-decoration: underline; opacity: 0.8; cursor: pointer; }
+
+.cs-skip { position: absolute; top: 14px; right: 14px; z-index: 2; padding: 6px 14px; font: 14px system-ui, sans-serif; border-radius: 12px; color: #fef3c7; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(254, 243, 199, 0.4); cursor: pointer; }
+#cutscene[data-scene="end"] .cs-skip { display: none; }
+.cs-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.1); }
+.cs-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, #fde047); }
+#cutscene.cs-run .cs-progress i { animation: csProg 27s linear forwards; }
+#cutscene.cs-skipped .cs-progress i { animation: none; width: 100%; }
+@keyframes csProg { to { width: 100%; } }
+
+/* vypnuté animácie: len plynulé prechody medzi scénami */
+body.no-animations #cutscene *, body.no-animations #cutscene { animation: none !important; }
+body.no-animations .cs-board { opacity: 0.9; }
+@media (prefers-reduced-motion: reduce) { #cutscene * { animation: none !important; } .cs-board { opacity: 0.9; } }

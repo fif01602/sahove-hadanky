@@ -246,6 +246,7 @@ function onClick(e) {
   if (a === 'codeadd') return addCode()
   if (a === 'questadd') return addQuest()
   if (a === 'weekadd') return addWeeks()
+  if (a === 'cutscene') { closeAdmin(); return import('./cutscene.js').then(m => m.playCutscene()) }
   if (a === 'tquick') return timerQuick(el)
   if (a === 'tprev') return timerShowPreview()
   if (a === 'tadd') return addTimer()
@@ -617,6 +618,9 @@ function relHtml() {
   return `
     ${liveHead(live)}
     ${seasonHtml(live)}
+    <h3>🎬 Cutscéna Exploring Masters</h3>
+    <p class="adm-small">Hráči ju uvidia sami raz, pri prvom otvorení po 6. 1. 2027 20:00. Tu si ju pozrieš kedykoľvek (len u teba).</p>
+    <button class="adm-wide" data-adm="cutscene">🎬 Prehrať cutscénu</button>
     <h3>🚀 Jednotlivé updaty</h3>
     <p class="adm-small">Update je na webe hotový, ale skrytý. Tu ho vydáš <b>hneď</b> alebo na <b>presný čas</b>. Vo 🔥 finále hodinky ho vydáš na karte 🎉 Hodinka.</p>
     <h3>Čakajú (${waiting.length})</h3>

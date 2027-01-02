@@ -127,7 +127,8 @@ export function setBosses(list) {
 export function hitBoss({ clean, theme, seconds, rush, rating }) {
   if (!clean) return
   const now = Date.now()
-  bosses.filter(b => isOn(b, now) && hpLeft(b) > 0).forEach(b => {
+  // porazený boss (aj keď po obnovení stránky ešte nevieme presný stav zo servera) už údery nedostáva
+  bosses.filter(b => isOn(b, now) && !dead(b) && hpLeft(b) > 0).forEach(b => {
     let dmg = getCoinReward(rating)
     dmg *= BOSSES[b.type].hit({ n: phaseOf(b).n, theme, seconds, rush, rating: parseInt(rating, 10) || 0, hits: (mine(b.id).hits || 0) + 1, combo: currentCombo() })
     if (doubled(b)) dmg *= 2

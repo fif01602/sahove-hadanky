@@ -55,6 +55,7 @@ import { initYearChallenge, openYearChallenge, closeYearChallenge } from './year
 import { initDailyKit, openDailyKit, closeDailyKit } from './daily-kit.js'
 import { initStreakRescue } from './streak-rescue.js'
 import { initGamesMenu } from './games-menu.js'
+import { initCutscene } from './cutscene.js'
 import { initAdmin, openAdmin, closeAdmin } from './admin.js'
 import { initHappyHour } from './happy-hour.js'
 import { initCoinBoost } from './coin-boost.js'
@@ -333,6 +334,7 @@ initYearChallenge()
 initDailyKit()
 initStreakRescue()
 initGamesMenu()
+initCutscene()
 initBannerDeck()
 initAdmin()
 initHappyHour()
